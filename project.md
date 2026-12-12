@@ -45,3 +45,11 @@ Known problems:
 
 **Known problems:**
 - None reported.
+
+- Session 10: Legal chess moves implemented.
+- Drag-and-drop movement enabled.
+- Illegal moves rejected.
+- White and Black turn management implemented.
+
+Next task:
+- Session 11: Click-to-move and legal move highlights.
