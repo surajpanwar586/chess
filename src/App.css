@@ -453,3 +453,22 @@
     font-size: 19px;
   }
 }
+
+
+/* CHESSBOARD */
+
+.chess-board-container {
+  width: 100%;
+  max-width: 560px;
+  margin: 24px auto;
+  box-sizing: border-box;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+@media (max-width: 600px) {
+  .chess-board-container {
+    max-width: 100%;
+    margin: 16px auto;
+  }
+}

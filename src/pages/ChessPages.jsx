@@ -1,4 +1,4 @@
-
+import ChessBoard from "../components/ChessBoard";
 const pageData = {
   Home: {
     subtitle: "Your chess journey starts here.",
@@ -98,7 +98,9 @@ export function PageContent({ title }) {
 )}
 
 
-      {title !== "Home" && (
+      {title === "Play" && <ChessBoard />}
+
+{title !== "Home" && title !== "Play" && (
         <div className="feature-card">
           <div className="feature-icon">♟</div>
           <h2>{title}</h2>

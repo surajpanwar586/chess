@@ -28,5 +28,20 @@
 **Next task:**
 - Session 5: Create a React + Vite project in JavaScript in the project folder.
 
+Done so far:
+- Sessions 1–8: Website setup and deployment.
+- Session 9: Chessboard displayed on the Play page.
+- Installed chess.js 1.4.0.
+- Installed react-chessboard 5.12.4.
+- All 32 chess pieces appear correctly.
+- Responsive chessboard for mobile and desktop.
+
+Next task:
+- Session 10: Legal moves.
+
+Known problems:
+- Automatic Cloudflare deployment not yet confirmed.
+- Piece movement intentionally disabled until Session 10.
+
 **Known problems:**
 - None reported.
