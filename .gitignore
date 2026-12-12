@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.*
+password.tsx
+password.txt
+password.tx
+*.pem
+*.key
