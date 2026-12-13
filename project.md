@@ -53,3 +53,21 @@ Known problems:
 
 Next task:
 - Session 11: Click-to-move and legal move highlights.
+
+- Session 12: Special chess moves implemented.
+- Kingside and queenside castling.
+- En passant capture.
+- Pawn promotion with four piece choices.
+
+Next task:
+- Session 13: Game end detection.
+Completed:
+- Session 9: Display chessboard.
+- Session 10: Legal moves.
+- Session 11: Click-to-move and legal move highlights.
+- Session 12: Castling, en passant and pawn promotion.
+- Session 13: Check, checkmate and draw detection.
+- Session 14: Move history and chess notation.
+
+Next task:
+- Session 15: Sound effects.

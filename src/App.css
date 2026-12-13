@@ -472,3 +472,204 @@
     margin: 16px auto;
   }
 }
+
+
+/* SESSION 12 - PAWN PROMOTION */
+
+.chess-board-container {
+  position: relative;
+}
+
+.promotion-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  padding: 12px;
+}
+
+.promotion-dialog {
+  background: #14213d;
+  color: white;
+  border: 1px solid #d4af37;
+  border-radius: 12px;
+  padding: 20px;
+  width: 100%;
+  max-width: 380px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.promotion-dialog h3 {
+  margin: 0 0 8px;
+}
+
+.promotion-dialog p {
+  color: #b8c2d4;
+  margin-bottom: 16px;
+}
+
+.promotion-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.promotion-options button {
+  background: #233554;
+  color: white;
+  border: 1px solid #435575;
+  border-radius: 8px;
+  padding: 8px 2px;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.promotion-options button span {
+  display: block;
+  font-size: clamp(24px, 7vw, 42px);
+}
+
+.promotion-options button:hover {
+  border-color: #d4af37;
+  background: #34496d;
+}
+
+.promotion-cancel {
+  margin-top: 16px;
+  background: transparent;
+  color: #d4af37;
+  border: none;
+  cursor: pointer;
+}
+
+
+/* SESSION 13 - GAME STATUS */
+
+.game-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
+  background: #14213d;
+  color: #ffffff;
+  border: 1px solid #34496d;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.game-status button {
+  background: #d4af37;
+  color: #14213d;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.game-status button:hover {
+  background: #e8c85c;
+}
+
+.game-status.game-over {
+  border-color: #d4af37;
+  color: #d4af37;
+}
+
+
+/* SESSION 14 - MOVE HISTORY */
+
+.move-history {
+  background: #14213d;
+  color: #ffffff;
+  border: 1px solid #34496d;
+  border-radius: 8px;
+  margin-top: 16px;
+  overflow: hidden;
+}
+
+.move-history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px;
+  border-bottom: 1px solid #34496d;
+}
+
+.move-history-header h3 {
+  margin: 0;
+  font-size: 17px;
+  color: #d4af37;
+}
+
+.move-history-header span {
+  font-size: 13px;
+  color: #b8c2d4;
+}
+
+.move-history-scroll {
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.move-history-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 15px;
+}
+
+.move-history-table th {
+  position: sticky;
+  top: 0;
+  background: #233554;
+  color: #b8c2d4;
+  padding: 10px 16px;
+}
+
+.move-history-table td {
+  padding: 10px 16px;
+}
+
+.move-history-table tbody tr:nth-child(even) {
+  background: #1b2b48;
+}
+
+.move-history-table tbody tr:hover {
+  background: #34496d;
+}
+
+.move-history-table td:first-child {
+  color: #b8c2d4;
+  width: 20%;
+}
+
+.move-history-table tbody tr:last-child {
+  color: #d4af37;
+}
+
+.empty-history {
+  text-align: center;
+  padding: 20px;
+  color: #b8c2d4;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .move-history-scroll {
+    max-height: 200px;
+  }
+
+  .move-history-table td,
+  .move-history-table th {
+    padding: 10px 12px;
+  }
+}
