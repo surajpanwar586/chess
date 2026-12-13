@@ -673,3 +673,198 @@
     padding: 10px 12px;
   }
 }
+
+
+/* RESPONSIVE CHESS GAME LAYOUT */
+
+.chess-game-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(0, 320px);
+  gap: 24px;
+  align-items: start;
+  justify-content: center;
+  width: 100%;
+  max-width: 1000px;
+  margin: 24px auto;
+  box-sizing: border-box;
+}
+
+.chess-game-layout .chess-board-container {
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+  margin: 0;
+}
+
+.chess-side-panel {
+  width: 100%;
+  min-width: 0;
+}
+
+.chess-side-panel .move-history {
+  margin-top: 0;
+}
+
+.chess-side-panel .move-history-scroll {
+  max-height: 500px;
+  min-height: 200px;
+}
+
+/* MOBILE AND SMALL TABLETS */
+
+@media (max-width: 1000px) {
+  .chess-game-layout {
+    grid-template-columns: minmax(0, 560px);
+    gap: 16px;
+    margin: 16px auto;
+  }
+
+  .chess-side-panel .move-history-scroll {
+    max-height: 220px;
+    min-height: 100px;
+  }
+}
+
+
+/* SESSION 15 - SOUND CONTROLS */
+
+.game-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.game-controls button {
+  min-height: 36px;
+  white-space: nowrap;
+}
+
+.game-controls button:first-child {
+  min-width: 40px;
+  padding: 8px;
+}
+
+@media (max-width: 600px) {
+  .game-controls {
+    gap: 5px;
+  }
+
+  .game-status {
+    font-size: 13px;
+    padding: 10px;
+  }
+}
+
+
+/* SESSION 16 - BOARD SETTINGS */
+
+.board-settings {
+  background: #14213d;
+  color: white;
+  border: 1px solid #34496d;
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 16px;
+}
+
+.board-settings h3 {
+  color: #d4af37;
+  margin: 0 0 16px;
+}
+
+.board-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 20px;
+}
+
+.theme-option {
+  background: #233554;
+  color: white;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  padding: 6px;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.theme-option.active {
+  border-color: #d4af37;
+}
+
+.theme-preview {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  overflow: hidden;
+  border-radius: 3px;
+  margin-bottom: 6px;
+}
+
+.theme-preview span {
+  aspect-ratio: 1;
+}
+
+.settings-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-top: 1px solid #34496d;
+  font-size: 14px;
+}
+
+.settings-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: #d4af37;
+  cursor: pointer;
+}
+
+.reset-settings {
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px;
+  background: #233554;
+  border: 1px solid #d4af37;
+  color: #d4af37;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+
+/* CAPTURED PIECES AND PLAYER INFORMATION */
+
+.captured-pieces {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 4px;
+  color: white;
+}
+
+.player-label {
+  font-size: 15px;
+  font-weight: 600;
+  min-width: 45px;
+}
+
+.captured-icons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.captured-icons span {
+  font-size: 23px;
+  line-height: 1.2;
+}
+
+.captured-icons .material-advantage {
+  color: #d4af37;
+  font-size: 14px;
+  font-weight: 600;
+  margin-left: 6px;
+}

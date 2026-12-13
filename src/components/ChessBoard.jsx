@@ -1,5 +1,9 @@
+import CapturedPieces from "./CapturedPieces";
+import BoardSettings from "./BoardSettings";
+import { boardThemes } from "../utils/boardThemes";
+import { playChessSound } from "../utils/chessSounds";
 import MoveHistory from "./MoveHistory";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Chess } from "chess.js";
 import { Chessboard } from "react-chessboard";
 
@@ -10,6 +14,47 @@ export default function ChessBoard() {
   const [selectedSquare, setSelectedSquare] = useState(null);
   const [squareStyles, setSquareStyles] = useState({});
   const [promotion, setPromotion] = useState(null);
+  
+const [soundEnabled, setSoundEnabled] = useState(
+  () => localStorage.getItem("chess-sound") !== "false"
+);
+
+const [boardTheme, setBoardTheme] = useState(
+  () => localStorage.getItem("chess-theme") || "green"
+);
+
+const [showLegalMoves, setShowLegalMoves] = useState(
+  () => localStorage.getItem("chess-dots") !== "false"
+);
+
+useEffect(() => {
+  localStorage.setItem("chess-sound", String(soundEnabled));
+  localStorage.setItem("chess-theme", boardTheme);
+  localStorage.setItem("chess-dots", String(showLegalMoves));
+}, [soundEnabled, boardTheme, showLegalMoves]);
+
+const activeTheme =
+  boardThemes[boardTheme] || boardThemes.green;
+
+  const [boardOrientation, setBoardOrientation] = useState(
+  () => localStorage.getItem("chess-orientation") === "black"
+    ? "black"
+    : "white"
+);
+
+useEffect(() => {
+  localStorage.setItem(
+    "chess-orientation",
+    boardOrientation
+  );
+}, [boardOrientation]);
+
+function flipBoard() {
+  setBoardOrientation((previous) =>
+    previous === "white" ? "black" : "white"
+  );
+}
+
 
   const currentGame = game.current;
 const isGameOver = currentGame.isGameOver();
@@ -62,23 +107,45 @@ function restartGame() {
     setSquareStyles({});
   }
 
-  function makeMove(from, to, promotionPiece) {
-    try {
-      game.current.move({
-        from,
-        to,
-        ...(promotionPiece
-          ? { promotion: promotionPiece }
-          : {}),
-      });
+  
+function makeMove(from, to, promotionPiece) {
+  try {
+    const move = game.current.move({
+      from,
+      to,
+      ...(promotionPiece
+        ? { promotion: promotionPiece }
+        : {}),
+    });
 
-      setPosition(game.current.fen());
-      clearSelection();
-      return true;
-    } catch {
-      return false;
+    setPosition(game.current.fen());
+    clearSelection();
+
+    if (soundEnabled) {
+      if (game.current.isGameOver()) {
+        playChessSound("gameOver");
+      } else if (move.promotion) {
+        playChessSound("promotion");
+      } else if (game.current.isCheck()) {
+        playChessSound("check");
+      } else if (
+        move.flags.includes("k") ||
+        move.flags.includes("q")
+      ) {
+        playChessSound("castle");
+      } else if (move.captured) {
+        playChessSound("capture");
+      } else {
+        playChessSound("move");
+      }
     }
+
+    return true;
+  } catch {
+    return false;
   }
+}
+
 
   function attemptMove(from, to) {
 if (promotion || !to || game.current.isGameOver()) {
@@ -180,7 +247,36 @@ if (promotion || !to || game.current.isGameOver()) {
     return attemptMove(sourceSquare, targetSquare);
   }
 
-  const displaySquareStyles = { ...squareStyles };
+  const displaySquareStyles = showLegalMoves
+  ? { ...squareStyles }
+  : selectedSquare
+    ? {
+        [selectedSquare]: {
+          backgroundColor: "rgba(255, 215, 0, 0.55)",
+        },
+      }
+    : {};
+
+   // NEW CODE STARTS HERE
+
+const moveHistory = game.current.history({
+  verbose: true,
+});
+
+const lastMove = moveHistory[moveHistory.length - 1];
+
+if (lastMove) {
+  [lastMove.from, lastMove.to].forEach((square) => {
+    displaySquareStyles[square] = {
+      backgroundColor: "rgba(235, 215, 45, 0.45)",
+      ...displaySquareStyles[square],
+    };
+  });
+}
+
+// NEW CODE ENDS HERE
+
+    
 
 if (currentGame.isCheck()) {
   currentGame.board().flat().forEach((piece) => {
@@ -203,13 +299,13 @@ if (currentGame.isCheck()) {
     onSquareClick,
     squareStyles: displaySquareStyles,
     allowDragging: !promotion && !isGameOver,
-    boardOrientation: "white",
+    boardOrientation: boardOrientation,
     darkSquareStyle: {
-      backgroundColor: "#779556",
-    },
+      backgroundColor: activeTheme.dark,
+  },
     lightSquareStyle: {
-      backgroundColor: "#ebecd0",
-    },
+      backgroundColor: activeTheme.light,
+},
   };
 
   const promotionPieces = [
@@ -220,18 +316,48 @@ if (currentGame.isCheck()) {
   ];
 
   return (
+    <div className="chess-game-layout">
     <div className="chess-board-container">
       <div className={`game-status ${isGameOver ? "game-over" : ""}`}>
   <span>{getGameStatus()}</span>
+
+  <div className="game-controls">
+    <button
+  onClick={flipBoard}
+  title="Flip board"
+  aria-label="Flip board"
+>
+  ⇅
+</button>
+  <button
+    onClick={() => setSoundEnabled(!soundEnabled)}
+    title={soundEnabled ? "Mute sound" : "Enable sound"}
+    aria-pressed={soundEnabled}
+  >
+    {soundEnabled ? "🔊" : "🔇"}
+  </button>
 
   <button onClick={restartGame}>
     Restart
   </button>
 </div>
+</div>
+
+
+<CapturedPieces
+  moves={game.current.history({ verbose: true })}
+  color={boardOrientation === "white" ? "b" : "w"}
+/>
 
 <Chessboard options={options} />
 
-<MoveHistory moves={game.current.history()} />
+<CapturedPieces
+  moves={game.current.history({ verbose: true })}
+  color={boardOrientation === "white" ? "w" : "b"}
+/>
+
+
+
 
       {promotion && (
         <div className="promotion-overlay">
@@ -265,5 +391,21 @@ if (currentGame.isCheck()) {
         </div>
       )}
     </div>
+
+    
+<div className="chess-side-panel">
+  <MoveHistory moves={game.current.history()} />
+
+  <BoardSettings
+    boardTheme={boardTheme}
+    setBoardTheme={setBoardTheme}
+    soundEnabled={soundEnabled}
+    setSoundEnabled={setSoundEnabled}
+    showLegalMoves={showLegalMoves}
+    setShowLegalMoves={setShowLegalMoves}
+  />
+</div>
+
+  </div>
   );
 }
