@@ -39,9 +39,18 @@ export default function Sidebar() {
         </nav>
 
         <div className="sidebar-footer">
-          <span className="online-dot"></span>
-          <span>Ready to play</span>
-        </div>
+  <span className="online-dot"></span>
+  <span>Ready to play</span>
+</div>
+
+<a
+  href="/CREDITS.md"
+  target="_blank"
+  rel="noopener noreferrer"
+  className="credits-link"
+>
+  Credits & Licences
+</a>
       </aside>
 
       <nav className="mobile-nav">
@@ -59,6 +68,15 @@ export default function Sidebar() {
           </NavLink>
         ))}
       </nav>
+
+      <a
+        href="/CREDITS.md"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mobile-credits-link"
+      >
+        Credits & Licences
+      </a>
     </>
   );
 }

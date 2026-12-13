@@ -868,3 +868,296 @@
   font-weight: 600;
   margin-left: 6px;
 }
+
+
+/* MOVE HISTORY NAVIGATION */
+
+.history-navigation {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.history-navigation button {
+  background: #233554;
+  color: white;
+  border: 1px solid #34496d;
+  border-radius: 5px;
+  padding: 10px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.history-navigation button:hover:not(:disabled) {
+  background: #34496d;
+  color: #d4af37;
+}
+
+.history-navigation button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.history-move {
+  width: 100%;
+  padding: 8px;
+  background: transparent;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.history-move:hover {
+  background: #34496d;
+}
+
+.history-move.active {
+  background: #d4af37;
+  color: #14213d;
+  font-weight: bold;
+}
+
+.history-status {
+  text-align: center;
+  color: #aab8cc;
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+
+/* ANALYSIS VARIATIONS */
+
+.analysis-panel {
+  background: #14213d;
+  border: 1px solid #34496d;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  color: white;
+}
+
+.analysis-panel h3 {
+  color: #d4af37;
+  margin: 0 0 12px;
+}
+
+.analysis-panel button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 8px;
+  background: #233554;
+  border: 1px solid #d4af37;
+  border-radius: 6px;
+  color: #d4af37;
+  cursor: pointer;
+}
+
+.analysis-panel button:hover:not(:disabled) {
+  background: #d4af37;
+  color: #14213d;
+}
+
+.analysis-panel button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.analysis-indicator {
+  background: #14532d;
+  color: #bbf7d0;
+  padding: 8px;
+  border-radius: 5px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.analysis-moves {
+  background: #233554;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 5px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+
+/* CHESS PIECE THEMES */
+
+.piece-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 18px;
+}
+
+.piece-theme-option {
+  background: #233554;
+  color: #ffffff;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  padding: 8px 4px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.piece-theme-option:hover {
+  background: #34496d;
+}
+
+.piece-theme-option.active {
+  border-color: #d4af37;
+  color: #d4af37;
+}
+
+.piece-theme-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #b8c2d4;
+  border-radius: 4px;
+  margin-bottom: 6px;
+  padding: 4px 0;
+}
+
+.piece-theme-preview img {
+  width: 45%;
+  max-width: 36px;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.piece-theme-option span {
+  font-size: 11px;
+}
+
+
+/* GAME RESULT POPUP */
+
+.game-result-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 2000;
+}
+
+.game-result-popup {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  box-sizing: border-box;
+  padding: 32px 24px 24px;
+  background: #14213d;
+  border: 1px solid #34496d;
+  border-radius: 16px;
+  text-align: center;
+  color: white;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+}
+
+.result-close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  background: transparent;
+  border: none;
+  color: #aab8cc;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.result-icon {
+  font-size: 60px;
+  margin-bottom: 12px;
+}
+
+.game-result-popup h2 {
+  color: #d4af37;
+  font-size: 28px;
+  margin: 8px 0;
+}
+
+.result-reason {
+  color: #aab8cc;
+  margin: 8px 0;
+}
+
+.result-score {
+  font-size: 36px;
+  font-weight: bold;
+  margin: 20px 0;
+}
+
+.result-new-game,
+.result-review {
+  width: 100%;
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.result-new-game {
+  background: #d4af37;
+  color: #14213d;
+  border: none;
+}
+
+.result-new-game:hover {
+  background: #e5c65c;
+}
+
+.result-review {
+  background: #233554;
+  color: white;
+  border: 1px solid #34496d;
+  margin-top: 10px;
+}
+
+.result-review:hover {
+  background: #34496d;
+}
+/* Credits and licences link */
+
+.credits-link {
+  display: block;
+  padding: 12px 16px;
+  color: #94a3b8;
+  font-size: 12px;
+  text-decoration: none;
+  text-align: center;
+  transition: color 0.2s ease;
+}
+
+.credits-link:hover {
+  color: #d4af37;
+}
+/* Mobile credits link */
+
+.mobile-credits-link {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-credits-link {
+    display: block;
+    position: fixed;
+    top: 8px;
+    right: 12px;
+    font-size: 10px;
+    color: #94a3b8;
+    text-decoration: none;
+    z-index: 100;
+  }
+
+  .mobile-credits-link:hover {
+    color: #d4af37;
+  }
+}

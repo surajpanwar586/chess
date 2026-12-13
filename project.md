@@ -71,3 +71,27 @@ Completed:
 
 Next task:
 - Session 15: Sound effects.
+## Phase 2 — Chessboard and Local Gameplay
+
+### Completed features
+- Interactive chessboard and legal move validation
+- Drag-and-drop and click-to-move
+- Castling, en passant and pawn promotion
+- Check, checkmate and draw detection
+- Game result popup
+- Move history and keyboard navigation
+- Independent game analysis mode
+- Captured pieces and board flipping
+- Six board colour themes
+- Six chess piece designs
+- 17 sound assets prepared
+- Sound and legal move indicators toggle
+- Browser-persistent settings
+- Desktop and mobile credits links
+
+### Pending
+- Final asset licence verification
+- Production build and GitHub deployment verification
+
+### Next phase
+Phase 3 — Stockfish and Computer Opponents

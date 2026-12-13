@@ -1,4 +1,4 @@
-
+import { pieceThemes } from "../utils/pieceThemes";
 import { boardThemes } from "../utils/boardThemes";
 
 export default function BoardSettings({
@@ -8,6 +8,8 @@ export default function BoardSettings({
   setSoundEnabled,
   showLegalMoves,
   setShowLegalMoves,
+  pieceTheme,
+  setPieceTheme,
 }) {
   return (
     <div className="board-settings">
@@ -43,6 +45,38 @@ export default function BoardSettings({
         ))}
       </div>
 
+<h4>Piece Design</h4>
+
+<div className="piece-theme-grid">
+  {Object.entries(pieceThemes).map(([key, name]) => (
+    <button
+      key={key}
+      type="button"
+      className={`piece-theme-option ${
+        pieceTheme === key ? "active" : ""
+      }`}
+      onClick={() => setPieceTheme(key)}
+      aria-pressed={pieceTheme === key}
+    >
+      <div className="piece-theme-preview">
+        <img
+          src={`/pieces/${key}/wK.svg`}
+          alt="White king"
+        />
+
+        <img
+          src={`/pieces/${key}/bN.svg`}
+          alt="Black knight"
+        />
+      </div>
+
+      <span>{name}</span>
+    </button>
+  ))}
+</div>
+
+
+
       <label className="settings-toggle">
         Sound effects
         <input
@@ -66,15 +100,16 @@ export default function BoardSettings({
       </label>
 
       <button
-        className="reset-settings"
-        onClick={() => {
-          setBoardTheme("green");
-          setSoundEnabled(true);
-          setShowLegalMoves(true);
-        }}
-      >
-        Reset to default
-      </button>
+  className="reset-settings"
+  onClick={() => {
+    setBoardTheme("green");
+    setSoundEnabled(true);
+    setShowLegalMoves(true);
+    setPieceTheme("cburnett");
+  }}
+>
+  Reset to default
+</button>
     </div>
   );
 }
