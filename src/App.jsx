@@ -8,6 +8,8 @@ import {
 import Sidebar from "./components/Sidebar";
 import { PageContent } from "./pages/ChessPages";
 import ComputerPage from "./pages/ComputerPage";
+import { useEffect } from "react";
+import { testConnection } from "./utils/testSupabase";
 
 import "./App.css";
 
@@ -39,6 +41,10 @@ function Layout() {
 }
 
 export default function App() {
+  useEffect(() => {
+    testConnection();
+  }, []);
+
   return (
     <BrowserRouter>
       <Layout />
