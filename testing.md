@@ -192,3 +192,58 @@ Root cause: Not yet established.
 - Optimize JavaScript bundle through code splitting later.
 - Test authentication and database permissions in
   subsequent sessions.
+  ## Session 22 — Authentication Testing
+
+Date: 15 December 2026
+
+### Manual Testing
+
+| Test | Result |
+|---|---|
+| Google sign-in | Passed |
+| Profile picture and username | Passed |
+| Session persistence after refresh | Passed |
+| Supabase user registration | Passed |
+| Logout and refresh | Passed |
+| Mobile authentication layout | Passed |
+
+### Automated Authentication Tests
+
+File: tests/auth.spec.js
+
+| Test | Result |
+|---|---|
+| Google sign-in button visibility | Passed |
+| Guest access to Play page | Passed |
+| Guest access to Computer mode | Passed |
+| Mobile sign-in button visibility | Passed |
+| Logged-out state persistence | Passed |
+
+### Test Summary
+
+- Previous tests: 107
+- New tests: 5
+- Total tests: 112
+- Passed: 112
+- Failed: 0
+- Authentication test duration: 19.8 seconds
+- Full regression duration: 6.2 minutes
+- Pass rate: 100%
+
+### Production Build
+
+- Status: Passed
+- Build duration: 721ms
+- Modules transformed: 87
+- JavaScript size: 614.97 kB
+- JavaScript gzip size: 180.90 kB
+- CSS size: 20.98 kB
+- CSS gzip size: 4.88 kB
+
+### Notes
+
+- Existing chess functionality passed regression testing.
+- Actual Google authentication was tested manually.
+- Automated tests cover guest access and authentication UI.
+- Bundle-size warning remains non-blocking.
+- Production authentication verification is pending.

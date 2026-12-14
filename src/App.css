@@ -1486,3 +1486,129 @@
     padding: 10px;
   }
 }
+
+/* ========================================
+   Session 22 — Authentication
+======================================== */
+
+.auth-container {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-width: 0;
+  position: relative;
+}
+
+.auth-login-button {
+  background: #d4af37;
+  color: #0f172a;
+  border: 1px solid #d4af37;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.auth-login-button:hover {
+  background: #e5c65a;
+}
+
+.auth-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.auth-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #d4af37;
+  flex-shrink: 0;
+}
+
+.auth-name {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.auth-logout-button {
+  background: transparent;
+  color: #d4af37;
+  border: 1px solid #d4af37;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.auth-logout-button:hover {
+  background: rgba(212, 175, 55, 0.12);
+}
+
+.auth-login-button:disabled,
+.auth-logout-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-login-button:focus-visible,
+.auth-logout-button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.auth-error {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: max-content;
+  max-width: 260px;
+  padding: 10px;
+  background: #7f1d1d;
+  color: #ffffff;
+  border-radius: 6px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  z-index: 100;
+}
+
+/* Mobile authentication layout */
+
+@media (max-width: 768px) {
+  .auth-container {
+    gap: 8px;
+  }
+
+  .auth-name {
+    display: none;
+  }
+
+  .auth-avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .auth-login-button {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+
+  .auth-logout-button {
+    font-size: 12px;
+    padding: 7px 10px;
+  }
+}

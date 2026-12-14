@@ -8,6 +8,7 @@ import {
 import Sidebar from "./components/Sidebar";
 import { PageContent } from "./pages/ChessPages";
 import ComputerPage from "./pages/ComputerPage";
+import AuthButton from "./components/AuthButton";
 import "./utils/supabase";
 
 import "./App.css";
@@ -20,7 +21,7 @@ function Layout() {
       <main className="main-content">
         <header className="topbar">
           <span className="topbar-title">Chess Dashboard</span>
-          <span className="user-avatar">S</span>
+          <AuthButton />
         </header>
 
         <Routes>
