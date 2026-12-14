@@ -152,3 +152,43 @@ Date: 14 December 2026
 Mobile tests use Chromium device emulation.
 Physical-device and external PGN compatibility testing
 remain separate checks.
+## Session 21 — Supabase Integration Testing
+
+Date: 14 December 2026
+
+### Connection Tests
+- Local authentication endpoint: Passed.
+- Live authentication endpoint: Passed.
+- Supabase client initialization: Passed.
+- Environment file Git security: Passed.
+
+### Regression Testing
+- Total automated tests: 107
+- Passed on initial run: 106
+- Failed on initial run: 1
+- Full suite duration: 3.6 minutes
+
+### Intermittent Failure
+Test: Captured pieces follow selected piece design
+File: tests/settings.spec.js
+Reason: Captured-piece element was not found.
+Independent retest: Passed.
+Retest execution time: 2.5 seconds.
+Root cause: Not yet established.
+
+### Final Cleanup Verification
+- Temporary test file removed.
+- Smoke tests: 3/3 passed.
+- Smoke test duration: 7.2 seconds.
+- Production build: Passed.
+- Build duration: 449 ms.
+- Modules transformed: 85
+- JavaScript bundle: 613.29 kB
+- Gzip JavaScript bundle: 180.34 kB
+- CSS bundle: 19.48 kB
+
+### Outstanding Items
+- Monitor intermittent captured-piece test failure.
+- Optimize JavaScript bundle through code splitting later.
+- Test authentication and database permissions in
+  subsequent sessions.

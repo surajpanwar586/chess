@@ -240,3 +240,36 @@ Date: 14 December 2026
 - Completed sessions: 20/115
 - Overall progress: 17.39%
 - Next session: 21
+## Session 21 — Connect Supabase
+
+Date: 14 December 2026
+Status: Completed — final deployment pending
+
+### Completed
+- Reused existing Supabase project.
+- Installed @supabase/supabase-js v2.120.0.
+- Configured local environment variables.
+- Verified sensitive files are ignored and untracked.
+- Created src/utils/supabase.js.
+- Configured Cloudflare production build variables.
+- Verified local Supabase connectivity.
+- Verified live Supabase connectivity.
+- Removed temporary connection testing code.
+- Preserved existing chess functionality.
+
+### Verification
+- Full regression suite: 106 passed, 1 failed.
+- Failed test passed independently on retest.
+- Final smoke tests: 3/3 passed.
+- Final production build: Passed in 449 ms.
+
+### Known issues
+- Intermittent captured-piece design test failure.
+- JavaScript bundle exceeds 500 kB.
+- Database permissions and authentication not yet tested.
+
+### Progress
+- Phase 4: Accounts
+- Completed development sessions: 21/115
+- Overall development progress: 18.26%
+- Next session: Session 22 — Google login.
