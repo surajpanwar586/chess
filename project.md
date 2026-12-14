@@ -95,3 +95,78 @@ Next task:
 
 ### Next phase
 Phase 3 — Stockfish and Computer Opponents
+## Phase 3 — Chess Engine and Computer Opponents
+
+### Session 17 — Stockfish Integration
+
+Status: Development completed
+
+- Installed Stockfish 19.0.2
+- Integrated Lite single-threaded WASM engine
+- Integrated NNUE neural network
+- Configured Web Worker
+- Created reusable Stockfish engine manager
+- Verified UCI communication
+- Verified best-move calculation
+- Tested search depth 15
+- Added GPL v3 licence and developer credits
+- Added version-matched source archive
+- Downloaded and verified NNUE model
+- Removed temporary testing pages
+
+### Engine Test Results
+
+- Best move: e2e4
+- Search depth: 15
+- Nodes searched: 130620
+- Calculation time: 205 ms
+- Evaluation: +0.26
+
+### Pending
+
+- Full Stockfish engine hosting
+- Final corresponding-source completeness review
+- Production deployment verification
+
+### Next Session
+
+Session 18 — Play Against Computer
+## Session 18 — Play Computer
+
+**Status:** Development and gameplay testing completed.
+
+### Completed Features
+
+- Dedicated Play Computer page.
+- White, Black and Random colour selection.
+- Stockfish 19 automatic opponent moves.
+- Automatic board orientation.
+- Computer thinking indicator.
+- Player movement restricted to their own colour.
+- Restart and Change Colour functionality.
+- Checkmate and draw detection.
+- Existing board settings, sounds, move history and analysis mode preserved.
+- Local two-player gameplay preserved.
+- Home page navigation corrected.
+
+### Engine Configuration
+
+- Engine: Stockfish 19 Lite WASM
+- Skill level: 20
+- Search depth: 15
+- Background Web Worker processing.
+
+### Testing
+
+- Gameplay tests passed: 14/14.
+- Production build: Pending verification.
+- GitHub push: Pending Phase 3 completion.
+
+### Known Limitations
+
+- Real online multiplayer is not implemented yet.
+- Computer difficulty is currently fixed.
+
+### Next Session
+
+Session 19 — Six computer bots with different difficulty levels.

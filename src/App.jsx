@@ -7,6 +7,7 @@ import {
 
 import Sidebar from "./components/Sidebar";
 import { PageContent } from "./pages/ChessPages";
+import ComputerPage from "./pages/ComputerPage";
 
 import "./App.css";
 
@@ -24,6 +25,7 @@ function Layout() {
         <Routes>
           <Route path="/" element={<PageContent title="Home" />} />
           <Route path="/play" element={<PageContent title="Play" />} />
+          <Route path="/play/computer" element={<ComputerPage />} />
           <Route path="/puzzles" element={<PageContent title="Puzzles" />} />
           <Route path="/learn" element={<PageContent title="Learn" />} />
           <Route path="/watch" element={<PageContent title="Watch" />} />

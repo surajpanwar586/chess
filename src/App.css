@@ -1161,3 +1161,86 @@
     color: #d4af37;
   }
 }
+
+/* Computer game setup */
+
+.computer-setup {
+  max-width: 650px;
+  margin: 30px auto;
+  padding: 28px;
+  background: #111c30;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.computer-setup h2 {
+  color: #ffffff;
+  margin-bottom: 24px;
+}
+
+.computer-color-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.computer-color-options button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px 8px;
+  background: #1e293b;
+  border: 2px solid #334155;
+  border-radius: 12px;
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 15px;
+  transition: 0.2s;
+}
+
+.computer-color-options button:hover {
+  border-color: #d4af37;
+  background: #29364b;
+  transform: translateY(-3px);
+}
+
+.computer-color-options button span {
+  font-size: 48px;
+  line-height: 1.2;
+}
+
+.computer-game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px auto;
+  max-width: 1000px;
+  padding: 16px;
+  background: #111c30;
+  border-radius: 12px;
+  color: #ffffff;
+}
+
+@media (max-width: 600px) {
+  .computer-setup {
+    padding: 16px;
+  }
+
+  .computer-color-options {
+    gap: 8px;
+  }
+
+  .computer-color-options button {
+    font-size: 12px;
+    padding: 16px 4px;
+  }
+
+  .computer-color-options button span {
+    font-size: 32px;
+  }
+}

@@ -49,3 +49,48 @@ original licences and copyright notices.
 - AI-generated or procedurally synthesized audio.
 
 Both collections permit commercial use and redistribution.
+## Chess Engine Credits
+
+### Stockfish 19
+
+- Engine: Stockfish 19 Lite WASM
+- Package version: 19.0.2
+- Developers: The Stockfish developers
+- WASM port: Nathan Rugg
+- Contributor: Chess.com
+- Licence: GNU General Public License v3
+- Licence file: /licenses/Stockfish-GPL-3.0.txt
+- Engine variant: Lite single-threaded
+- Evaluation model: NNUE (nn-61e7af4bb97d.nnue)
+
+### Upstream Repositories
+
+Stockfish:
+https://github.com/official-stockfish/Stockfish
+
+Stockfish WebAssembly port:
+https://github.com/nmrugg/stockfish.js
+
+### Corresponding Source Code
+
+Release: Stockfish.js v19.0.2
+
+Release repository:
+https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2
+
+Source archive:
+[Download source code](/engine/source/stockfish-19.0.2-source.zip)
+
+NNUE evaluation network:
+[Download NNUE model](/engine/source/nn-61e7af4bb97d.nnue)
+
+NNUE SHA-256:
+61e7af4bb97d51eeeb25d322916f86513b5cd3a827ce189c98c6e31946f99e5b
+
+Build environment: Emscripten 6.0.9
+
+Build command:
+npm run build-single-lite
+
+The source archive includes the engine source,
+build scripts, author credits and GPL v3 licence.

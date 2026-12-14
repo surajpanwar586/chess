@@ -1,3 +1,4 @@
+import { StockfishEngine } from "../utils/stockfishEngine";
 import GameResult from "./GameResult";
 import { createCustomPieces } from "../utils/pieceThemes";
 import CapturedPieces from "./CapturedPieces";
@@ -9,7 +10,11 @@ import { useState, useRef, useEffect } from "react";
 import { Chess } from "chess.js";
 import { Chessboard } from "react-chessboard";
 
-export default function ChessBoard() {
+export default function ChessBoard({ mode = "local", playerColor = "w" }) {
+  const computerMode = mode === "computer";
+  const [engineError, setEngineError] = useState("");
+  const [gameVersion, setGameVersion] = useState(0);
+  const cancelSearch = useRef(null);
   const game = useRef(new Chess());
 
   const [position, setPosition] = useState(game.current.fen());
@@ -52,17 +57,18 @@ const activeTheme =
 }, [pieceTheme]);
 
   const [boardOrientation, setBoardOrientation] = useState(
-  () => localStorage.getItem("chess-orientation") === "black"
+  () => computerMode ? (playerColor === "b" ? "black" : "white") : localStorage.getItem("chess-orientation") === "black"
     ? "black"
     : "white"
 );
 
 useEffect(() => {
+  if (computerMode) return;
   localStorage.setItem(
     "chess-orientation",
     boardOrientation
   );
-}, [boardOrientation]);
+}, [boardOrientation, computerMode]);
 
 function flipBoard() {
   setBoardOrientation((previous) =>
@@ -155,6 +161,7 @@ function navigateHistory(index) {
     : viewIndex;
 
   if (target === current || promotion) return;
+  if (computerMode) cancelSearch.current?.();
 
   clearSelection();
 
@@ -231,6 +238,57 @@ useEffect(() => {
     ? analysisGame.current
     : game.current;
 const isGameOver = currentGame.isGameOver();
+const computerTurn = computerMode && !analysisMode &&
+  !game.current.isGameOver() && game.current.turn() !== playerColor;
+
+// One isolated search per computer turn. Cleanup cancels stale searches.
+useEffect(() => {
+  if (!computerTurn || isReviewing || promotion) return;
+  let active = true;
+  let engine;
+  let unsubscribe;
+  let timeout;
+  const fen = game.current.fen();
+  function cleanup() {
+    if (!active) return;
+    active = false;
+    clearTimeout(timeout);
+    unsubscribe?.();
+    engine?.destroy();
+    if (cancelSearch.current === cleanup) cancelSearch.current = null;
+  }
+  function fail(message) {
+    if (!active) return;
+    setEngineError(message);
+    cleanup();
+  }
+  setEngineError("");
+  try {
+    engine = new StockfishEngine();
+    cancelSearch.current = cleanup;
+    timeout = setTimeout(() => fail("Engine timed out. Restart to retry."), 30000);
+    unsubscribe = engine.subscribe((message) => {
+      if (!active) return;
+      if (message === "readyok") {
+        engine.setSkillLevel(20);
+        if (!engine.calculateBestMove(fen, 15)) fail("Engine could not start search.");
+      }
+      if (message.startsWith("bestmove")) {
+        const uci = message.split(/\s+/)[1] || "";
+        if (game.current.fen() !== fen) { cleanup(); return; }
+        if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci) ||
+            !makeMove(uci.slice(0, 2), uci.slice(2, 4), uci[4])) {
+          fail("Engine returned an invalid move. Restart to retry.");
+          return;
+        }
+        cleanup();
+      }
+    });
+  } catch (error) {
+    fail("Unable to load Stockfish. Restart to retry.");
+  }
+  return cleanup;
+}, [computerTurn, position, isReviewing, promotion, gameVersion, playerColor]);
 
 function clearSelection() {
   setSelectedSquare(null);
@@ -238,6 +296,9 @@ function clearSelection() {
 }
 
 function restartGame() {
+  cancelSearch.current?.();
+  setEngineError("");
+  setGameVersion(v => v + 1);
   setShowGameResult(false);
   exitAnalysis();
   setViewIndex(null);
@@ -248,6 +309,7 @@ function restartGame() {
 }
 
 function getGameStatus() {
+  if (computerTurn && !isReviewing) return engineError || "Stockfish is thinking…";
   if (isReviewing && !analysisMode) {
     return `Reviewing game — ${currentViewIndex}/${totalMoves}`;
   }
@@ -324,6 +386,7 @@ function makeMove(from, to, promotionPiece) {
 
   
 function attemptMove(from, to) {
+  if (computerTurn) return false;
   if (isReviewing && !analysisMode) return false;
 
   const activeGame = analysisMode
@@ -400,6 +463,7 @@ function attemptMove(from, to) {
 
   
 function onSquareClick({ square }) {
+  if (computerTurn) return;
   if (isReviewing && !analysisMode) return;
 
   if (promotion || currentGame.isGameOver()) return;
@@ -495,6 +559,7 @@ if ((!isReviewing || analysisMode) && currentGame.isCheck()) {
     squareStyles: displaySquareStyles,
     allowDragging:
   !promotion &&
+  !computerTurn &&
   !isGameOver &&
   (!isReviewing || analysisMode),
     boardOrientation: boardOrientation,
@@ -612,7 +677,7 @@ if ((!isReviewing || analysisMode) && currentGame.isCheck()) {
   {!analysisMode ? (
     <button
       onClick={startAnalysis}
-      disabled={!!promotion}
+      disabled={!!promotion || computerTurn}
     >
       Explore Position
     </button>

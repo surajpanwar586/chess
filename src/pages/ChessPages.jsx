@@ -50,30 +50,30 @@ export function PageContent({ title }) {
 {title === "Home" && (
   <>
     <div className="home-play-grid">
-      <button
-        className="home-play-card online"
-        onClick={() => window.location.href = "/play"}
-      >
-        <span className="play-icon">♟</span>
-        <span>
-          <strong>Play Online</strong>
-          <small>Challenge players around the world</small>
-        </span>
-        <span className="play-arrow">→</span>
-      </button>
+  <button
+    className="home-play-card online"
+    onClick={() => window.location.href = "/play"}
+  >
+    <span className="play-icon">♟</span>
+    <span>
+      <strong>Play Online</strong>
+      <small>Challenge players around the world</small>
+    </span>
+    <span className="play-arrow">→</span>
+  </button>
 
-      <button
-        className="home-play-card computer"
-        onClick={() => window.location.href = "/play"}
-      >
-        <span className="play-icon">♞</span>
-        <span>
-          <strong>Play Computer</strong>
-          <small>Practice against AI opponents</small>
-        </span>
-        <span className="play-arrow">→</span>
-      </button>
-    </div>
+  <button
+    className="home-play-card computer"
+    onClick={() => window.location.href = "/play/computer"}
+  >
+    <span className="play-icon">♞</span>
+    <span>
+      <strong>Play Computer</strong>
+      <small>Practice against AI opponents</small>
+    </span>
+    <span className="play-arrow">→</span>
+  </button>
+</div>
 
     <h2 className="home-section-title">Improve your game</h2>
 
