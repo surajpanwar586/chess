@@ -170,3 +170,73 @@ Session 18 — Play Against Computer
 ### Next Session
 
 Session 19 — Six computer bots with different difficulty levels.
+## Session 19 — Six Computer Bots
+
+**Status:** Development and browser testing completed.
+
+### Completed Features
+
+- Six selectable computer opponents.
+- Individual Stockfish skill levels and search depths.
+- Bot selection cards with unique colours and icons.
+- Opponent names and difficulty descriptions.
+- White, Black and Random colour selection.
+- Start Game functionality.
+- Selected opponent thinking indicator.
+- Change Opponent / Colour functionality.
+- Responsive desktop and mobile-width layouts.
+- Existing Sidebar navigation preserved.
+- Existing local gameplay and board functionality preserved.
+
+### Testing
+
+- Recovery tests: 4/4 passed.
+- Design tests: 8/8 passed.
+- Gameplay tests: 15/15 passed.
+- Total: 27/27 passed.
+- Production build: Pending verification.
+- GitHub push: Pending Phase 3 completion.
+
+### Known Limitations
+
+- Bot Elo ratings are not calibrated.
+- Actual mobile-device gameplay testing for Session 19 is pending.
+
+### Next Session
+
+Session 20 — Undo, Hint, Resign and PGN Export.
+## Session 20 — Game Actions and PGN Export
+
+Status: COMPLETED
+Date: 14 December 2026
+
+### Completed Features
+
+- Local game Undo
+- Computer game Undo
+- Stockfish-powered Hint
+- Suggested move highlighting
+- Resignation confirmation
+- Resignation result popup
+- Game locking after resignation
+- Computer search cancellation
+- PGN file generation and download
+- Correct PGN game results
+- Computer opponent metadata
+- Original game history protection
+- Analysis move exclusion from PGN
+- Desktop and mobile support
+
+### Testing
+
+- Permanent Playwright testing infrastructure
+- 10 automated test files
+- 107 automated tests passed
+- Zero failed tests
+- Production build successful
+
+### Development Progress
+
+- Completed sessions: 20/115
+- Overall progress: 17.39%
+- Next session: 21

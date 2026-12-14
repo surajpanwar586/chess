@@ -1,21 +1,3 @@
-
-const symbols = {
-  w: {
-    p: "♙",
-    n: "♘",
-    b: "♗",
-    r: "♖",
-    q: "♕",
-  },
-  b: {
-    p: "♟",
-    n: "♞",
-    b: "♝",
-    r: "♜",
-    q: "♛",
-  },
-};
-
 const values = {
   p: 1,
   n: 3,
@@ -27,6 +9,7 @@ const values = {
 export default function CapturedPieces({
   moves,
   color,
+  pieceTheme = "cburnett",
 }) {
   const whiteCaptures = moves.filter(
     (move) => move.color === "w" && move.captured
@@ -64,9 +47,13 @@ export default function CapturedPieces({
 
       <div className="captured-icons">
         {captures.map((move, index) => (
-          <span key={index}>
-            {symbols[capturedColor][move.captured]}
-          </span>
+          <img
+            key={index}
+            className="captured-piece-image"
+            src={`/pieces/${pieceTheme}/${capturedColor}${move.captured.toUpperCase()}.svg`}
+            alt={`${capturedColor === "w" ? "White" : "Black"} ${move.captured}`}
+            draggable={false}
+          />
         ))}
 
         {advantage > 0 && (

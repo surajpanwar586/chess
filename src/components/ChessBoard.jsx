@@ -1,4 +1,8 @@
 import { StockfishEngine } from "../utils/stockfishEngine";
+import {
+  generatePGN,
+  downloadPGN,
+} from "../utils/pgnExport";
 import GameResult from "./GameResult";
 import { createCustomPieces } from "../utils/pieceThemes";
 import CapturedPieces from "./CapturedPieces";
@@ -10,11 +14,22 @@ import { useState, useRef, useEffect } from "react";
 import { Chess } from "chess.js";
 import { Chessboard } from "react-chessboard";
 
-export default function ChessBoard({ mode = "local", playerColor = "w" }) {
+export default function ChessBoard({
+  mode = "local",
+  playerColor = "w",
+  bot = null
+}) {
   const computerMode = mode === "computer";
+  const botSkill = bot?.skill ?? 20;
+  const botDepth = bot?.depth ?? 15;
+  const botName = bot?.name ?? "Stockfish";
   const [engineError, setEngineError] = useState("");
   const [gameVersion, setGameVersion] = useState(0);
   const cancelSearch = useRef(null);
+  const cancelHint = useRef(null);
+ const [hintMove, setHintMove] = useState(null);
+ const [hintLoading, setHintLoading] = useState(false);
+ const [hintError, setHintError] = useState("");
   const game = useRef(new Chess());
 
   const [position, setPosition] = useState(game.current.fen());
@@ -30,6 +45,7 @@ const [analysisMoves, setAnalysisMoves] = useState([]);
   const [squareStyles, setSquareStyles] = useState({});
   const [promotion, setPromotion] = useState(null);
   const [showGameResult, setShowGameResult] = useState(false); 
+  const [resignedColor, setResignedColor] = useState(null);
 const [soundEnabled, setSoundEnabled] = useState(
   () => localStorage.getItem("chess-sound") !== "false"
 );
@@ -237,9 +253,31 @@ useEffect(() => {
   analysisMode && analysisGame.current
     ? analysisGame.current
     : game.current;
-const isGameOver = currentGame.isGameOver();
-const computerTurn = computerMode && !analysisMode &&
-  !game.current.isGameOver() && game.current.turn() !== playerColor;
+const isGameOver =
+  currentGame.isGameOver() ||
+  (!analysisMode && resignedColor !== null);
+
+const computerTurn =
+  computerMode &&
+  !analysisMode &&
+  resignedColor === null &&
+  !game.current.isGameOver() &&
+  game.current.turn() !== playerColor;
+  useEffect(() => {
+  clearHint();
+
+  return () => {
+    cancelHint.current?.();
+  };
+}, [
+  position,
+  gameVersion,
+  isReviewing,
+  analysisMode,
+  promotion,
+  computerTurn,
+  isGameOver,
+]);
 
 // One isolated search per computer turn. Cleanup cancels stale searches.
 useEffect(() => {
@@ -270,9 +308,15 @@ useEffect(() => {
     unsubscribe = engine.subscribe((message) => {
       if (!active) return;
       if (message === "readyok") {
-        engine.setSkillLevel(20);
-        if (!engine.calculateBestMove(fen, 15)) fail("Engine could not start search.");
-      }
+  if (!engine.setSkillLevel(botSkill)) {
+    fail("Engine could not set difficulty.");
+    return;
+  }
+
+  if (!engine.calculateBestMove(fen, botDepth)) {
+    fail("Engine could not start search.");
+  }
+}
       if (message.startsWith("bestmove")) {
         const uci = message.split(/\s+/)[1] || "";
         if (game.current.fen() !== fen) { cleanup(); return; }
@@ -288,15 +332,217 @@ useEffect(() => {
     fail("Unable to load Stockfish. Restart to retry.");
   }
   return cleanup;
-}, [computerTurn, position, isReviewing, promotion, gameVersion, playerColor]);
+}, [
+  computerTurn,
+  position,
+  isReviewing,
+  promotion,
+  gameVersion,
+  playerColor,
+  botSkill,
+  botDepth
+]);
+function clearHint() {
+  cancelHint.current?.();
+  setHintMove(null);
+  setHintLoading(false);
+  setHintError("");
+}
+
+function requestHint() {
+  if (
+    computerTurn ||
+    analysisMode ||
+    isReviewing ||
+    promotion ||
+    isGameOver ||
+    cancelHint.current
+  ) return;
+
+  clearHint();
+  clearSelection();
+  setHintLoading(true);
+
+  const fen = game.current.fen();
+
+  let active = true;
+  let engine;
+  let unsubscribe;
+  let timeout;
+
+  function cleanup() {
+    if (!active) return;
+
+    active = false;
+    clearTimeout(timeout);
+    unsubscribe?.();
+    engine?.destroy();
+
+    if (cancelHint.current === cleanup) {
+      cancelHint.current = null;
+    }
+  }
+
+  function fail(message) {
+    if (!active) return;
+
+    cleanup();
+    setHintLoading(false);
+    setHintError(message);
+  }
+
+  try {
+    engine = new StockfishEngine();
+    cancelHint.current = cleanup;
+
+    timeout = setTimeout(() => {
+      fail("Hint timed out. Please try again.");
+    }, 15000);
+
+    unsubscribe = engine.subscribe((message) => {
+      if (!active) return;
+
+      if (game.current.fen() !== fen) {
+        cleanup();
+        setHintLoading(false);
+        return;
+      }
+
+      if (message === "readyok") {
+        if (
+          !engine.setSkillLevel(20) ||
+          !engine.calculateBestMove(fen, 12)
+        ) {
+          fail("Unable to calculate hint.");
+        }
+      }
+
+      if (message.startsWith("bestmove")) {
+        const uci = message.split(/\s+/)[1] || "";
+
+        const legalMove = game.current
+          .moves({ verbose: true })
+          .find(
+            (move) =>
+              move.from +
+              move.to +
+              (move.promotion || "") === uci
+          );
+
+        if (!legalMove) {
+          fail("No valid hint available.");
+          return;
+        }
+
+        setHintMove({
+          from: legalMove.from,
+          to: legalMove.to,
+          san: legalMove.san,
+        });
+
+        setHintLoading(false);
+        cleanup();
+      }
+    });
+  } catch {
+    fail("Unable to load hint engine.");
+  }
+}
 
 function clearSelection() {
   setSelectedSquare(null);
   setSquareStyles({});
 }
+function undoMove() {
+  if (
+  analysisMode ||
+  isReviewing ||
+  promotion ||
+  isGameOver
+) return;
 
+  const chess = game.current;
+
+  const history = chess.history({ verbose: true });
+
+  if (history.length === 0) return;
+
+  if (
+    computerMode &&
+    !history.some((move) => move.color === playerColor)
+  ) return;
+
+  cancelSearch.current?.();
+
+  if (computerMode) {
+    do {
+      chess.undo();
+    } while (
+      chess.turn() !== playerColor &&
+      chess.history().length > 0
+    );
+  } else {
+    chess.undo();
+  }
+
+  setEngineError("");
+  setGameVersion((v) => v + 1);
+  setPosition(chess.fen());
+  setViewIndex(null);
+  setPromotion(null);
+  setShowGameResult(false);
+
+  clearSelection();
+
+  if (soundEnabled) {
+    playChessSound("move");
+  }
+}
+function exportPGN() {
+  const pgn = generatePGN({
+    game: game.current,
+    computerMode,
+    playerColor,
+    botName,
+    resignedColor,
+  });
+
+  downloadPGN(pgn);
+}
+
+function resignGame() {
+  if (
+    analysisMode ||
+    isReviewing ||
+    promotion ||
+    isGameOver
+  ) return;
+
+  const color = computerMode
+    ? playerColor
+    : game.current.turn();
+
+  const playerName =
+    color === "w" ? "White" : "Black";
+
+  const confirmed = window.confirm(
+    `${playerName}, are you sure you want to resign?`
+  );
+
+  if (!confirmed) return;
+
+  cancelSearch.current?.();
+  clearHint();
+  clearSelection();
+
+  setEngineError("");
+  setResignedColor(color);
+  setShowGameResult(true);
+}
 function restartGame() {
   cancelSearch.current?.();
+  clearHint();
+  setResignedColor(null);
   setEngineError("");
   setGameVersion(v => v + 1);
   setShowGameResult(false);
@@ -309,10 +555,21 @@ function restartGame() {
 }
 
 function getGameStatus() {
-  if (computerTurn && !isReviewing) return engineError || "Stockfish is thinking…";
+  if (computerTurn && !isReviewing) {
+  return engineError || `${botName} is thinking…`;
+}
   if (isReviewing && !analysisMode) {
     return `Reviewing game — ${currentViewIndex}/${totalMoves}`;
   }
+  if (!analysisMode && resignedColor !== null) {
+  const loser =
+    resignedColor === "w" ? "White" : "Black";
+
+  const winner =
+    resignedColor === "w" ? "Black" : "White";
+
+  return `${loser} resigned — ${winner} wins`;
+}
   const chess = currentGame;
   const turn = chess.turn() === "w" ? "White" : "Black";
   if (chess.isCheckmate()) return `Checkmate — ${turn === "White" ? "Black" : "White"} wins`;
@@ -325,6 +582,8 @@ function getGameStatus() {
 }
 
 function makeMove(from, to, promotionPiece) {
+  if (isGameOver) return false;
+
   try {
     const activeGame = analysisMode
       ? analysisGame.current
@@ -386,7 +645,7 @@ function makeMove(from, to, promotionPiece) {
 
   
 function attemptMove(from, to) {
-  if (computerTurn) return false;
+  if (computerTurn || isGameOver) return false;
   if (isReviewing && !analysisMode) return false;
 
   const activeGame = analysisMode
@@ -466,7 +725,7 @@ function onSquareClick({ square }) {
   if (computerTurn) return;
   if (isReviewing && !analysisMode) return;
 
-  if (promotion || currentGame.isGameOver()) return;
+  if (promotion || isGameOver) return;
 
   if (selectedSquare === square) {
     clearSelection();
@@ -548,7 +807,25 @@ if ((!isReviewing || analysisMode) && currentGame.isCheck()) {
     }
   });
 }
+if (
+  hintMove &&
+  !computerTurn &&
+  !isReviewing &&
+  !analysisMode &&
+  !promotion &&
+  !isGameOver
+) {
+  displaySquareStyles[hintMove.from] = {
+    ...displaySquareStyles[hintMove.from],
+    boxShadow: "inset 0 0 0 4px #22c55e",
+  };
 
+  displaySquareStyles[hintMove.to] = {
+    ...displaySquareStyles[hintMove.to],
+    boxShadow: "inset 0 0 0 4px #22c55e",
+    backgroundColor: "rgba(34, 197, 94, 0.45)",
+  };
+}
   const options = {
     pieces: createCustomPieces(pieceTheme),
     position: analysisMode
@@ -581,9 +858,10 @@ if ((!isReviewing || analysisMode) && currentGame.isCheck()) {
   return (
     <div className="chess-game-layout">
 
-{showGameResult && !analysisMode && game.current.isGameOver() && (
+{showGameResult && !analysisMode && isGameOver && (
   <GameResult
     game={game.current}
+    resignedColor={resignedColor}
     onNewGame={restartGame}
     onReview={() => {
       setShowGameResult(false);
@@ -623,6 +901,8 @@ if ((!isReviewing || analysisMode) && currentGame.isCheck()) {
 <CapturedPieces
   moves={currentGame.history({ verbose: true })}
   color={boardOrientation === "white" ? "b" : "w"}
+  pieceTheme={pieceTheme}
+
 />
 
 <Chessboard options={options} />
@@ -630,9 +910,75 @@ if ((!isReviewing || analysisMode) && currentGame.isCheck()) {
 <CapturedPieces
   moves={game.current.history({ verbose: true })}
   color={boardOrientation === "white" ? "w" : "b"}
+  pieceTheme={pieceTheme}
+
 />
+<div className="game-action-buttons">
+  <button
+    onClick={undoMove}
+    disabled={
+      analysisMode ||
+      isReviewing ||
+      !!promotion ||
+      isGameOver ||
+      totalMoves === 0 ||
+      (
+        computerMode &&
+        !replayHistory.some(
+          (move) => move.color === playerColor
+        )
+      )
+    }
+  >
+      ↶ Undo
+  </button>
 
+  <button
+    onClick={requestHint}
+    disabled={
+      hintLoading ||
+      computerTurn ||
+      analysisMode ||
+      isReviewing ||
+      !!promotion ||
+      isGameOver
+    }
+  >
+    {hintLoading ? "Thinking…" : "💡 Hint"}
+  </button>
 
+  <button
+    onClick={resignGame}
+    disabled={
+      analysisMode ||
+      isReviewing ||
+      !!promotion ||
+      isGameOver
+    }
+  >
+    ⚑ Resign
+  </button>
+
+  <button
+    onClick={exportPGN}
+    title="Download game as PGN"
+  >
+    ↓ PGN
+  </button>
+</div>
+
+{(hintLoading || hintMove || hintError) && (
+  <div
+    className={`hint-message ${hintError ? "hint-error" : ""}`}
+    role="status"
+  >
+    {hintLoading
+      ? "Stockfish is calculating a hint..."
+      : hintError
+        ? hintError
+        : `Suggested move: ${hintMove.san} (${hintMove.from} → ${hintMove.to})`}
+  </div>
+)}
 
 
       {promotion && (

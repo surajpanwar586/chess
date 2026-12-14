@@ -1244,3 +1244,245 @@
     font-size: 32px;
   }
 }
+/* Session 19 - Computer Bot Selection */
+
+.computer-setup {
+  width: 100%;
+  max-width: 850px;
+  box-sizing: border-box;
+}
+
+.bot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.bot-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 24px 12px;
+  background: #1e293b;
+  border: 2px solid #334155;
+  border-radius: 14px;
+  color: #ffffff;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s,
+    transform 0.2s;
+}
+
+.bot-card:hover {
+  border-color: #d4af37;
+  transform: translateY(-3px);
+}
+
+.bot-card.selected {
+  border-color: #d4af37;
+  background: #28354b;
+  box-shadow: 0 0 14px rgba(212, 175, 55, 0.15);
+}
+
+.bot-avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44px;
+  color: white;
+}
+
+.bot-card h3 {
+  font-size: 18px;
+  margin: 4px 0;
+  color: #ffffff;
+}
+
+.bot-difficulty {
+  font-size: 13px;
+  font-weight: 600;
+  color: #d4af37;
+}
+
+.bot-card p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #94a3b8;
+  margin: 0;
+  text-align: center;
+}
+
+.selected-bot-info {
+  padding: 14px;
+  margin: 20px 0 28px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  color: #d4af37;
+  font-weight: 600;
+  text-align: center;
+}
+
+.computer-color-options button.selected {
+  border-color: #d4af37;
+  background: #28354b;
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.15);
+}
+
+.start-computer-button {
+  width: 100%;
+  padding: 16px;
+  margin-top: 24px;
+  background: #d4af37;
+  color: #0f172a;
+  border: none;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.start-computer-button:hover {
+  background: #e8c65b;
+}
+
+.bot-card:focus-visible,
+.start-computer-button:focus-visible,
+.computer-color-options button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* Mobile responsive bot selection */
+
+@media (max-width: 600px) {
+  .computer-setup {
+    padding: 14px;
+  }
+
+  .bot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .bot-card {
+    padding: 16px 8px;
+    gap: 8px;
+  }
+
+  .bot-avatar {
+    width: 58px;
+    height: 58px;
+    font-size: 34px;
+  }
+
+  .bot-card h3 {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+
+  .bot-card p {
+    font-size: 11px;
+  }
+
+  .bot-difficulty {
+    font-size: 12px;
+  }
+
+  .start-computer-button {
+    font-size: 16px;
+    padding: 14px;
+  }
+}
+/* SESSION 20 - GAME ACTION BUTTONS */
+
+.game-action-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.game-action-buttons button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 12px 4px;
+  background: #233554;
+  color: #ffffff;
+  border: 1px solid #34496d;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.game-action-buttons button:hover:not(:disabled) {
+  background: #34496d;
+  color: #d4af37;
+  border-color: #d4af37;
+}
+
+.game-action-buttons button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.game-action-buttons button:focus-visible {
+  outline: 2px solid #d4af37;
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .game-action-buttons {
+    gap: 5px;
+  }
+
+  .game-action-buttons button {
+    font-size: 12px;
+    padding: 10px 2px;
+  }
+}
+/* Captured piece images */
+
+.captured-piece-image {
+  width: 25px;
+  height: 25px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 1px #94a3b8);
+}
+/* SESSION 20 - STOCKFISH HINT */
+
+.hint-message {
+  padding: 12px;
+  margin: 8px 0 16px;
+  background: #14532d;
+  border: 1px solid #22c55e;
+  border-radius: 8px;
+  color: #bbf7d0;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.hint-message.hint-error {
+  background: #450a0a;
+  border-color: #ef4444;
+  color: #fecaca;
+}
+
+@media (max-width: 600px) {
+  .hint-message {
+    font-size: 12px;
+    padding: 10px;
+  }
+}

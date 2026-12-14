@@ -1,6 +1,6 @@
-
 export default function GameResult({
   game,
+  resignedColor = null,
   onNewGame,
   onReview,
 }) {
@@ -8,18 +8,35 @@ export default function GameResult({
   let reason = "Game drawn";
   let score = "½ – ½";
 
-  if (game.isCheckmate()) {
+  if (resignedColor !== null) {
+    const whiteWins = resignedColor === "b";
+
+    title = whiteWins
+      ? "White Wins!"
+      : "Black Wins!";
+
+    reason = resignedColor === "w"
+      ? "White resigned"
+      : "Black resigned";
+
+    score = whiteWins ? "1 – 0" : "0 – 1";
+
+  } else if (game.isCheckmate()) {
     const whiteWins = game.turn() === "b";
 
     title = whiteWins ? "White Wins!" : "Black Wins!";
     reason = "By checkmate";
     score = whiteWins ? "1 – 0" : "0 – 1";
+
   } else if (game.isStalemate()) {
     reason = "By stalemate";
+
   } else if (game.isInsufficientMaterial()) {
     reason = "Insufficient material";
+
   } else if (game.isThreefoldRepetition()) {
     reason = "Threefold repetition";
+
   } else if (game.isDrawByFiftyMoves()) {
     reason = "50-move rule";
   }
@@ -41,7 +58,9 @@ export default function GameResult({
         </button>
 
         <div className="result-icon">
-          {game.isCheckmate() ? "🏆" : "🤝"}
+          {resignedColor !== null || game.isCheckmate()
+            ? "🏆"
+            : "🤝"}
         </div>
 
         <h2 id="result-title">{title}</h2>

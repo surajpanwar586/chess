@@ -9,3 +9,7 @@ password.tx
 *.key
 # Downloaded sound source archives
 sound-library/
+# Playwright testing
+/test-results/
+/playwright-report/
+/playwright/.cache/
