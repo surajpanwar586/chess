@@ -10,6 +10,7 @@ import { PageContent } from "./pages/ChessPages";
 import ComputerPage from "./pages/ComputerPage";
 import ProfilePage from "./pages/ProfilePage";
 import AuthButton from "./components/AuthButton";
+import { SettingsProvider } from "./context/SettingsContext";
 import "./utils/supabase";
 
 import "./App.css";
@@ -55,7 +56,9 @@ function Layout() {
 export default function App() {
   return (
     <BrowserRouter>
-      <Layout />
+      <SettingsProvider>
+        <Layout />
+      </SettingsProvider>
     </BrowserRouter>
   );
 }

@@ -10,7 +10,15 @@ import BoardSettings from "./BoardSettings";
 import { boardThemes } from "../utils/boardThemes";
 import { playChessSound } from "../utils/chessSounds";
 import MoveHistory from "./MoveHistory";
-import { useState, useRef, useEffect } from "react";
+import {
+  useState,
+  useRef,
+  useEffect,
+  useLayoutEffect,
+} from "react";
+
+import { useSettings } from "../context/useSettings";
+import { DEFAULT_SETTINGS } from "../utils/settings";
 import { Chess } from "chess.js";
 import { Chessboard } from "react-chessboard";
 
@@ -46,31 +54,56 @@ const [analysisMoves, setAnalysisMoves] = useState([]);
   const [promotion, setPromotion] = useState(null);
   const [showGameResult, setShowGameResult] = useState(false); 
   const [resignedColor, setResignedColor] = useState(null);
-const [soundEnabled, setSoundEnabled] = useState(
-  () => localStorage.getItem("chess-sound") !== "false"
-);
 
-const [boardTheme, setBoardTheme] = useState(
-  () => localStorage.getItem("chess-theme") || "green"
-);
-const [pieceTheme, setPieceTheme] = useState(
-  () => localStorage.getItem("chess-piece-theme") || "cburnett"
-);
-const [showLegalMoves, setShowLegalMoves] = useState(
-  () => localStorage.getItem("chess-dots") !== "false"
-);
+// Shared guest and account preferences.
+const {
+  settings,
+  updateSettings,
+  canEditSettings,
+  isAuthenticated,
+  settingsStatus,
+  settingsError,
+  saveStatus,
+  saveError,
+  retrySettingsLoad,
+  retrySettingsSave,
+} = useSettings();
 
-useEffect(() => {
-  localStorage.setItem("chess-sound", String(soundEnabled));
-  localStorage.setItem("chess-theme", boardTheme);
-  localStorage.setItem("chess-dots", String(showLegalMoves));
-}, [soundEnabled, boardTheme, showLegalMoves]);
+const {
+  soundEnabled,
+  boardTheme,
+  pieceTheme,
+  showLegalMoves,
+} = settings;
+
+// Preserve the existing BoardSettings component interface.
+function setSoundEnabled(value) {
+  return updateSettings({ soundEnabled: value });
+}
+
+function setBoardTheme(value) {
+  return updateSettings({ boardTheme: value });
+}
+
+function setPieceTheme(value) {
+  return updateSettings({ pieceTheme: value });
+}
+
+function setShowLegalMoves(value) {
+  return updateSettings({ showLegalMoves: value });
+}
 
 const activeTheme =
   boardThemes[boardTheme] || boardThemes.green;
-  useEffect(() => {
-  localStorage.setItem("chess-piece-theme", pieceTheme);
-}, [pieceTheme]);
+
+// Keep the latest sound preference available to
+// asynchronous computer move callbacks.
+const soundEnabledRef = useRef(soundEnabled);
+
+useLayoutEffect(() => {
+  soundEnabledRef.current = soundEnabled;
+}, [soundEnabled]);
+
 
   const [boardOrientation, setBoardOrientation] = useState(
   () => computerMode ? (playerColor === "b" ? "black" : "white") : localStorage.getItem("chess-orientation") === "black"
@@ -612,11 +645,11 @@ function makeMove(from, to, promotionPiece) {
   }
 }
 
-    clearSelection();
+   clearSelection();
 
-    if (soundEnabled) {
-      if (activeGame.isCheckmate()) {
-        playChessSound("checkmate");
+if (soundEnabledRef.current) {
+  if (activeGame.isCheckmate()) {
+    playChessSound("checkmate");
       } else if (activeGame.isDraw()) {
         playChessSound("draw");
       } else if (move.promotion) {
@@ -884,12 +917,13 @@ if (
   ⇅
 </button>
   <button
-    onClick={() => setSoundEnabled(!soundEnabled)}
-    title={soundEnabled ? "Mute sound" : "Enable sound"}
-    aria-pressed={soundEnabled}
-  >
-    {soundEnabled ? "🔊" : "🔇"}
-  </button>
+  onClick={() => setSoundEnabled(!soundEnabled)}
+  title={soundEnabled ? "Mute sound" : "Enable sound"}
+  aria-pressed={soundEnabled}
+  disabled={!canEditSettings}
+>
+  {soundEnabled ? "🔊" : "🔇"}
+</button>
 
   <button onClick={restartGame}>
     Restart
@@ -1061,7 +1095,8 @@ if (
   onNavigate={navigateHistory}
 />
 
-  <BoardSettings
+
+<BoardSettings
   boardTheme={boardTheme}
   setBoardTheme={setBoardTheme}
   soundEnabled={soundEnabled}
@@ -1070,7 +1105,17 @@ if (
   setShowLegalMoves={setShowLegalMoves}
   pieceTheme={pieceTheme}
   setPieceTheme={setPieceTheme}
+  canEditSettings={canEditSettings}
+  isAuthenticated={isAuthenticated}
+  settingsStatus={settingsStatus}
+  settingsError={settingsError}
+  saveStatus={saveStatus}
+  saveError={saveError}
+  retrySettingsLoad={retrySettingsLoad}
+  retrySettingsSave={retrySettingsSave}
+  onReset={() => updateSettings(DEFAULT_SETTINGS)}
 />
+
 </div>
 
   </div>

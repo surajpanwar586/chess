@@ -535,3 +535,246 @@ Added four profile validation constraints:
 Session 25 — Saved User Settings.
 
 ---
+
+---
+
+## Session 25 — Saved User Settings
+
+Date: 15 December 2026
+Phase: 4 — User Accounts
+Status: Local implementation and testing completed.
+Production deployment and phone verification pending.
+
+### Features Implemented
+
+- Account-based board theme persistence.
+- Account-based chess piece design persistence.
+- Account-based sound preference persistence.
+- Account-based legal move dots persistence.
+- Automatic settings loading after authentication.
+- Automatic settings initialization for new accounts.
+- Independent guest settings using localStorage.
+- Automatic guest preference restoration after logout.
+- Separate preferences for each authenticated account.
+- Shared settings across local and computer gameplay.
+- Optimistic settings updates.
+- Sequential saving of rapid preference changes.
+- Loading, saving, success and error messages.
+- Retry functionality for failed loading and saving.
+- Reset settings to default preferences.
+- Protection against outdated authentication responses.
+- Existing local board orientation preserved.
+- Existing gameplay and Stockfish functionality preserved.
+
+### Database Configuration
+
+Table: public.user_settings
+
+| Column | Type |
+|---|---|
+| user_id | UUID |
+| board_theme | TEXT |
+| piece_theme | TEXT |
+| sound_enabled | BOOLEAN |
+| show_legal_moves | BOOLEAN |
+| updated_at | TIMESTAMPTZ |
+
+- Primary key linked to auth.users.
+- Automatic deletion when the associated user is deleted.
+- Board theme and piece theme validation constraints.
+- Automatic updated_at timestamp trigger.
+- Row Level Security enabled.
+- Authenticated users can read, insert and update their own settings.
+- Cross-account access restricted.
+- Anonymous database access restricted.
+- Direct settings deletion restricted.
+
+### Default Preferences
+
+- Board theme: green.
+- Piece theme: cburnett.
+- Sound effects: enabled.
+- Legal move dots: enabled.
+
+### Files Created
+
+- src/utils/settings.js
+- src/utils/accountSettings.js
+- src/context/SettingsContext.jsx
+- src/context/useSettings.js
+- tests/settings-utility.spec.js
+- tests/account-settings-utility.spec.js
+- tests/settings-context.spec.js
+- tests/guest-settings.spec.js
+- tests/account-settings-integration.spec.js
+- tests/fixtures/settings-context.html
+- tests/fixtures/settings-context.jsx
+- tests/fixtures/mock-settings-supabase.js
+
+### Existing Files Updated
+
+- src/App.jsx
+- src/components/ChessBoard.jsx
+- src/components/BoardSettings.jsx
+
+### Automated Testing
+
+| Testing category | Passed |
+|---|---:|
+| Local settings utility | 12/12 |
+| Account settings utility | 14/14 |
+| Settings Context | 10/10 |
+| Guest settings integration | 3/3 |
+| Account settings integration | 8/8 |
+| Total new automated tests | 47/47 |
+| Previous regression tests | 151/151 |
+| Full regression suite | 198/198 |
+
+- Full regression duration: 5 minutes.
+- Failed tests: 0.
+- Pass rate: 100%.
+- Final Settings Context retest: 10/10 passed.
+
+### Database Verification
+
+- Database inspection and verification: 11/11.
+- RLS behavioral security assertions: 9/9.
+- Total registered users: 2.
+- Total user profiles: 2.
+- Both accounts have independent settings records.
+- Orphan settings records: 0.
+- Real account preference saving verified.
+- Independent preferences confirmed in Supabase.
+- Temporary security test changes rolled back.
+
+### Total Technical Verification
+
+- Automated tests: 198.
+- Database inspection and verification: 11.
+- Database security assertions: 9.
+- Total distinct technical checks: 218.
+- Failed technical checks: 0.
+
+Repeated test executions are not counted as new tests.
+
+### Production Build
+
+- Build status: Successful.
+- Vite version: 8.4.2.
+- Modules transformed: 95.
+- Build duration: 707 ms.
+- JavaScript size: 633.41 kB.
+- JavaScript gzip size: 185.98 kB.
+- CSS size: 26.25 kB.
+- CSS gzip size: 5.76 kB.
+- Build errors: 0.
+
+### Code Quality
+
+- Full project lint: 156 warnings and 0 errors
+  before the final test fixture correction.
+- New test fixture warning corrected.
+- Final fixture lint: 0 warnings and 0 errors.
+- Existing ChessBoard lint warnings: 30.
+- Full-project warning baseline not established.
+- Git whitespace verification passed.
+- LF/CRLF conversion notices are non-blocking.
+
+### Refresh Behaviour Investigation
+
+The user reported that unfinished chess games return
+to the starting position after refreshing the page.
+
+Investigation included:
+
+- Previous committed ChessBoard implementation.
+- Current ChessBoard implementation.
+- Previous and current browser storage usage.
+- Git commit messages.
+- Original development roadmap.
+- Existing project.md and testing.md documentation.
+
+No evidence of previously implemented automatic
+unfinished game restoration was found.
+
+Board preferences are persistent, but unfinished
+local and computer games are not currently persistent.
+
+This limitation is not established as a Session 25
+regression.
+
+### Known Limitations and Future Improvements
+
+- Unfinished games reset after a full page refresh.
+- Game state and move history are not automatically saved.
+- Computer opponent selection is not persistent.
+- Cross-device settings synchronization requires
+  refreshing or reopening the receiving device.
+- Instant real-time settings synchronization is not implemented.
+- Failed unsaved preferences may be lost when closing
+  the website or signing out.
+- Concurrent updates to the same preference use
+  the last successful database write.
+- JavaScript bundle exceeds 500 kB.
+- Existing lint warnings require future cleanup.
+- Google OAuth remains in Testing mode.
+- Local Wi-Fi authentication redirects to the production
+  website due to redirect configuration.
+- Fresh database migration testing is pending.
+
+### Deployment Status
+
+- Local implementation: Completed.
+- Supabase database changes: Applied.
+- Automated regression testing: Completed.
+- Database security testing: Completed.
+- Production build: Successful.
+- Database migration file:
+  supabase/migrations/202612150003_create_user_settings.sql
+- Database migration already applied to Supabase.
+- Fresh database migration testing remains pending.
+- GitHub commit: Pending.
+- GitHub push: Pending.
+- Cloudflare deployment: Pending.
+- Physical phone synchronization: Pending.
+- Remaining manual persistence checks: Pending confirmation.
+
+### Development Progress
+
+- Completed original roadmap sessions: 24/115.
+- Overall confirmed progress: 20.87%.
+- Phase 4 completed sessions: 4/6.
+- Phase 4 confirmed progress: 66.67%.
+- Session 25 is awaiting final deployment verification.
+
+### Next Session
+
+Session 26 — Account Security Check.
+
+### Proposed Supplementary Session 26A
+
+Save and Resume Unfinished Games.
+
+Requirements:
+
+- Automatically save completed moves.
+- Restore unfinished local games after refresh.
+- Restore unfinished computer games after refresh.
+- Preserve complete move history.
+- Preserve captured pieces.
+- Preserve undo functionality.
+- Preserve repetition detection.
+- Preserve castling and en passant rights.
+- Remember computer opponent and difficulty.
+- Remember player colour.
+- Separate guest and authenticated game data.
+- Prevent cross-account game access.
+- Correctly clear saved games when starting a new game.
+- Add dedicated automated restoration tests.
+- Run full regression testing.
+
+This supplementary session will not change the
+original 115-session roadmap numbering.
+
+After Session 26A, continue with Session 27
+according to the original roadmap.

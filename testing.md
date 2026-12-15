@@ -546,3 +546,341 @@ Deferred to a future performance optimization session.
 Session 24 local testing: Completed.
 
 ---
+
+---
+
+## Session 25 — Saved User Settings Testing
+
+Date: 15 December 2026
+Status: Local testing completed.
+Production and physical-device verification pending.
+
+### 1. New Automated Tests
+
+| Test file | Passed | Failed |
+|---|---:|---:|
+| settings-utility.spec.js | 12 | 0 |
+| account-settings-utility.spec.js | 14 | 0 |
+| settings-context.spec.js | 10 | 0 |
+| guest-settings.spec.js | 3 | 0 |
+| account-settings-integration.spec.js | 8 | 0 |
+| Total | 47 | 0 |
+
+### 2. Settings Utility Coverage
+
+- Default preferences.
+- All six board themes.
+- All six piece designs.
+- Invalid theme rejection.
+- Boolean preference validation.
+- Guest preference loading and saving.
+- Missing browser storage values.
+- Browser storage read and write failures.
+- Board orientation preservation.
+
+Result: 12/12 passed.
+
+### 3. Account Settings Utility Coverage
+
+- Database and application format conversion.
+- Partial preference updates.
+- Invalid update rejection.
+- Missing user ID rejection.
+- Existing account settings loading.
+- New account initialization.
+- Existing settings preservation.
+- Concurrent initialization handling.
+- Database loading and saving errors.
+- Account initialization error handling.
+
+Result: 14/14 passed.
+
+### 4. Settings Context Coverage
+
+- Guest preference persistence.
+- New account initialization.
+- Account isolation.
+- Guest preference restoration.
+- Authentication token refresh.
+- Sequential rapid preference updates.
+- Account loading failure recovery.
+- Account saving failure recovery.
+- Outdated account loading response protection.
+- Outdated saving response protection after logout.
+- Guest storage failure recovery.
+
+Result: 10/10 passed.
+
+### 5. Guest Settings Integration
+
+| Test | Result |
+|---|---|
+| Guest settings saved without account requests | Passed |
+| Sound and legal move dots survive refresh | Passed |
+| Reset preferences preserves gameplay and orientation | Passed |
+
+Result: 3/3 passed.
+
+### 6. Account Settings Integration
+
+| Test | Result |
+|---|---|
+| Load saved account preferences | Passed |
+| Save without modifying guest preferences | Passed |
+| Atomic reset and account isolation | Passed |
+| Loading protection and retry | Passed |
+| Saving feedback and retry | Passed |
+| Guest storage recovery | Passed |
+| Guest preferences across game modes | Passed |
+| Account preferences without restarting active gameplay | Passed |
+
+Result: 8/8 passed.
+
+Authenticated integration tests use a simulated
+Supabase client. Real database security and
+authentication require separate verification.
+
+### 7. Database Inspection and Verification
+
+- Table structure verified.
+- Database constraints verified.
+- Row Level Security enabled.
+- Security policies verified.
+- Table permissions verified.
+- Automatic timestamp trigger verified.
+- Registered account records inspected.
+- No orphan settings records.
+- Real account preferences saved successfully.
+- Independent account preferences confirmed.
+
+Total database inspection and verification checks: 11.
+
+Result: 11/11 passed.
+
+### 8. Real Database RLS Security Tests
+
+| Security test | Result |
+|---|---|
+| Read own settings | Passed |
+| Block cross-account insertion | Passed |
+| Initialize own settings | Passed |
+| Read newly initialized settings | Passed |
+| Block cross-account reading | Passed |
+| Block cross-account updates | Passed |
+| Update own settings | Passed |
+| Block direct settings deletion | Passed |
+| Block anonymous access | Passed |
+
+Result: 9/9 passed.
+
+Tests executed against the real Supabase database
+using simulated authenticated identities.
+
+All temporary database changes were rolled back.
+
+### 9. Real Account Settings Verification
+
+| Preference | Account A | Account B |
+|---|---|---|
+| Board theme | gold | midnight |
+| Piece theme | merida | fantasy |
+| Sound enabled | false | true |
+| Legal move dots | false | true |
+
+Both account records were confirmed in Supabase.
+
+- Registered accounts: 2.
+- User profiles: 2.
+- Settings records: 2.
+- Independent account preferences verified.
+- Remaining manual browser persistence and account
+  switching checks require final confirmation.
+- Physical phone synchronization remains pending.
+
+### 10. Full Regression Testing
+
+Command:
+
+    npm run test:e2e
+
+| Test file | Passed |
+|---|---:|
+| account-settings-integration.spec.js | 8 |
+| account-settings-utility.spec.js | 14 |
+| auth.spec.js | 5 |
+| computer.spec.js | 8 |
+| engine.spec.js | 10 |
+| gameplay.spec.js | 16 |
+| guest-settings.spec.js | 3 |
+| hint.spec.js | 10 |
+| mobile.spec.js | 13 |
+| navigation.spec.js | 17 |
+| profile-page.spec.js | 36 |
+| profiles.spec.js | 3 |
+| resign.spec.js | 16 |
+| settings-context.spec.js | 10 |
+| settings-utility.spec.js | 12 |
+| settings.spec.js | 8 |
+| smoke.spec.js | 3 |
+| undo.spec.js | 6 |
+| Total | 198 |
+
+- Previous automated tests: 151.
+- New automated tests: 47.
+- Total test files: 18.
+- Total automated tests: 198.
+- Passed: 198.
+- Failed: 0.
+- Pass rate: 100%.
+- Execution duration: 5 minutes.
+
+All 198 tests passed in a single full regression run.
+
+### 11. Final Targeted Retesting
+
+A Fast Refresh lint warning was identified in:
+
+    tests/fixtures/settings-context.jsx
+
+Correction:
+
+Exported the SettingsProbe test component.
+
+Targeted test command:
+
+    npm run test:e2e -- tests/settings-context.spec.js
+
+- Passed: 10/10.
+- Failed: 0.
+- Duration: 8.1 seconds.
+- Final fixture lint warnings: 0.
+- Final fixture lint errors: 0.
+
+Repeated tests are not counted as additional
+distinct test cases.
+
+### 12. Production Build Verification
+
+Command:
+
+    npm run build
+
+| Metric | Result |
+|---|---|
+| Build status | Passed |
+| Vite version | 8.4.2 |
+| Modules transformed | 95 |
+| Build duration | 707 ms |
+| JavaScript size | 633.41 kB |
+| JavaScript gzip size | 185.98 kB |
+| CSS size | 26.25 kB |
+| CSS gzip size | 5.76 kB |
+| Build errors | 0 |
+| Build warnings | 1 |
+
+Warning:
+
+JavaScript chunk size exceeds 500 kB.
+
+Resolution:
+
+Deferred to a future performance optimization session.
+
+### 13. Code Quality Verification
+
+- Full project lint before fixture correction:
+  156 warnings and 0 errors.
+- New test fixture lint warning corrected.
+- Final targeted fixture lint: 0 warnings and 0 errors.
+- ChessBoard warnings unchanged from its earlier baseline.
+- Existing ChessBoard warnings: 30.
+- Complete project-wide warning baseline not established.
+- Final full-project warning count not yet measured.
+- Git whitespace verification passed.
+- Git LF/CRLF notices are non-blocking.
+
+### 14. Refresh Behaviour Investigation
+
+Reported behaviour:
+
+An unfinished chess game resets to the starting
+position after a complete browser refresh.
+
+Investigation:
+
+- Previous committed source code inspected.
+- Current source code inspected.
+- Previous and current browser storage usage inspected.
+- Git commit messages inspected.
+- Original roadmap reviewed.
+- Previous project and testing documentation reviewed.
+
+Findings:
+
+- Board preferences are persistent.
+- Authentication information is persistent.
+- Unfinished chess games are not automatically saved.
+- No evidence of previously implemented automatic
+  game restoration was found.
+- The problem is not established as a Session 25 regression.
+- Existing automated tests do not verify unfinished
+  game restoration after refresh.
+
+Proposed resolution:
+
+Session 26A — Save and Resume Unfinished Games.
+
+Future dedicated tests must cover:
+
+- Local game restoration after refresh.
+- Computer game restoration after refresh.
+- Complete move history restoration.
+- Captured pieces restoration.
+- Undo after restoration.
+- Repetition detection after restoration.
+- Castling and en passant rights.
+- Computer opponent and player colour restoration.
+- Guest and account game isolation.
+- Saved game clearing after Restart or New Game.
+
+### 15. Total Distinct Technical Checks
+
+| Category | Passed |
+|---|---:|
+| Automated tests | 198 |
+| Database inspection and verification | 11 |
+| Database RLS assertions | 9 |
+| Total | 218 |
+
+- Failed technical checks: 0.
+- Repeated test executions excluded from the total.
+- Build and lint verification recorded separately.
+
+### 16. Final Testing Checklist
+
+- [x] Settings utility testing.
+- [x] Account settings utility testing.
+- [x] Settings Context testing.
+- [x] Guest settings integration testing.
+- [x] Account settings integration testing.
+- [x] Loading and saving error recovery.
+- [x] Database structure verification.
+- [x] Database RLS security testing.
+- [x] Real account settings database verification.
+- [x] Full regression testing.
+- [x] Production build verification.
+- [x] Test fixture lint correction.
+- [x] Refresh behaviour investigation.
+- [ ] Remaining manual browser persistence confirmation.
+- [ ] Production deployment verification.
+- [ ] Physical phone synchronization verification.
+
+### 17. Current Regression Baseline
+
+198 automated tests passing.
+
+This is the new regression baseline for subsequent
+development sessions.
+
+Session 25 local testing completed.
+Final deployment and phone verification pending.
