@@ -315,3 +315,223 @@ Status: Completed — final deployment pending
 ### Status
 Local implementation and testing completed.
 Production verification pending.
+## Session 23 — User Profiles Database
+
+Status: Implementation completed; final regression testing pending.
+
+### Completed Features
+
+- Created the Supabase profiles table.
+- Connected profiles with authenticated users.
+- Enabled automatic profile creation for new users.
+- Created profiles for existing users.
+- Enabled automatic profile update timestamps.
+- Enabled Row Level Security (RLS).
+- Configured public profile reading.
+- Restricted profile editing to the profile owner.
+- Protected system-managed columns.
+- Configured Supabase Data API access.
+
+### Database Structure
+
+Table: public.profiles
+
+| Column | Type | Purpose |
+|---|---|---|
+| id | UUID | Authenticated user ID |
+| username | TEXT | Unique username |
+| display_name | TEXT | Public display name |
+| avatar_url | TEXT | Profile image |
+| bio | TEXT | User biography |
+| country | TEXT | User country |
+| created_at | TIMESTAMPTZ | Profile creation time |
+| updated_at | TIMESTAMPTZ | Last update time |
+
+### Security Configuration
+
+- Guests can read public profiles.
+- Guests cannot create, update or delete profiles.
+- Authenticated users can update only their own profiles.
+- Users cannot directly modify system-managed columns.
+- Profiles are automatically created upon registration.
+- Profiles are automatically deleted when their auth user is deleted.
+- Private authentication information is not stored in public profiles.
+
+### Supabase Data API Configuration
+
+- Profiles table exposed through Data API.
+- Row Level Security enabled.
+- Automatic exposure of new tables disabled.
+- Only required table and column permissions granted.
+
+### Database Migration
+
+File:
+supabase/migrations/202612150001_create_profiles.sql
+
+The migration records the database structure, functions,
+triggers, policies and permissions.
+
+The existing Supabase database is already configured.
+Do not execute this migration again on the existing database.
+
+### Testing
+
+- Manual database security tests: Passed.
+- Automatic profile creation test: Passed.
+- Guest API access: Passed.
+- Authenticated API access: Passed.
+- Authenticated API update: Passed.
+- Automated profile tests: 3/3 passed.
+- Full regression testing: Pending.
+
+### Known Limitations
+
+- Profile editing interface is not implemented yet.
+- Profile avatar management is pending.
+- Authenticated API tests are manually verified.
+- Migration has not been tested on a fresh database.
+
+### Next Session
+
+Session 24 — Profile Page and Avatar.
+---
+
+## Session 24 — Profile Page and Avatar
+
+Date: 15 December 2026
+Phase: 4 — User Accounts
+Status: Implementation completed locally
+
+### Features Implemented
+
+- Dedicated user profile page.
+- Guest sign-in interface.
+- Automatic profile loading after authentication.
+- Display name, username, country and biography.
+- Profile editing and saving.
+- Google profile picture fallback.
+- Custom avatar upload.
+- Avatar preview before saving.
+- Avatar replacement and previous image cleanup.
+- Loading, success and error messages.
+- Responsive desktop and mobile profile layout.
+- Fixed mobile Credits & Licences link positioning.
+
+### Profile Validation
+
+- Username: 3–30 characters.
+- Username supports lowercase letters, numbers and underscores.
+- Display name: maximum 50 characters.
+- Country: maximum 60 characters.
+- Biography: maximum 500 characters.
+- Optional empty fields are stored as NULL.
+- Duplicate username error handling.
+- Frontend and database-level validation.
+
+### Avatar Configuration
+
+- Supabase storage bucket: avatars.
+- Public image access.
+- Maximum file size: 2 MB.
+- Supported formats: JPEG, PNG and WebP.
+- Unique filenames generated using UUIDs.
+- Separate storage folder for each user.
+- Previous avatar cleanup after successful replacement.
+
+### Database Changes
+
+Created four avatar storage RLS policies:
+
+- Users can upload own avatars.
+- Users can read own avatar records.
+- Users can update own avatars.
+- Users can delete own avatars.
+
+Added four profile validation constraints:
+
+- profiles_username_format_check
+- profiles_display_name_length_check
+- profiles_country_length_check
+- profiles_bio_length_check
+
+### Security Verification
+
+- Guest avatar upload restriction verified.
+- Cross-user avatar upload restriction verified.
+- Cross-user avatar update restriction verified.
+- Cross-user avatar deletion restriction verified.
+- Owner avatar upload and replacement verified.
+- Previous avatar deletion verified.
+- Automatic profile creation verified using a second Google account.
+- All 9 avatar security checks passed.
+
+### Files Created
+
+- src/pages/ProfilePage.jsx
+- src/utils/avatar.js
+- src/utils/profileValidation.js
+- tests/profile-page.spec.js
+- supabase/migrations/202612150002_profile_avatars_and_validation.sql
+
+### Existing Files Updated
+
+- src/App.jsx
+- src/App.css
+- src/components/Sidebar.jsx
+- tests/mobile.spec.js
+- tests/navigation.spec.js
+
+### Automated Testing
+
+- New profile page tests: 8/8 passed.
+- Profile validation tests: 12/12 passed.
+- Avatar validation tests: 10/10 passed.
+- Avatar path validation tests: 6/6 passed.
+- Total new tests: 36/36 passed.
+- Initial full regression: 149/151 passed.
+- Corrected navigation tests: 2/2 passed.
+- Combined verified test coverage: 151/151.
+- Remaining known test failures: 0.
+
+### Production Build
+
+- Build status: Successful.
+- Vite version: 8.4.2.
+- Modules transformed: 91.
+- Build duration: 777 ms.
+- JavaScript size: 625.87 kB.
+- JavaScript gzip size: 183.70 kB.
+- CSS size: 26.25 kB.
+- CSS gzip size: 5.76 kB.
+- Build errors: 0.
+
+### Known Limitations and Future Improvements
+
+- JavaScript chunk size exceeds 500 kB.
+- Code splitting and bundle optimization deferred.
+- Avatar validation checks MIME type and file size,
+  not actual image contents.
+- Avatar images are publicly accessible through their URLs.
+- Avatar cleanup may fail if storage operations fail.
+- Concurrent avatar updates require further testing.
+- Header avatar synchronization remains a future improvement.
+- Google OAuth remains in Testing mode.
+- Consolidated migration has not been tested on a fresh database.
+- Full test coverage was verified across separate test runs.
+
+### Deployment Status
+
+- Local implementation: Completed.
+- Supabase database changes: Applied.
+- Automated testing: Completed.
+- Production build: Successful.
+- GitHub commit: Pending.
+- GitHub push: Pending.
+- Cloudflare deployment: Pending.
+
+### Next Session
+
+Session 25 — Saved User Settings.
+
+---

@@ -1,4 +1,3 @@
-
 import { NavLink } from "react-router-dom";
 
 const menuItems = [
@@ -17,7 +16,9 @@ export default function Sidebar() {
       <aside className="sidebar">
         <div className="brand">
           <span className="brand-icon">♞</span>
-          <span>CHESS<span className="brand-highlight">MASTER</span></span>
+          <span>
+            CHESS<span className="brand-highlight">MASTER</span>
+          </span>
         </div>
 
         <p className="menu-heading">MENU</p>
@@ -39,18 +40,18 @@ export default function Sidebar() {
         </nav>
 
         <div className="sidebar-footer">
-  <span className="online-dot"></span>
-  <span>Ready to play</span>
-</div>
+          <span className="online-dot"></span>
+          <span>Ready to play</span>
+        </div>
 
-<a
-  href="/CREDITS.md"
-  target="_blank"
-  rel="noopener noreferrer"
-  className="credits-link"
->
-  Credits & Licences
-</a>
+        <a
+          href="/CREDITS.md"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="credits-link"
+        >
+          Credits & Licences
+        </a>
       </aside>
 
       <nav className="mobile-nav">
@@ -68,15 +69,6 @@ export default function Sidebar() {
           </NavLink>
         ))}
       </nav>
-
-      <a
-        href="/CREDITS.md"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mobile-credits-link"
-      >
-        Credits & Licences
-      </a>
     </>
   );
 }

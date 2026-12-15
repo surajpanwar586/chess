@@ -1,0 +1,585 @@
+import { useEffect, useState } from "react";
+import { supabase } from "../utils/supabase";
+import { getProfile, updateMyProfile } from "../utils/profile";
+import { signInWithGoogle } from "../utils/auth";
+import {
+  validateAvatar,
+  uploadAvatar,
+  deleteAvatar,
+  getAvatarPath,
+} from "../utils/avatar";
+
+import { validateProfile } from "../utils/profileValidation";
+
+export default function ProfilePage() {
+  const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [editing, setEditing] = useState(false);
+const [saving, setSaving] = useState(false);
+const [saveError, setSaveError] = useState("");
+const [success, setSuccess] = useState("");
+const [avatarFile, setAvatarFile] = useState(null);
+const [avatarPreview, setAvatarPreview] = useState("");
+const [avatarError, setAvatarError] = useState("");
+const [avatarUploading, setAvatarUploading] = useState(false);
+const [avatarSuccess, setAvatarSuccess] = useState("");
+
+const [form, setForm] = useState({
+  username: "",
+  display_name: "",
+  country: "",
+  bio: "",
+});
+
+  useEffect(() => {
+    let active = true;
+    let requestId = 0;
+
+    async function loadProfile(session) {
+      const currentRequest = ++requestId;
+
+      if (!active) return;
+
+      setLoading(true);
+      setError("");
+      setProfile(null);
+      setEditing(false);
+      setSaveError("");
+      setSuccess("");
+      
+
+      const currentUser = session?.user ?? null;
+      setUser(currentUser);
+
+      try {
+        if (currentUser) {
+          const data = await getProfile(currentUser.id);
+
+          if (active && currentRequest === requestId) {
+            setProfile(data);
+          }
+        }
+      } catch (err) {
+        if (active && currentRequest === requestId) {
+          setError(err.message || "Failed to load profile.");
+        }
+      } finally {
+        if (active && currentRequest === requestId) {
+          setLoading(false);
+        }
+      }
+    }
+
+    const { data: { subscription } } =
+      supabase.auth.onAuthStateChange((_event, session) => {
+        setTimeout(() => {
+          if (active) loadProfile(session);
+        }, 0);
+      });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+  
+  useEffect(() => {
+  if (!avatarFile) {
+    setAvatarPreview("");
+    return;
+  }
+
+  const previewUrl = URL.createObjectURL(avatarFile);
+
+  setAvatarPreview(previewUrl);
+
+  return () => {
+    URL.revokeObjectURL(previewUrl);
+  };
+}, [avatarFile]);
+
+useEffect(() => {
+  setAvatarFile(null);
+  setAvatarError("");
+  setAvatarSuccess("");
+}, [user?.id]);
+
+
+  async function handleSignIn() {
+    try {
+      setError("");
+      await signInWithGoogle();
+    } catch (err) {
+      setError(err.message || "Sign-in failed.");
+    }
+  }
+
+  function handleAvatarSelect(event) {
+  const file = event.target.files?.[0];
+
+  event.target.value = "";
+
+  if (!file || avatarUploading) return;
+
+  setAvatarError("");
+  setAvatarSuccess("");
+
+  try {
+    validateAvatar(file);
+    setAvatarFile(file);
+  } catch (err) {
+    setAvatarFile(null);
+    setAvatarError(err.message);
+  }
+}
+
+async function handleAvatarUpload() {
+  if (!avatarFile || !user || avatarUploading || saving) {
+    return;
+  }
+
+  setAvatarUploading(true);
+  setAvatarError("");
+  setAvatarSuccess("");
+
+  let uploadedAvatar = null;
+  let profileUpdated = false;
+
+  const ownerId = user.id;
+
+  try {
+    const previousPath = getAvatarPath(
+      profile.avatar_url,
+      ownerId
+    );
+
+    uploadedAvatar = await uploadAvatar(avatarFile);
+
+    const { data: authData, error: authError } =
+      await supabase.auth.getUser();
+
+    if (authError || authData.user?.id !== ownerId) {
+      throw new Error("Your session has changed. Please try again.");
+    }
+
+    const { data: updatedProfile, error: updateError } =
+      await supabase
+        .from("profiles")
+        .update({
+          avatar_url: uploadedAvatar.url,
+        })
+        .eq("id", ownerId)
+        .select()
+        .single();
+
+    if (updateError) throw updateError;
+
+    profileUpdated = true;
+
+    setProfile(updatedProfile);
+    setAvatarFile(null);
+    setAvatarSuccess("Profile photo updated successfully!");
+
+    if (previousPath && previousPath !== uploadedAvatar.path) {
+      try {
+        await deleteAvatar(previousPath);
+      } catch (cleanupError) {
+        console.warn(
+          "Previous avatar cleanup failed:",
+          cleanupError
+        );
+      }
+    }
+  } catch (err) {
+    if (uploadedAvatar && !profileUpdated) {
+      try {
+        await deleteAvatar(uploadedAvatar.path);
+      } catch (cleanupError) {
+        console.warn(
+          "Avatar cleanup failed:",
+          cleanupError
+        );
+      }
+    }
+
+    setAvatarError(
+      err.message || "Failed to upload profile photo."
+    );
+  } finally {
+    setAvatarUploading(false);
+  }
+}
+
+function handleAvatarCancel() {
+  if (avatarUploading) return;
+
+  setAvatarFile(null);
+  setAvatarError("");
+  setAvatarSuccess("");
+}
+  function handleEdit() {
+  setForm({
+    username: profile.username || "",
+    display_name: profile.display_name || "",
+    country: profile.country || "",
+    bio: profile.bio || "",
+  });
+
+  setSaveError("");
+  setSuccess("");
+  setEditing(true);
+}
+
+function handleChange(event) {
+  const { name, value } = event.target;
+
+  setForm((previous) => ({
+    ...previous,
+    [name]: value,
+  }));
+}
+
+function handleCancel() {
+  setEditing(false);
+  setSaveError("");
+}
+
+async function handleSave(event) {
+  event.preventDefault();
+
+  if (saving || avatarUploading) return;
+
+  setSaveError("");
+  setSuccess("");
+
+  const validation = validateProfile(form);
+
+  if (!validation.valid) {
+    setSaveError(
+      Object.values(validation.errors)[0]
+    );
+    return;
+  }
+
+  setSaving(true);
+
+  try {
+    const updatedProfile = await updateMyProfile(
+      validation.values
+    );
+
+    setProfile(updatedProfile);
+    setEditing(false);
+    setSuccess("Profile updated successfully!");
+  } catch (err) {
+    if (err.code === "23505") {
+      setSaveError("This username is already taken.");
+    } else {
+      setSaveError(
+        err.message || "Failed to update profile."
+      );
+    }
+  } finally {
+    setSaving(false);
+  }
+}
+
+    return (
+    <section className="profile-page">
+      <div className="profile-heading">
+        <h1>Profile</h1>
+        <p>Manage your chess identity and personal information.</p>
+      </div>
+
+      {loading ? (
+        <div className="profile-card profile-message">
+          <p>Loading profile...</p>
+        </div>
+      ) : error ? (
+        <div className="profile-card profile-message">
+          <p className="profile-error" role="alert">{error}</p>
+        </div>
+      ) : !user ? (
+        <div className="profile-card profile-message">
+          <div className="profile-guest-icon">♔</div>
+          <h2>Welcome to Chess</h2>
+          <p>Sign in to view and manage your profile.</p>
+
+          <button
+            className="profile-primary-button"
+            onClick={handleSignIn}
+          >
+            Sign in with Google
+          </button>
+        </div>
+      ) : profile ? (
+        <>
+          <div className="profile-card profile-overview">
+            <div className="profile-avatar-container">
+  <div className="profile-avatar">
+    {avatarPreview ||
+    profile.avatar_url ||
+    user.user_metadata?.avatar_url ? (
+      <img
+        src={
+          avatarPreview ||
+          profile.avatar_url ||
+          user.user_metadata?.avatar_url
+        }
+        alt="Profile avatar"
+        referrerPolicy="no-referrer"
+      />
+    ) : (
+      <span>
+        {(profile.display_name ||
+          user.user_metadata?.full_name ||
+          "C").charAt(0).toUpperCase()}
+      </span>
+    )}
+  </div>
+
+  <label className="profile-avatar-select">
+    Change Photo
+
+    <input
+  type="file"
+  accept="image/jpeg,image/png,image/webp"
+  onChange={handleAvatarSelect}
+  disabled={avatarUploading || saving || editing}
+/>
+  </label>
+
+  {avatarFile && (
+    <div className="profile-avatar-preview-actions">
+      <span className="profile-preview-label">
+        Unsaved preview
+      </span>
+
+      <button
+        type="button"
+        className="profile-secondary-button"
+        onClick={handleAvatarCancel}
+      >
+        Cancel
+      </button>
+    </div>
+  )}
+
+  {avatarSuccess && (
+  <p className="profile-avatar-success" role="status">
+    {avatarSuccess}
+  </p>
+)}
+
+  {avatarFile && (
+  <div className="profile-avatar-preview-actions">
+    <span className="profile-preview-label">
+      Unsaved preview
+    </span>
+
+    <button
+      type="button"
+      className="profile-primary-button"
+      onClick={handleAvatarUpload}
+      disabled={avatarUploading || saving || editing}
+    >
+      {avatarUploading ? "Uploading..." : "Save Photo"}
+    </button>
+
+    <button
+      type="button"
+      className="profile-secondary-button"
+      onClick={handleAvatarCancel}
+      disabled={avatarUploading}
+    >
+      Cancel
+    </button>
+  </div>
+)}
+
+  <small className="profile-avatar-hint">
+    JPG, PNG or WebP · Max 2 MB
+  </small>
+</div>
+
+            <div className="profile-identity">
+              <h2>
+                {profile.display_name ||
+                  user.user_metadata?.full_name ||
+                  "Chess Player"}
+              </h2>
+
+              <p>
+                {profile.username
+                  ? `@${profile.username}`
+                  : "Username not set"}
+              </p>
+
+              <span className="profile-badge">
+                Chess Member
+              </span>
+              {!editing && (
+  <div>
+    <button
+      className="profile-primary-button"
+      onClick={handleEdit}
+    >
+      Edit Profile
+    </button>
+  </div>
+)}
+            </div>
+          </div>
+
+          {success && (
+  <div className="profile-success" role="status">
+    {success}
+  </div>
+)}
+
+{editing && (
+  <div className="profile-card">
+    <h2 className="profile-section-title">
+      Edit Profile
+    </h2>
+
+    <p className="profile-form-note">
+      Information saved here is visible to other users.
+    </p>
+
+    <form className="profile-form" onSubmit={handleSave}>
+      <div className="profile-form-group">
+        <label htmlFor="username">Username</label>
+
+        <input
+          id="username"
+          name="username"
+          type="text"
+          value={form.username}
+          onChange={handleChange}
+          placeholder="Choose a username"
+          maxLength={30}
+          disabled={saving}
+        />
+      </div>
+
+      <div className="profile-form-group">
+        <label htmlFor="display_name">Display name</label>
+
+        <input
+          id="display_name"
+          name="display_name"
+          type="text"
+          value={form.display_name}
+          onChange={handleChange}
+          placeholder="Enter your display name"
+          maxLength={50}
+          disabled={saving}
+        />
+      </div>
+
+      <div className="profile-form-group">
+        <label htmlFor="country">Country</label>
+
+        <input
+          id="country"
+          name="country"
+          type="text"
+          value={form.country}
+          onChange={handleChange}
+          placeholder="Enter your country"
+          maxLength={60}
+          disabled={saving}
+        />
+      </div>
+
+      <div className="profile-form-group">
+        <label htmlFor="bio">About me</label>
+
+        <textarea
+          id="bio"
+          name="bio"
+          value={form.bio}
+          onChange={handleChange}
+          placeholder="Tell us about yourself..."
+          maxLength={500}
+          rows={5}
+          disabled={saving}
+        />
+
+        <small>{form.bio.length}/500 characters</small>
+      </div>
+
+      {saveError && (
+        <p className="profile-save-error" role="alert">
+          {saveError}
+        </p>
+      )}
+
+      <div className="profile-form-actions">
+        <button
+          type="submit"
+          className="profile-primary-button"
+          disabled={saving}
+        >
+          {saving ? "Saving..." : "Save Changes"}
+        </button>
+
+        <button
+          type="button"
+          className="profile-secondary-button"
+          onClick={handleCancel}
+          disabled={saving}
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+)}
+
+          <div className="profile-card">
+            <h2 className="profile-section-title">
+              Personal Information
+            </h2>
+
+            <div className="profile-details-grid">
+              <div className="profile-detail">
+                <span>Username</span>
+                <strong>{profile.username || "Not set"}</strong>
+              </div>
+
+              <div className="profile-detail">
+                <span>Display name</span>
+                <strong>{profile.display_name || "Not set"}</strong>
+              </div>
+
+              <div className="profile-detail">
+                <span>Country</span>
+                <strong>{profile.country || "Not set"}</strong>
+              </div>
+
+              <div className="profile-detail">
+                <span>Member since</span>
+                <strong>
+                  {new Date(profile.created_at).toLocaleDateString()}
+                </strong>
+              </div>
+
+              <div className="profile-detail profile-bio">
+                <span>About me</span>
+                <strong>{profile.bio || "No biography added yet."}</strong>
+              </div>
+            </div>
+          </div>
+        </>
+      ) : (
+        <div className="profile-card profile-message">
+          <p>Profile not found.</p>
+        </div>
+      )}
+    </section>
+  );
+}

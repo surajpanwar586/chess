@@ -34,7 +34,7 @@ const pages = [
   {
     name: "Profile",
     path: "/profile",
-    heading: "Your Profile",
+    heading: "Profile",
   },
 ];
 

@@ -1124,37 +1124,30 @@
 .result-review:hover {
   background: #34496d;
 }
-/* Credits and licences link */
+/* Mobile footer and credits link */
 
-.credits-link {
-  display: block;
-  padding: 12px 16px;
-  color: #94a3b8;
-  font-size: 12px;
-  text-decoration: none;
-  text-align: center;
-  transition: color 0.2s ease;
-}
-
-.credits-link:hover {
-  color: #d4af37;
-}
-/* Mobile credits link */
-
-.mobile-credits-link {
+.mobile-footer {
   display: none;
 }
 
 @media (max-width: 768px) {
-  .mobile-credits-link {
+  .mobile-footer {
     display: block;
-    position: fixed;
-    top: 8px;
-    right: 12px;
-    font-size: 10px;
+    position: static;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 24px;
+    padding: 16px 12px 90px;
+    border-top: 1px solid #293950;
+    text-align: center;
+  }
+
+  .mobile-credits-link {
+    display: inline-block;
     color: #94a3b8;
+    font-size: 12px;
     text-decoration: none;
-    z-index: 100;
+    transition: color 0.2s ease;
   }
 
   .mobile-credits-link:hover {
@@ -1611,4 +1604,437 @@
     font-size: 12px;
     padding: 7px 10px;
   }
+}
+/* ========================================
+   Session 24 - Profile Page
+======================================== */
+
+.profile-page {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px;
+  box-sizing: border-box;
+  color: #ffffff;
+}
+
+.profile-heading {
+  margin-bottom: 28px;
+}
+
+.profile-heading h1 {
+  font-size: 32px;
+  margin: 0 0 8px;
+}
+
+.profile-heading p {
+  color: #94a3b8;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.profile-card {
+  background: #142238;
+  border: 1px solid #293950;
+  border-radius: 16px;
+  padding: 28px;
+  margin-bottom: 24px;
+  box-sizing: border-box;
+}
+
+.profile-overview {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.profile-avatar {
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  border: 3px solid #d4af37;
+  border-radius: 50%;
+  background: #24344d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 44px;
+  font-weight: 700;
+  color: #d4af37;
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-identity {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-identity h2 {
+  font-size: 28px;
+  margin: 0 0 8px;
+}
+
+.profile-identity p {
+  color: #94a3b8;
+  margin: 0 0 14px;
+}
+
+.profile-badge {
+  display: inline-block;
+  background: rgba(212, 175, 55, 0.12);
+  color: #d4af37;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.profile-section-title {
+  font-size: 21px;
+  margin: 0 0 24px;
+}
+
+.profile-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.profile-detail {
+  background: #0f1b2d;
+  border: 1px solid #293950;
+  border-radius: 10px;
+  padding: 18px;
+  overflow-wrap: anywhere;
+}
+
+.profile-detail span {
+  display: block;
+  color: #94a3b8;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.profile-detail strong {
+  display: block;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.profile-bio {
+  grid-column: 1 / -1;
+  min-height: 100px;
+}
+
+.profile-message {
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.profile-message p {
+  color: #94a3b8;
+  line-height: 1.6;
+}
+
+.profile-guest-icon {
+  color: #d4af37;
+  font-size: 72px;
+  margin-bottom: 16px;
+}
+
+.profile-primary-button {
+  background: #d4af37;
+  color: #0f172a;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 16px;
+  transition: background 0.2s;
+}
+
+.profile-primary-button:hover {
+  background: #e8c65a;
+}
+
+.profile-message .profile-error {
+  color: #f87171;
+}
+
+@media (max-width: 768px) {
+  .profile-page {
+    padding: 16px;
+  }
+
+  .profile-heading h1 {
+    font-size: 26px;
+  }
+
+  .profile-card {
+    padding: 20px;
+  }
+
+  .profile-overview {
+    flex-direction: column;
+    text-align: center;
+    gap: 16px;
+  }
+
+  .profile-avatar {
+    width: 90px;
+    height: 90px;
+  }
+
+  .profile-identity h2 {
+    font-size: 23px;
+  }
+
+  .profile-details-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* ========================================
+   Session 24 - Profile Editing
+======================================== */
+
+.profile-form {
+  display: grid;
+  gap: 20px;
+}
+
+.profile-form-note {
+  color: #94a3b8;
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.profile-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-form-group label {
+  color: #e2e8f0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.profile-form-group input,
+.profile-form-group textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: #0f1b2d;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 13px 14px;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.profile-form-group input:focus,
+.profile-form-group textarea:focus {
+  border-color: #d4af37;
+}
+
+.profile-form-group input::placeholder,
+.profile-form-group textarea::placeholder {
+  color: #64748b;
+}
+
+.profile-form-group textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.profile-form-group small {
+  color: #94a3b8;
+  text-align: right;
+  font-size: 12px;
+}
+
+.profile-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-form-actions .profile-primary-button {
+  margin-top: 0;
+}
+
+.profile-secondary-button {
+  background: transparent;
+  color: #e2e8f0;
+  border: 1px solid #475569;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.profile-secondary-button:hover {
+  background: #24344d;
+}
+
+.profile-primary-button:disabled,
+.profile-secondary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.profile-success {
+  background: rgba(34, 197, 94, 0.12);
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  padding: 14px 18px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.profile-save-error {
+  background: rgba(239, 68, 68, 0.12);
+  color: #fca5a5;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .profile-form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .profile-form-actions button {
+    width: 100%;
+  }
+}
+
+/* ========================================
+   Session 24 - Avatar Selection and Preview
+======================================== */
+
+.profile-avatar-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  max-width: 220px;
+}
+
+.profile-avatar-select {
+  position: relative;
+  display: inline-block;
+  padding: 9px 16px;
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid #d4af37;
+  border-radius: 8px;
+  color: #d4af37;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.profile-avatar-select:hover {
+  background: rgba(212, 175, 55, 0.22);
+}
+
+.profile-avatar-select input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.profile-avatar-select:focus-within {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.profile-avatar-hint {
+  color: #94a3b8;
+  font-size: 11px;
+  text-align: center;
+}
+
+.profile-avatar-preview-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-avatar-preview-actions button {
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+.profile-preview-label {
+  color: #d4af37;
+  font-size: 12px;
+}
+
+.profile-avatar-error {
+  color: #fca5a5;
+  font-size: 12px;
+  text-align: center;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  .profile-avatar-container {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+/* ========================================
+   Session 24 - Avatar Upload Integration
+======================================== */
+
+.profile-avatar-success {
+  color: #86efac;
+  font-size: 12px;
+  text-align: center;
+  margin: 0;
+}
+
+.profile-avatar-preview-actions
+.profile-primary-button {
+  margin-top: 0;
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+.profile-avatar-select:has(input:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.profile-avatar-select input:disabled {
+  cursor: not-allowed;
+}
+
+.profile-avatar-preview-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

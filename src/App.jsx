@@ -8,6 +8,7 @@ import {
 import Sidebar from "./components/Sidebar";
 import { PageContent } from "./pages/ChessPages";
 import ComputerPage from "./pages/ComputerPage";
+import ProfilePage from "./pages/ProfilePage";
 import AuthButton from "./components/AuthButton";
 import "./utils/supabase";
 
@@ -32,9 +33,20 @@ function Layout() {
           <Route path="/learn" element={<PageContent title="Learn" />} />
           <Route path="/watch" element={<PageContent title="Watch" />} />
           <Route path="/community" element={<PageContent title="Community" />} />
-          <Route path="/profile" element={<PageContent title="Profile" />} />
+          <Route path="/profile" element={<ProfilePage />} />
           <Route path="*" element={<PageContent title="Home" />} />
         </Routes>
+
+        <footer className="mobile-footer">
+          <a
+            href="/CREDITS.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mobile-credits-link"
+          >
+            Credits & Licences
+          </a>
+        </footer>
       </main>
     </div>
   );
