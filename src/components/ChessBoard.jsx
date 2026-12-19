@@ -21,11 +21,30 @@ import { useSettings } from "../context/useSettings";
 import { DEFAULT_SETTINGS } from "../utils/settings";
 import { Chess } from "chess.js";
 import { Chessboard } from "react-chessboard";
+import {
+  gameStorageKey,
+  readSavedGame,
+  saveUnfinishedGame,
+  clearSavedGame,
+} from "../utils/gamePersistence";
 
-export default function ChessBoard({
+// Wait for the initial auth event before opening any saved game.
+// Remount the game on identity changes, not on token refreshes.
+export default function ChessBoard(props) {
+  const { authReady, userId } = useSettings();
+  if (!authReady) return <p role="status">Loading game…</p>;
+
+  const storageKey = gameStorageKey(userId, props.mode ?? "local");
+  return <ScopedChessBoard key={storageKey} {...props} storageKey={storageKey} />;
+}
+
+function ScopedChessBoard({
   mode = "local",
   playerColor = "w",
-  bot = null
+  bot = null,
+  storageKey,
+  initialGame,
+  initialSaveFailed = false,
 }) {
   const computerMode = mode === "computer";
   const botSkill = bot?.skill ?? 20;
@@ -38,7 +57,30 @@ export default function ChessBoard({
  const [hintMove, setHintMove] = useState(null);
  const [hintLoading, setHintLoading] = useState(false);
  const [hintError, setHintError] = useState("");
-  const game = useRef(new Chess());
+  const botId = bot?.id ?? null;
+  const [startingGame] = useState(() => {
+    if (initialGame !== undefined) return initialGame ?? new Chess();
+    const saved = readSavedGame(storageKey, mode);
+    if (saved && (!computerMode || (
+      saved.playerColor === playerColor && saved.botId === botId
+    ))) return saved.game;
+    return new Chess();
+  });
+  const game = useRef(startingGame);
+  const [saveFailed, setSaveFailed] = useState(initialSaveFailed);
+
+  // Cancel engine callbacks before a different account's board is mounted.
+  useLayoutEffect(() => () => {
+    cancelSearch.current?.();
+    cancelHint.current?.();
+  }, []);
+
+  function persistGame(chess) {
+    const saved = saveUnfinishedGame(storageKey, chess, {
+      mode, playerColor, botId,
+    });
+    setSaveFailed(!saved);
+  }
 
   const [position, setPosition] = useState(game.current.fen());
   const [viewIndex, setViewIndex] = useState(null);
@@ -105,18 +147,22 @@ useLayoutEffect(() => {
 }, [soundEnabled]);
 
 
-  const [boardOrientation, setBoardOrientation] = useState(
-  () => computerMode ? (playerColor === "b" ? "black" : "white") : localStorage.getItem("chess-orientation") === "black"
-    ? "black"
-    : "white"
-);
+  const [boardOrientation, setBoardOrientation] = useState(() => {
+    if (computerMode) return playerColor === "b" ? "black" : "white";
+    try {
+      return localStorage.getItem("chess-orientation") === "black" ? "black" : "white";
+    } catch {
+      return "white";
+    }
+  });
 
 useEffect(() => {
   if (computerMode) return;
-  localStorage.setItem(
-    "chess-orientation",
-    boardOrientation
-  );
+  try {
+    localStorage.setItem("chess-orientation", boardOrientation);
+  } catch {
+    // Orientation is optional; blocked storage must not stop play.
+  }
 }, [boardOrientation, computerMode]);
 
 function flipBoard() {
@@ -518,6 +564,7 @@ function undoMove() {
     chess.undo();
   }
 
+  persistGame(chess);
   setEngineError("");
   setGameVersion((v) => v + 1);
   setPosition(chess.fen());
@@ -569,6 +616,7 @@ function resignGame() {
   clearSelection();
 
   setEngineError("");
+  setSaveFailed(!clearSavedGame(storageKey));
   setResignedColor(color);
   setShowGameResult(true);
 }
@@ -582,6 +630,7 @@ function restartGame() {
   exitAnalysis();
   setViewIndex(null);
   game.current.reset();
+  persistGame(game.current);
   setPosition(game.current.fen());
   setPromotion(null);
   clearSelection();
@@ -638,6 +687,8 @@ function makeMove(from, to, promotionPiece) {
         move.san,
       ]);
     } else {
+  // Save the real game immediately, never the analysis branch.
+  persistGame(activeGame);
   setPosition(activeGame.fen());
 
   if (activeGame.isGameOver()) {
@@ -939,6 +990,9 @@ if (
 
 />
 
+{saveFailed && (
+  <p role="alert">Unable to save this game in this browser. Refreshing may lose your progress.</p>
+)}
 <Chessboard options={options} />
 
 <CapturedPieces

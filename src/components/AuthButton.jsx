@@ -14,10 +14,12 @@ export default function AuthButton() {
 
   useEffect(() => {
     let active = true;
+    let authEventSeen = false;
 
     const { data: { subscription } } =
       supabase.auth.onAuthStateChange((_event, session) => {
         if (active) {
+          authEventSeen = true;
           setUser(session?.user ?? null);
           setLoading(false);
         }
@@ -25,15 +27,15 @@ export default function AuthButton() {
 
     getSession()
       .then((session) => {
-        if (active) {
+        if (active && !authEventSeen) {
           setUser(session?.user ?? null);
         }
       })
       .catch((err) => {
-        if (active) setError(err.message);
+        if (active && !authEventSeen) setError(err.message);
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active && !authEventSeen) setLoading(false);
       });
 
     return () => {

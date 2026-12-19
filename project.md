@@ -778,3 +778,52 @@ original 115-session roadmap numbering.
 
 After Session 26A, continue with Session 27
 according to the original roadmap.
+
+
+### Session 25 — Final Completion
+
+Completion date: 17 December 2026
+Status: COMPLETED
+
+- GitHub implementation commit: ede7bd9.
+- Cloudflare production deployment verified.
+- Live website functionality verified.
+- Independent browser synchronization verified.
+- Physical laptop and phone synchronization verified.
+- All four account preferences synchronize correctly.
+- Original roadmap completion requirement satisfied.
+
+Development progress:
+
+- Session 25: 100%.
+- Phase 4: 5/6 sessions completed.
+- Overall completed sessions: 25/115.
+- Overall development progress: 21.74%.
+
+Next task:
+Session 26 — Account Security Check.
+
+Proposed supplementary task:
+Session 26A — Save and Resume Unfinished Games.
+
+## Session 26A — Game Resume
+
+Status: Completed
+
+### Implemented
+- Restore unfinished local chess games after refreshing.
+- Restore unfinished computer games after refreshing.
+- Preserve move history and computer opponent configuration.
+- Separate guest and account game data.
+- Preserve existing board settings and orientation.
+- Clear saved games after completion or restart.
+- Handle invalid saved data safely.
+
+### Progress
+- Session 26A completed as a supplementary session.
+- Original roadmap: 26/115 sessions completed.
+- Overall progress: 22.61%.
+- Next: Phase 5 — Session 27 — Online Games Database.
+
+### Limitation
+Game persistence is browser-local, not cross-device.

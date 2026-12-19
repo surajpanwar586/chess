@@ -29,13 +29,17 @@ export function validateAvatar(file) {
   return true;
 }
 
-export async function uploadAvatar(file) {
+export async function uploadAvatar(file, expectedUserId) {
   validateAvatar(file);
 
   const user = await getCurrentUser();
 
   if (!user) {
     throw new Error("You must sign in first.");
+  }
+
+  if (expectedUserId != null && user.id !== expectedUserId) {
+    throw new Error("Your session has changed. Please try again.");
   }
 
   const extensions = {

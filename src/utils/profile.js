@@ -34,11 +34,15 @@ export async function getMyProfile() {
 }
 
 // Update the current user's profile
-export async function updateMyProfile(updates) {
+export async function updateMyProfile(updates, expectedUserId) {
   const user = await getCurrentUser();
 
   if (!user) {
     throw new Error("You must sign in first.");
+  }
+
+  if (expectedUserId != null && user.id !== expectedUserId) {
+    throw new Error("Your session has changed. Please try again.");
   }
 
   const allowedFields = [

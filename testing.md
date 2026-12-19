@@ -884,3 +884,42 @@ development sessions.
 
 Session 25 local testing completed.
 Final deployment and phone verification pending.
+
+
+### Session 25 — Final Production Verification
+
+Date: 17 December 2026
+
+- [x] GitHub commit and push.
+- [x] Cloudflare deployment verification.
+- [x] Live website functionality.
+- [x] Independent browser synchronization.
+- [x] Physical phone synchronization.
+- [x] Laptop-to-phone preference synchronization.
+- [x] Phone-to-laptop preference synchronization.
+- [x] Original roadmap completion requirement.
+
+Final automated regression baseline: 198/198.
+Database verification: 11/11.
+Database security assertions: 9/9.
+Total distinct technical checks: 218/218.
+
+Session 25: COMPLETED.
+
+Known limitation:
+Unfinished chess games reset after a full refresh.
+Proposed resolution: Supplementary Session 26A.
+
+## Session 26A — Game Resume Testing
+
+- Full regression: 209/210 passed.
+- Failed test: White captures a black pawn.
+- Targeted verification: 3/3 passed.
+- All 210 individual test cases passed across the runs.
+- Manual game resume verification: Passed.
+- Production build: Passed.
+- Bundle size warning: Non-blocking.
+
+The initial capture failure was intermittent.
+Its exact cause remains unconfirmed.
+No additional code changes were required.

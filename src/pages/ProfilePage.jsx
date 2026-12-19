@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "../utils/supabase";
 import { getProfile, updateMyProfile } from "../utils/profile";
 import { signInWithGoogle } from "../utils/auth";
@@ -33,40 +33,30 @@ const [form, setForm] = useState({
   bio: "",
 });
 
+  // A distinct scope is created whenever the authenticated account changes.
+  // An old request must never publish results into a new account's UI.
+  const accountScope = useRef(null);
+
   useEffect(() => {
     let active = true;
-    let requestId = 0;
+    let timer;
 
-    async function loadProfile(session) {
-      const currentRequest = ++requestId;
-
-      if (!active) return;
-
-      setLoading(true);
-      setError("");
-      setProfile(null);
-      setEditing(false);
-      setSaveError("");
-      setSuccess("");
-      
-
-      const currentUser = session?.user ?? null;
-      setUser(currentUser);
+    async function loadProfile(scope) {
+      if (!active || accountScope.current !== scope) return;
 
       try {
-        if (currentUser) {
-          const data = await getProfile(currentUser.id);
-
-          if (active && currentRequest === requestId) {
+        if (scope.userId) {
+          const data = await getProfile(scope.userId);
+          if (active && accountScope.current === scope) {
             setProfile(data);
           }
         }
       } catch (err) {
-        if (active && currentRequest === requestId) {
+        if (active && accountScope.current === scope) {
           setError(err.message || "Failed to load profile.");
         }
       } finally {
-        if (active && currentRequest === requestId) {
+        if (active && accountScope.current === scope) {
           setLoading(false);
         }
       }
@@ -74,17 +64,43 @@ const [form, setForm] = useState({
 
     const { data: { subscription } } =
       supabase.auth.onAuthStateChange((_event, session) => {
-        setTimeout(() => {
-          if (active) loadProfile(session);
-        }, 0);
+        if (!active) return;
+        const currentUser = session?.user ?? null;
+        const userId = currentUser?.id ?? null;
+        setUser(currentUser);
+
+        // Token refreshes must not reset an open form or pending upload.
+        if (accountScope.current?.userId === userId) return;
+
+        const scope = { userId };
+        accountScope.current = scope;
+        clearTimeout(timer);
+        setLoading(true);
+        setError("");
+        setProfile(null);
+        setEditing(false);
+        setSaving(false);
+        setSaveError("");
+        setSuccess("");
+        setForm({ username: "", display_name: "", country: "", bio: "" });
+        setAvatarFile(null);
+        setAvatarPreview("");
+        setAvatarError("");
+        setAvatarSuccess("");
+        setAvatarUploading(false);
+
+        // Run the database request outside the auth callback.
+        timer = setTimeout(() => loadProfile(scope), 0);
       });
 
     return () => {
       active = false;
+      accountScope.current = null;
+      clearTimeout(timer);
       subscription.unsubscribe();
     };
   }, []);
-  
+
   useEffect(() => {
   if (!avatarFile) {
     setAvatarPreview("");
@@ -99,12 +115,6 @@ const [form, setForm] = useState({
     URL.revokeObjectURL(previewUrl);
   };
 }, [avatarFile]);
-
-useEffect(() => {
-  setAvatarFile(null);
-  setAvatarError("");
-  setAvatarSuccess("");
-}, [user?.id]);
 
 
   async function handleSignIn() {
@@ -136,9 +146,12 @@ useEffect(() => {
 }
 
 async function handleAvatarUpload() {
-  if (!avatarFile || !user || avatarUploading || saving) {
+  const scope = accountScope.current;
+  if (!avatarFile || !user || !profile || avatarUploading || saving ||
+      !scope || scope.userId !== user.id || profile.id !== user.id) {
     return;
   }
+  const isCurrent = () => accountScope.current === scope;
 
   setAvatarUploading(true);
   setAvatarError("");
@@ -155,12 +168,16 @@ async function handleAvatarUpload() {
       ownerId
     );
 
-    uploadedAvatar = await uploadAvatar(avatarFile);
+    uploadedAvatar = await uploadAvatar(avatarFile, ownerId);
+
+    if (!isCurrent()) {
+      throw new Error("Your session has changed. Please try again.");
+    }
 
     const { data: authData, error: authError } =
       await supabase.auth.getUser();
 
-    if (authError || authData.user?.id !== ownerId) {
+    if (authError || authData.user?.id !== ownerId || !isCurrent()) {
       throw new Error("Your session has changed. Please try again.");
     }
 
@@ -177,6 +194,7 @@ async function handleAvatarUpload() {
     if (updateError) throw updateError;
 
     profileUpdated = true;
+    if (!isCurrent()) return;
 
     setProfile(updatedProfile);
     setAvatarFile(null);
@@ -204,11 +222,11 @@ async function handleAvatarUpload() {
       }
     }
 
-    setAvatarError(
-      err.message || "Failed to upload profile photo."
-    );
+    if (isCurrent()) {
+      setAvatarError(err.message || "Failed to upload profile photo.");
+    }
   } finally {
-    setAvatarUploading(false);
+    if (isCurrent()) setAvatarUploading(false);
   }
 }
 
@@ -249,7 +267,10 @@ function handleCancel() {
 async function handleSave(event) {
   event.preventDefault();
 
-  if (saving || avatarUploading) return;
+  const scope = accountScope.current;
+  if (saving || avatarUploading || !user || !profile ||
+      !scope || scope.userId !== user.id || profile.id !== user.id) return;
+  const isCurrent = () => accountScope.current === scope;
 
   setSaveError("");
   setSuccess("");
@@ -267,13 +288,16 @@ async function handleSave(event) {
 
   try {
     const updatedProfile = await updateMyProfile(
-      validation.values
+      validation.values,
+      scope.userId
     );
 
+    if (!isCurrent()) return;
     setProfile(updatedProfile);
     setEditing(false);
     setSuccess("Profile updated successfully!");
   } catch (err) {
+    if (!isCurrent()) return;
     if (err.code === "23505") {
       setSaveError("This username is already taken.");
     } else {
@@ -282,7 +306,7 @@ async function handleSave(event) {
       );
     }
   } finally {
-    setSaving(false);
+    if (isCurrent()) setSaving(false);
   }
 }
 
@@ -351,20 +375,8 @@ async function handleSave(event) {
 />
   </label>
 
-  {avatarFile && (
-    <div className="profile-avatar-preview-actions">
-      <span className="profile-preview-label">
-        Unsaved preview
-      </span>
-
-      <button
-        type="button"
-        className="profile-secondary-button"
-        onClick={handleAvatarCancel}
-      >
-        Cancel
-      </button>
-    </div>
+  {avatarError && (
+    <p className="profile-error" role="alert">{avatarError}</p>
   )}
 
   {avatarSuccess && (

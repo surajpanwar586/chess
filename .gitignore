@@ -13,3 +13,10 @@ sound-library/
 /test-results/
 /playwright-report/
 /playwright/.cache/
+
+# Additional credential protection
+*.p12
+*.pfx
+*.secret
+credentials.json
+secrets.json
