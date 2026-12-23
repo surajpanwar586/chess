@@ -1,5 +1,10 @@
 
+import { returningFromLogin, takeInviteReturn } from "./utils/inviteReturn";
+import { useEffect } from "react";
+import { useSettings } from "./context/useSettings";
 import {
+  useNavigate,
+  useLocation,
   BrowserRouter,
   Routes,
   Route,
@@ -8,6 +13,7 @@ import {
 import Sidebar from "./components/Sidebar";
 import { PageContent } from "./pages/ChessPages";
 import ComputerPage from "./pages/ComputerPage";
+import OnlinePage from "./pages/OnlinePage";
 import ProfilePage from "./pages/ProfilePage";
 import AuthButton from "./components/AuthButton";
 import { SettingsProvider } from "./context/SettingsContext";
@@ -16,6 +22,16 @@ import "./utils/supabase";
 import "./App.css";
 
 function Layout() {
+  const { authReady, userId } = useSettings();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    if (!returningFromLogin || pathname !== "/" || !authReady || !userId) return;
+    const path = takeInviteReturn();
+    if (path) navigate(path, { replace: true });
+  }, [authReady, userId, pathname, navigate]);
+
   return (
     <div className="app-layout">
       <Sidebar />
@@ -30,6 +46,7 @@ function Layout() {
           <Route path="/" element={<PageContent title="Home" />} />
           <Route path="/play" element={<PageContent title="Play" />} />
           <Route path="/play/computer" element={<ComputerPage />} />
+          <Route path="/play/online/:gameId?" element={<OnlinePage />} />
           <Route path="/puzzles" element={<PageContent title="Puzzles" />} />
           <Route path="/learn" element={<PageContent title="Learn" />} />
           <Route path="/watch" element={<PageContent title="Watch" />} />

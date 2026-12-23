@@ -1,0 +1,441 @@
+import { queuePremove, resolvePremove } from "../utils/onlinePremove";
+import OpponentPresence from "../components/OpponentPresence";
+import OnlineControls from "../components/OnlineControls";
+import { submitGameControl } from "../utils/gameControl";
+import { Chess } from "chess.js";
+import { submitOnlineMove } from "../utils/onlineMove";
+import {
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { Chessboard } from "react-chessboard";
+import { useSettings } from "../context/useSettings";
+import { createGameInvite, joinGameInvite } from "../utils/gameInvite";
+import { watchGame } from "../utils/watchGame";
+import { boardThemes } from "../utils/boardThemes";
+import { createCustomPieces } from "../utils/pieceThemes";
+import "./OnlinePage.css";
+
+export default function OnlinePage() {
+  const { gameId } = useParams();
+  const { authReady, userId } = useSettings();
+  return (
+    <section className="page-content">
+      <Link to="/play">← Back to Play</Link>
+      <h1>Play a Friend</h1>
+      {!authReady ? <p role="status">Checking account…</p> :
+        !userId ? (
+          <p>Sign in with Google above to continue in this tab.</p>
+        ) : gameId ? (
+          <Room key={userId + gameId} gameId={gameId} userId={userId} />
+        ) : <CreateInvite key={userId} />}
+    </section>
+  );
+}
+
+function CreateInvite() {
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const active = useRef(true);
+  useEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
+
+  async function create() {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const game = await createGameInvite();
+      if (active.current) navigate("/play/online/" + game.gameId);
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="friend-panel">
+      <strong>Casual · Clock not active</strong>
+      <p>You play White. Share the link with one friend to invite them as Black.</p>
+      <button type="button" onClick={create} disabled={busy}>
+        {busy ? "Creating…" : "Create Game"}
+      </button>
+      {error && <p role="alert">{error}</p>}
+    </div>
+  );
+}
+
+function Room({ gameId, userId }) {
+  const { settings } = useSettings();
+  const [game, setGame] = useState(null);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const theme = boardThemes[settings.boardTheme] || boardThemes.green;
+  const url = window.location.origin + "/play/online/" + gameId;
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
+
+  const chess = useMemo(() => game ? new Chess(game.fen) : null, [game]);
+  const [selection, setSelection] = useState(null);
+  const [choice, setChoice] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const pending = useRef(false);
+  const [warning, setWarning] = useState("");
+
+  const [preview, setPreview] = useState(null);
+  const [connection, setConnection] = useState("syncing");
+  const watcher = useRef(null);
+  const ended = game?.status === "finished" || game?.status === "aborted";
+
+  const [sending, setSending] = useState(false);
+  const navigate = useNavigate();
+  const previousRematch = useRef(undefined);
+  const rematchId = game?.rematch_game_id;
+
+  useEffect(() => {
+    // Only follow a newly accepted offer. A historical game may already
+    // have a linked successor when the room first opens.
+    if (rematchId === undefined) return;
+    const wasUnlinked = previousRematch.current === null;
+    previousRematch.current = rematchId;
+    if (wasUnlinked && rematchId && rematchId !== gameId) {
+      navigate("/play/online/" + rematchId, { replace: true });
+    }
+  }, [gameId, rematchId, navigate]);
+
+  function accept(next) {
+    // Offers and replies change state_version even when no piece moves.
+    setGame((prev) => !prev || next.state_version > prev.state_version ? next : prev);
+  }
+
+  const [queued, setQueued] = useState(null);
+
+    const handlePremove = useEffectEvent(() => {
+    if (!queued) return;
+
+    if (
+      !game ||
+      error ||
+      connection !== "live" ||
+      !navigator.onLine
+    ) {
+      setQueued(null);
+      return;
+    }
+
+    const side = game.white_id === userId ? "w" : "b";
+
+    const next = resolvePremove(
+      queued,
+      game,
+      chess,
+      side
+    );
+
+    if (next === "waiting") return;
+
+    setQueued(null);
+
+    if (next && !pending.current) {
+      void play(next);
+    } else {
+      setWarning("Premove cancelled.");
+    }
+  });
+
+  useEffect(() => {
+    if (!queued) return;
+
+    let cancelled = false;
+
+    queueMicrotask(() => {
+      if (!cancelled) {
+        handlePremove();
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [queued, game, connection, error]);
+
+  async function control(action) {
+    if (!connected || pending.current || busy || sending) return;
+    if (action === "resign" && !window.confirm("Resign and give your opponent the win?")) return;
+    if (action === "abort" && !window.confirm("Abort this game without a result?")) return;
+    pending.current = true;
+    setQueued(null);
+    setSending(true);
+    setWarning("");
+    setSelection(null);
+    setChoice(null);
+    try {
+      const saved = await submitGameControl(game, action);
+      if (saved) accept(saved);
+      else await watcher.current?.refresh();
+    } catch (err) {
+      setWarning(err.message);
+      await watcher.current?.refresh();
+    } finally {
+      pending.current = false;
+      setSending(false);
+    }
+  }
+
+  async function play(move) {
+    if (!myTurn || pending.current || !connected) return;
+    const projected = new Chess(game.fen);
+    const { from, to, promotion } = move;
+    projected.move({ from, to, promotion });
+    setPreview({ ply: game.move_number, fen: projected.fen() });
+    pending.current = true;
+    setBusy(true);
+    setSelection(null);
+    setChoice(null);
+    setWarning("");
+    try {
+      const saved = await submitOnlineMove(game.id, game.move_number, move);
+      // The Session 29 move endpoint omits state_version. Read the complete row
+      // so an intervening offer or game ending cannot be lost.
+      if (Number.isSafeInteger(saved.state_version)) accept(saved);
+      else await watcher.current?.refresh();
+    } catch (err) {
+      setWarning(err.message);
+      setConnection((state) => state === "offline" ? state : "syncing");
+      watcher.current?.refresh();
+    } finally {
+      setPreview(null);
+      pending.current = false;
+      setBusy(false);
+    }
+  }
+
+  useEffect(() => {
+    // Keep listening after the result so both players can arrange a rematch.
+    let active = true;
+    let joining = false;
+    function resumeJoin() {
+      if (!active || joining || watcher.current) return;
+      setError("");
+      void start();
+    }
+    async function start() {
+      if (!navigator.onLine) {
+        setConnection("offline");
+        return;
+      }
+      joining = true;
+      setConnection("syncing");
+      try {
+        await joinGameInvite(gameId);
+        if (!active) return;
+        watcher.current = watchGame(gameId, userId, accept, setConnection, setError);
+      } catch (err) {
+        if (!active) return;
+        if (!navigator.onLine) setConnection("offline");
+        else setError(err.message);
+      } finally {
+        joining = false;
+      }
+    }
+    window.addEventListener("online", resumeJoin);
+    start();
+    return () => {
+      window.removeEventListener("online", resumeJoin);
+      active = false;
+      watcher.current?.stop();
+      watcher.current = null;
+    };
+  }, [gameId, userId, attempt]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setNotice("Link copied.");
+    } catch {
+      setNotice("Select the link above and copy it manually.");
+    }
+  }
+
+  if (error) return (
+    <div className="friend-panel">
+      <p role="alert">{error}</p>
+      <button type="button" onClick={() => {
+        setError("");
+        setGame(null);
+        setConnection("syncing");
+        setAttempt((n) => n + 1);
+      }}>Retry</button>
+    </div>
+  );
+  if (!game) return <p role="status">{connection === "offline"
+    ? "Offline. Waiting for your connection…" : "Opening game…"}</p>;
+
+  const white = game.white_id === userId;
+  const color = white ? "w" : "b";
+  const myTurn = game.status === "active" && chess.turn() === color;
+  const selected = selection?.ply === game.move_number ? selection.square : null;
+  const promotion = myTurn && choice?.ply === game.move_number ? choice : null;
+  const connected = connection === "live" || connection === "fallback";
+  const enabled = connected && myTurn && !busy && !sending && !promotion;
+  const planning = connection === "live"
+    && game.status === "active"
+    && !myTurn && !busy && !sending;
+
+  const showPreview = !ended && preview?.ply === game.move_number;
+  const squareStyles = {};
+  if (planning && queued) {
+    for (const sq of [queued.from, queued.to]) {
+      squareStyles[sq] = {
+        backgroundColor: "#e66a79"
+      };
+    }
+  }
+
+  if (planning && selected) {
+    squareStyles[selected] = {
+      backgroundColor: "#e7bd52"
+    };
+  }
+
+  if (selected && enabled) {
+    squareStyles[selected] = { backgroundColor: "#e7bd52" };
+    if (settings.showLegalMoves) {
+      for (const move of chess.moves({ square: selected, verbose: true })) {
+        squareStyles[move.to] = move.captured
+          ? { boxShadow: "inset 0 0 0 5px #10223e88" }
+          : { backgroundImage: "radial-gradient(#10223e88 23%, transparent 25%)" };
+      }
+    }
+  }
+
+  function choose(from, to) {
+    if (!(enabled || planning) || !to || pending.current) return;
+    setWarning("");
+    if (chess.get(to)?.color === color) {
+      setSelection(selected === to ? null : { square: to, ply: game.move_number });
+      return;
+    }
+    if (!from) return;
+    if (planning) {
+      const plan = queuePremove(
+        game, chess, color, from, to, "q"
+      );
+
+      setSelection(null);
+      setQueued(plan);
+
+      if (!plan) setWarning("Invalid premove.");
+
+      return;
+    }
+
+    const move = chess.moves({ square: from, verbose: true }).find((m) => m.to === to);
+    if (!move) {
+      setSelection(null);
+      setWarning("Illegal move. Choose another square.");
+    } else if (move.promotion) {
+      setChoice({ from, to, ply: game.move_number });
+    } else {
+      play(move);
+    }
+  }
+
+  const result = game.result === "1-0" ? "White wins" :
+    game.result === "0-1" ? "Black wins" : "Draw";
+  const turn = myTurn ? "Your turn" : "Opponent’s turn";
+  return (
+    <div className="friend-room">
+      <div className="friend-panel">
+        <strong>You play {white ? "White" : "Black"}</strong>
+        {game.status === "active" && connection === "live" && (
+          <OpponentPresence gameId={game.id} color={white ? "white" : "black"} />
+        )}
+        {connection !== "live" && (
+          <small role="status">{connection === "offline" ? "Offline. Moves paused."
+            : connection === "fallback" ? "Live connection unavailable. Checking every 5 seconds."
+            : "Updating position…"}</small>
+        )}
+        {game.status === "waiting" ? (
+          <>
+            <p role="status">Waiting for your friend…</p>
+            <label>Invitation link
+              <input readOnly value={url} onFocus={(e) => e.target.select()} />
+            </label>
+            <button type="button" onClick={copy}>Copy Invitation Link</button>
+            {notice && <span role="status">{notice}</span>}
+            {local && <small>This link works on this computer only.</small>}
+          </>
+        ) : (
+          <>
+            <p role="status">
+              {game.status === "active"
+                ? busy ? "Saving move…" : turn + (chess.inCheck() ? " · Check" : "")
+                : game.status === "finished"
+                  ? result + " · " + game.end_reason.replaceAll("_", " ")
+                  : "Game aborted"}
+            </p>
+            {planning && queued && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQueued(null);
+                  setSelection(null);
+                }}
+              >
+                Cancel premove {queued.from} → {queued.to}
+                {queued.promotion ? "=Q" : ""}
+              </button>
+            )}
+
+            {promotion && (
+              <div className="friend-promotion" role="group" aria-label="Promote pawn">
+                <strong>Promote pawn</strong>
+                {Object.entries({ q: "Queen", r: "Rook", b: "Bishop", n: "Knight" })
+                  .map(([piece, name]) => (
+                    <button key={piece} type="button"
+                      disabled={!connected} onClick={() => play({ ...promotion, promotion: piece })}>
+                      {name}
+                    </button>
+                  ))}
+                <button type="button" onClick={() => setChoice(null)}>Cancel</button>
+              </div>
+            )}
+          </>
+        )}
+        {!promotion && (
+          <OnlineControls game={game} userId={userId}
+            disabled={!connected || busy || sending} onAction={control} />
+        )}
+        {sending && <small role="status">Sending…</small>}
+        {warning && <p role="alert">{warning}</p>}
+      </div>
+      <div className="friend-board">
+        <Chessboard options={{
+          id: "online-preview",
+          showAnimations: !showPreview,
+          position: showPreview ? preview.fen : game.fen,
+          boardOrientation: white ? "white" : "black",
+          allowDragging: enabled || planning,
+          canDragPiece: ({ square }) => (enabled || planning) && chess.get(square)?.color === color,
+          onSquareClick: ({ square }) => choose(selected, square),
+          onPieceDrop: ({ sourceSquare, targetSquare }) => {
+            choose(sourceSquare, targetSquare);
+            return false;
+          },
+          squareStyles,
+          pieces: createCustomPieces(settings.pieceTheme),
+          darkSquareStyle: { backgroundColor: theme.dark },
+          lightSquareStyle: { backgroundColor: theme.light },
+        }} />
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,87 @@
+.friend-link, .friend-panel button {
+  display: inline-block;
+  background: #efc25f;
+  color: #10223e;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 18px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+}
+.friend-link { margin: 10px 0 16px; }
+.friend-link:hover, .friend-panel button:hover { background: #ffda81; }
+.friend-panel button:disabled { opacity: .65; cursor: wait; }
+.friend-room {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+}
+.friend-board { flex: 1 1 380px; min-width: 0; max-width: 560px; }
+.friend-panel {
+  box-sizing: border-box;
+  flex: 1 1 280px;
+  width: 100%;
+  max-width: 440px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  background: #10223e;
+  border: 1px solid #344967;
+  border-radius: 16px;
+  padding: 22px;
+  color: white;
+}
+.friend-panel p, .friend-panel small { color: #dce6f3; margin: 0; line-height: 1.5; }
+.friend-panel input {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #637796;
+  font-size: 16px;
+  background: #09172e;
+  color: white;
+}
+.friend-promotion {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.friend-promotion strong, .friend-promotion button:last-child { grid-column: 1 / -1; }
+.friend-promotion button { padding: 10px 4px; }
+.friend-panel p[role="alert"] { color: #ffd09b; }
+.online-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-top: 1px solid #344967;
+  padding-top: 16px;
+}
+.online-actions p { flex-basis: 100%; }
+.online-actions button { flex: 1 1 auto; padding: 11px 14px; }
+.online-actions .secondary { background: #2b4464; color: white; }
+.online-actions .secondary:hover { background: #39587c; }
+.online-actions .resign { background: transparent; color: #ffb6b6; border: 1px solid #b9757c; }
+.online-actions .resign:hover { background: #592d3e; }
+.friend-panel .friend-link { text-align: center; margin: 0; }
+.friend-panel .opponent-presence {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+.opponent-presence::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #a4b8d3;
+}
+.opponent-presence.online::before, .opponent-presence.back::before { background: #61dea4; }
+.opponent-presence.away::before { background: #ffad71; }
+.friend-panel .opponent-presence.away { color: #ffd3ae; }

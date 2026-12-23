@@ -827,3 +827,83 @@ Status: Completed
 
 ### Limitation
 Game persistence is browser-local, not cross-device.
+## Session 27 — Games Table
+
+Status: Completed
+
+### Implemented
+- Created public.games with 14 columns.
+- Added player references, FEN, PGN, game status,
+  result, end reason, time control and rated status.
+- Added move counter, timestamps and player indexes.
+- Added database constraints and timestamp trigger.
+- Enabled Row Level Security.
+- Restricted game reads to participating accounts.
+- Prevented direct browser writes.
+- Granted trusted server read, insert and update access.
+
+### Migration
+supabase/migrations/202612190001_create_games.sql
+
+### Progress
+- Completed sessions: 27/115
+- Overall progress: 23.48%
+- Current phase: Phase 5 — Online Play
+- Next: Session 28 — Invite Link
+## Session 28 — Multiplayer Invite Links
+
+Status: Completed
+
+### Implemented
+- Installed Supabase CLI and initialized configuration.
+- Created and deployed game-invite Edge Function.
+- Added authenticated game creation and joining.
+- Added Play a Friend interface.
+- Added invitation link generation and copying.
+- Added participant-specific board orientation.
+- Added automatic opponent detection.
+- Added sessionStorage invitation recovery after login.
+- Preserved local and computer gameplay.
+
+### Current limitations
+- Online moves remain disabled until Session 29.
+- Opponent detection uses five-second polling.
+- Realtime synchronization is planned for Session 30.
+
+### Progress
+- Completed sessions: 28/115
+- Overall progress: 24.35%
+- Phase 5 — Online Play
+- Next: Session 29 — Server Checks Moves
+
+## Sessions 29–31 — Online play
+
+Phase 5 • 31 of 115 sessions completed (26.96%) • 84 remaining
+
+### Session 29 — Server checks moves
+- Deployed make-move. The server checks the account, player, turn and move legality with chess.js 1.4.0.
+- Replays PGN and saves FEN, PGN, ply count and game results. Conditional updates prevent competing moves from claiming the same ply.
+- Added online click and drag controls, promotion choices and legal move indicators. Threefold repetition and the fifty-move rule trigger automatic draws.
+
+### Session 30 — Live updates
+- Enabled Supabase Realtime for public.games. The board previews moves immediately and restores the confirmed position on rejection.
+- Refreshes game state after reconnecting. Falls back to five-second reads when the live channel is unavailable.
+
+### Session 31 — Game controls
+- Deployed game-control for resignation, draw offers and replies, abort before the first move, and rematch offers and replies.
+- Added state_version for actions between moves. The rematch transaction links one new game, swaps colors and preserves game settings.
+- Both players automatically enter an accepted rematch. Reopening an older result leaves the history accessible.
+
+### Next — Session 32, Reconnect
+Verify refresh and Wi-Fi recovery, then show when the opponent disconnects. Online clocks remain inactive.
+
+## Session 32 — Reconnect
+
+Phase 5 • 32 of 115 sessions completed (27.83%) • 83 remaining
+
+- Active online games show when the opponent connects, disconnects or returns. Each player publishes presence on a private topic for their color. Both players can read both topics.
+- The indicator waits four seconds after seeing no opponent sessions, allowing time for a quick refresh. Network failure detection can take longer.
+- When the local browser goes offline, the board pauses moves and hides the opponent indicator. The room retries joining when connectivity returns and reloads the latest saved position.
+- Updated the Undo test helper to verify each piece reaches its destination and leaves its original square before the test continues.
+
+### Next — Session 33, Premove

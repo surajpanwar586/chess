@@ -1,8 +1,20 @@
 import { test, expect } from "@playwright/test";
 
 async function move(page, from, to) {
-  await page.locator(`[data-square="${from}"]`).click();
-  await page.locator(`[data-square="${to}"]`).click();
+  const source = page.locator(`[data-square="${from}"]`);
+  const destination = page.locator(`[data-square="${to}"]`);
+
+  const piece = await source.locator("img").getAttribute("src");
+
+  await source.click();
+  await destination.click();
+
+  await expect(destination.locator("img")).toHaveAttribute(
+    "src",
+    piece
+  );
+
+  await expect(source.locator("img")).toHaveCount(0);
 }
 
 test.beforeEach(async ({ page }) => {

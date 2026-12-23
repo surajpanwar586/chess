@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import ChessBoard from "../components/ChessBoard";
 const pageData = {
   Home: {
@@ -98,6 +99,9 @@ export function PageContent({ title }) {
 )}
 
 
+      {title === "Play" && (
+        <Link className="friend-link" to="/play/online">Play a Friend →</Link>
+      )}
       {title === "Play" && <ChessBoard />}
 
 {title !== "Home" && title !== "Play" && (

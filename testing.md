@@ -923,3 +923,73 @@ Proposed resolution: Supplementary Session 26A.
 The initial capture failure was intermittent.
 Its exact cause remains unconfirmed.
 No additional code changes were required.
+## Session 27 — Games Table Testing
+
+### Database verification
+- Games table creation: Passed.
+- Expected 14 columns: Passed.
+- RLS enabled: Passed.
+- Participant-only SELECT policy: Passed.
+- Anonymous role permissions: None.
+- Authenticated role permissions: SELECT only.
+- Service role permissions: SELECT, INSERT, UPDATE.
+
+### Testing scope
+Database schema and permissions verified through SQL.
+No frontend code was changed.
+Full Playwright regression was not repeated.
+Runtime multiplayer authorization tests are deferred
+until the invite and move functions are implemented.
+## Session 28 — Multiplayer Invitation Testing
+
+### Automated regression
+- Total tests: 210
+- Passed: 210
+- Failed: 0
+- Duration: 5.5 minutes
+
+### Manual integration verification
+- Game creation: Passed.
+- Invitation link sharing: Passed.
+- Two-account connection: Passed.
+- Shared initial game position: Passed.
+- Automatic invitation recovery after Google login: Passed.
+
+### Production build
+- Build successful.
+- 100 modules transformed.
+- JavaScript bundle: 642.02 kB.
+- Gzip size: 188.89 kB.
+- Bundle size warning remains non-blocking.
+
+New invitation functionality was verified manually.
+
+## Sessions 29–31 — Online play
+
+### Combined regression and build
+- Playwright regression suite passed 210/210 in 5.6 minutes. No failures.
+- Vite production build succeeded in 641 ms with 104 modules. Main JS was 649.10 kB (191.38 kB gzip). The chunk-size warning remains.
+
+### Two-account manual checks
+- Session 29: Both accounts exchanged moves and saw checkmate. A saved game replayed to the exact database FEN after 33 plies, ending 17. Qe8# (1-0).
+- Session 30: Immediate local moves, opponent updates and missed-move recovery after reconnecting without refresh worked. Latency was observed manually.
+- Session 31: Abort, resignation, draw and rematch offers, acceptance and rejection, swapped colors and automatic navigation worked on both screens.
+
+### Separate local checks and remaining coverage
+- Simulated backend tests covered invalid moves, out-of-turn requests and conflicting writes. Local browser tests covered rollback and stale events. Local database tests covered duplicate rematch acceptance.
+- These checks are separate from the 210-test suite. Live invalid-request rejection and live rollback were not independently verified.
+- Session 32 will cover page refresh, Wi-Fi recovery and opponent disconnection status.
+
+## Session 32 — Reconnect
+
+### Live two-player checks
+
+Both players saw connection status. The opponent disconnect indicator appeared after connection loss. Reconnecting restored the latest position automatically. Refreshing the game preserved the saved position.
+
+### Regression and targeted follow-up
+
+- The full Playwright run passed 209 of 210 tests in 5.8 minutes. “Undo restores a captured piece” timed out waiting for the captured black pawn before clicking Undo.
+- The original test passed three consecutive isolated reruns. The cause remains unconfirmed.
+- After adding source and destination assertions to the move helper in `tests/undo.spec.js`, all six Undo tests passed in 20.9 seconds. Oxlint reported zero warnings and zero errors for that file.
+- The full suite was not repeated after the test-only change. Watch for recurrence in the next regression run.
+- Vite built 105 modules in 931 ms. Main JavaScript measured 650.98 kB (191.93 kB gzip). The chunk-size warning remains.
