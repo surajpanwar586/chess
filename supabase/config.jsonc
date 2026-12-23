@@ -513,6 +513,12 @@
       "verify_jwt": false,
       "import_map": "./functions/game-control/deno.json",
       "entrypoint": "./functions/game-control/index.ts"
+    },
+    "matchmaking": {
+      "enabled": true,
+      "verify_jwt": false,
+      "import_map": "./functions/matchmaking/deno.json",
+      "entrypoint": "./functions/matchmaking/index.ts"
     }
   }
 }

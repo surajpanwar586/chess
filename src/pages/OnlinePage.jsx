@@ -1,3 +1,6 @@
+import { useGameHeartbeat } from "../utils/useGameHeartbeat";
+import { useServerOffset } from "../utils/useServerOffset";
+import OnlineClock from "../components/OnlineClock";
 import { queuePremove, resolvePremove } from "../utils/onlinePremove";
 import OpponentPresence from "../components/OpponentPresence";
 import OnlineControls from "../components/OnlineControls";
@@ -18,7 +21,11 @@ import { createGameInvite, joinGameInvite } from "../utils/gameInvite";
 import { watchGame } from "../utils/watchGame";
 import { boardThemes } from "../utils/boardThemes";
 import { createCustomPieces } from "../utils/pieceThemes";
+import TimeControlPicker from "../components/TimeControlPicker";
+import MatchSearch from "../components/MatchSearch";
+import { useMatchmaking } from "../utils/useMatchmaking";
 import "./OnlinePage.css";
+import "./PlayComfort.css";
 
 export default function OnlinePage() {
   const { gameId } = useParams();
@@ -26,7 +33,7 @@ export default function OnlinePage() {
   return (
     <section className="page-content">
       <Link to="/play">← Back to Play</Link>
-      <h1>Play a Friend</h1>
+      <h1>Play Online</h1>
       {!authReady ? <p role="status">Checking account…</p> :
         !userId ? (
           <p>Sign in with Google above to continue in this tab.</p>
@@ -38,6 +45,8 @@ export default function OnlinePage() {
 }
 
 function CreateInvite() {
+  const { start, cancel, search, notice } = useMatchmaking();
+  const [timeControl, setTimeControl] = useState("10+0");
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -48,11 +57,11 @@ function CreateInvite() {
   }, []);
 
   async function create() {
-    if (busy) return;
+    if (busy || search) return;
     setBusy(true);
     setError("");
     try {
-      const game = await createGameInvite();
+      const game = await createGameInvite(timeControl);
       if (active.current) navigate("/play/online/" + game.gameId);
     } catch (err) {
       setError(err.message);
@@ -62,19 +71,87 @@ function CreateInvite() {
 
   return (
     <div className="friend-panel">
-      <strong>Casual · Clock not active</strong>
-      <p>You play White. Share the link with one friend to invite them as Black.</p>
-      <button type="button" onClick={create} disabled={busy}>
-        {busy ? "Creating…" : "Create Game"}
-      </button>
+      {search ? (
+        <MatchSearch search={search} onCancel={cancel} />
+      ) : (
+        <>
+          <strong>Casual game</strong>
+          <TimeControlPicker value={timeControl} onChange={setTimeControl} disabled={busy} />
+          <button type="button" disabled={busy} onClick={() => {
+            setError("");
+            start(timeControl);
+          }}>
+            Find Opponent
+          </button>
+          <div className="friend-invite">
+            <strong>Play a Friend</strong>
+            <p>You play White. Share the link with one friend to invite them as Black.</p>
+            <button type="button" onClick={create} disabled={busy}>
+              {busy ? "Creating…" : "Create Game"}
+            </button>
+          </div>
+        </>
+      )}
+      {notice && <p role="status">{notice}</p>}
       {error && <p role="alert">{error}</p>}
     </div>
   );
 }
 
+function gameEndMessage(game) {
+  if (game.status === "aborted") {
+    if (game.end_reason === "invite_expired") {
+      return "Invitation expired after 24 hours.";
+    }
+    if (game.end_reason === "opening_abandoned") {
+      return "Game aborted due to inactivity before both players moved. No winner.";
+    }
+    return "Game aborted";
+  }
+
+  if (game.status !== "finished") return "";
+
+  const result = game.result === "1-0" ? "White wins" :
+    game.result === "0-1" ? "Black wins" : "Draw";
+
+  if (game.end_reason === "timeout") {
+    return result + " on time";
+  }
+  if (game.end_reason === "timeout_insufficient_material") {
+    return "Draw on time · Insufficient mating material";
+  }
+  return result + " · " + game.end_reason.replaceAll("_", " ");
+}
+
 function Room({ gameId, userId }) {
+  const matchmaking = useMatchmaking();
+  const queenKey = "chess-online-auto-queen:" + userId;
+  const [autoQueen, setAutoQueen] = useState(() => {
+    try {
+      return localStorage.getItem(queenKey) === "true";
+    } catch {
+      return false;
+    }
+  });
+
+  function toggleQueen(event) {
+    const checked = event.target.checked;
+    setAutoQueen(checked);
+    try {
+      localStorage.setItem(queenKey, String(checked));
+    } catch {
+      // The setting still works in this room when browser storage is blocked.
+    }
+  }
+
   const { settings } = useSettings();
   const [game, setGame] = useState(null);
+  const serverOffset = useServerOffset(
+  game?.status === "active"
+);
+useGameHeartbeat(
+  game?.status === "active" ? game.id : null
+);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -341,6 +418,8 @@ function Room({ gameId, userId }) {
     if (!move) {
       setSelection(null);
       setWarning("Illegal move. Choose another square.");
+    } else if (move.promotion && autoQueen) {
+      play({ from, to, promotion: "q" });
     } else if (move.promotion) {
       setChoice({ from, to, ply: game.move_number });
     } else {
@@ -348,13 +427,14 @@ function Room({ gameId, userId }) {
     }
   }
 
-  const result = game.result === "1-0" ? "White wins" :
-    game.result === "0-1" ? "Black wins" : "Draw";
   const turn = myTurn ? "Your turn" : "Opponent’s turn";
   return (
     <div className="friend-room">
       <div className="friend-panel">
         <strong>You play {white ? "White" : "Black"}</strong>
+        {Number.isInteger(game.initial_time_seconds) && Number.isInteger(game.increment_seconds) && (
+          <small>Time control · {game.initial_time_seconds / 60}+{game.increment_seconds}</small>
+        )}
         {game.status === "active" && connection === "live" && (
           <OpponentPresence gameId={game.id} color={white ? "white" : "black"} />
         )}
@@ -377,10 +457,10 @@ function Room({ gameId, userId }) {
           <>
             <p role="status">
               {game.status === "active"
-                ? busy ? "Saving move…" : turn + (chess.inCheck() ? " · Check" : "")
-                : game.status === "finished"
-                  ? result + " · " + game.end_reason.replaceAll("_", " ")
-                  : "Game aborted"}
+                ? busy
+                  ? "Saving move…"
+                  : turn + (chess.inCheck() ? " · Check" : "")
+                : gameEndMessage(game)}
             </p>
             {planning && queued && (
               <button
@@ -410,15 +490,41 @@ function Room({ gameId, userId }) {
             )}
           </>
         )}
-        {!promotion && (
-          <OnlineControls game={game} userId={userId}
-            disabled={!connected || busy || sending} onAction={control} />
+        {game.status === "active" && !promotion && (
+          <label className="queen-choice">
+            <input type="checkbox" checked={autoQueen} onChange={toggleQueen} />
+            Auto-queen on my turn
+          </label>
         )}
+        {!promotion && (matchmaking.search ? (
+          <MatchSearch search={matchmaking.search} onCancel={matchmaking.cancel} />
+        ) : (
+          <>
+            <OnlineControls game={game} userId={userId}
+              disabled={!connected || busy || sending} onAction={control} />
+            {ended && !game.rematch_game_id && !game.rematch_offered_by && (
+              <button type="button" disabled={busy || sending}
+                onClick={() => matchmaking.start(
+                  game.initial_time_seconds / 60 + "+" + game.increment_seconds
+                )}>
+                New Opponent
+              </button>
+            )}
+          </>
+        ))}
+        {matchmaking.notice && <p role="status">{matchmaking.notice}</p>}
         {sending && <small role="status">Sending…</small>}
         {warning && <p role="alert">{warning}</p>}
       </div>
       <div className="friend-board">
-        <Chessboard options={{
+  <OnlineClock
+  game={game}
+  side={white ? "black" : "white"}
+  mine={false}
+  offset={serverOffset}
+/>
+
+  <Chessboard options={{
           id: "online-preview",
           showAnimations: !showPreview,
           position: showPreview ? preview.fen : game.fen,
@@ -435,6 +541,13 @@ function Room({ gameId, userId }) {
           darkSquareStyle: { backgroundColor: theme.dark },
           lightSquareStyle: { backgroundColor: theme.light },
         }} />
+
+        <OnlineClock
+  game={game}
+  side={white ? "white" : "black"}
+  mine={true}
+  offset={serverOffset}
+/>
       </div>
     </div>
   );

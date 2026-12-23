@@ -1,0 +1,56 @@
+.friend-panel .time-picker {
+  border: 0;
+  border-block: 1px solid #344967;
+  margin: 0;
+  padding: 4px 0 14px;
+  min-width: 0;
+}
+.time-picker legend {
+  padding: 0 10px 0 0;
+  color: #efc25f;
+  font-weight: 700;
+}
+.time-group {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: 6px;
+  margin: 10px 0;
+  font-size: 0.9rem;
+}
+.time-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.time-choices label {
+  position: relative;
+  cursor: pointer;
+}
+.friend-panel .time-choices input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  margin: 0;
+  padding: 0;
+  cursor: inherit;
+}
+.time-choices span {
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  background: #203957;
+  border: 1px solid #49617e;
+  border-radius: 8px;
+  color: white;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.time-choices label:hover span { border-color: #efc25f; }
+.time-choices input:checked + span { background: #efc25f; color: #10223e; }
+.time-choices input:focus-visible + span { outline: 2px solid white; outline-offset: 2px; }
+.time-picker:disabled { opacity: 0.7; }
+@media (max-width: 480px) {
+  .time-group { grid-template-columns: 1fr; }
+}

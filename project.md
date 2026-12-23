@@ -907,3 +907,29 @@ Phase 5 • 32 of 115 sessions completed (27.83%) • 83 remaining
 - Updated the Undo test helper to verify each piece reaches its destination and leaves its original square before the test continues.
 
 ### Next — Session 33, Premove
+
+
+## Sessions 33–37 — Premoves, game security and clocks
+
+Phase 6 • Development through Session 37 of 115 (32.17%) • 78 remaining
+
+### Phase 5 — Online play
+
+- **33 — Premove.** A player can queue one move during the opponent’s turn by clicking or dragging. The board highlights it and allows cancellation. After the opponent moves, the client checks legality against the confirmed position and sends valid moves for server validation. Premove promotions default to a queen.
+- **34 — Game security.** Reviewed turn and move validation and verified that authenticated users cannot directly update games. Phase 5 was pushed to main in commit `5beea4b`.
+
+### Phase 6 — Clocks and matching
+
+- **35 — Server clocks.** PostgreSQL stores remaining milliseconds and the last move timestamp. Both opening moves are untimed. From White’s second turn, the server deducts elapsed time and adds the increment after each accepted timed move. The browser estimates server time to display the countdown and reloads the saved position after refresh.
+- **36 — Timeout and leaving.** Added timeout results, common insufficient-material checks, 15-second player heartbeats, and cleanup for abandoned openings and expired invitations. For eligible games, the cleanup rules allow two minutes of opening inactivity and expire waiting invitations after 24 hours. Once both opening moves are made, the clock governs disconnections.
+- **37 — Time controls.** Play a Friend supports Bullet (1+0, 2+1), Blitz (3+0, 3+2, 5+0) and Rapid (10+0, 15+10, 30+0). The deployed game-invite function validates presets, defaults to 10+0 for older clients, and preserves the host’s choice on join.
+
+### Rollout still pending
+
+- Local frontend changes and the deployed invitation backend are at different stages. The temporary clock trigger targets a single test game. New invitations can store a preset before the countdown is enabled.
+- Coordinate the frontend release with `202612230004_activate_game_clocks.sql`, which removes the temporary trigger and enables clocks for new games. Existing games stay untimed. Include `clock_enabled` in game reads once the column exists and hide clocks on untimed games.
+- The `chess-game-cleanup` job is configured every 10 seconds and paused. Enable it after the clock rollout and verify automatic game completion with both browsers closed. Review the timeout and game-control race before rollout.
+
+### Next — Session 38, Find Opponent
+
+Match players by time control and rating, with protection against competing matches.

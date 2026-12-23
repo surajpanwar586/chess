@@ -4,6 +4,13 @@ import { withSupabase } from "@supabase/server";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const fields = "id, white_id, black_id, status";
 
+// Only the server chooses the stored number of seconds for each preset.
+const presets = new Map<string, [number, number]>([
+  ["1+0", [60, 0]], ["2+1", [120, 1]],
+  ["3+0", [180, 0]], ["3+2", [180, 2]], ["5+0", [300, 0]],
+  ["10+0", [600, 0]], ["15+10", [900, 10]], ["30+0", [1800, 0]],
+]);
+
 function fail(status: number, error: string) {
   return Response.json({ error }, { status });
 }
@@ -44,9 +51,17 @@ export default {
 
     try {
       if (body.action === "create") {
-        // Let the database supply the initial position, clock and status.
+        // Older clients omit timeControl and retain the 10+0 default.
+        const key = body.timeControl === undefined ? "10+0" : body.timeControl;
+        const preset = typeof key === "string" ? presets.get(key) : undefined;
+        if (!preset) return fail(400, "Choose a supported time control.");
+        const [initial, increment] = preset;
         const { data, error } = await ctx.supabaseAdmin.from("games")
-          .insert({ white_id: userId }).select(fields).single();
+          .insert({
+            white_id: userId,
+            initial_time_seconds: initial,
+            increment_seconds: increment,
+          }).select(fields).single();
         if (error || !data) return fail(500, "Could not create game.");
         return reply(data, userId, 201);
       }

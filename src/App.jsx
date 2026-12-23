@@ -14,6 +14,7 @@ import Sidebar from "./components/Sidebar";
 import { PageContent } from "./pages/ChessPages";
 import ComputerPage from "./pages/ComputerPage";
 import OnlinePage from "./pages/OnlinePage";
+import WatchPage from "./pages/WatchPage";
 import ProfilePage from "./pages/ProfilePage";
 import AuthButton from "./components/AuthButton";
 import { SettingsProvider } from "./context/SettingsContext";
@@ -49,7 +50,7 @@ function Layout() {
           <Route path="/play/online/:gameId?" element={<OnlinePage />} />
           <Route path="/puzzles" element={<PageContent title="Puzzles" />} />
           <Route path="/learn" element={<PageContent title="Learn" />} />
-          <Route path="/watch" element={<PageContent title="Watch" />} />
+          <Route path="/watch/:gameId?" element={<WatchPage />} />
           <Route path="/community" element={<PageContent title="Community" />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="*" element={<PageContent title="Home" />} />

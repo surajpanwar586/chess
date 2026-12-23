@@ -993,3 +993,33 @@ Both players saw connection status. The opponent disconnect indicator appeared a
 - After adding source and destination assertions to the move helper in `tests/undo.spec.js`, all six Undo tests passed in 20.9 seconds. Oxlint reported zero warnings and zero errors for that file.
 - The full suite was not repeated after the test-only change. Watch for recurrence in the next regression run.
 - Vite built 105 modules in 931 ms. Main JavaScript measured 650.98 kB (191.93 kB gzip). The chunk-size warning remains.
+
+
+## Sessions 33–37 — Premoves, game security and clocks
+
+### Session 33 — Premove
+
+- Two players confirmed all six live checks covering selection, highlighting, automatic execution, manual cancellation and invalid move cancellation.
+- Playwright passed 210/210 in 5.2 minutes. The Vite build succeeded in 513 ms. Main JavaScript was 652.62 kB (192.60 kB gzip).
+
+### Session 34 — Game security
+
+- Live database checks confirmed the restricted grants. PostgreSQL rejected an authenticated direct update with SQLSTATE 42501.
+- The local move handler matched the tested source. Simulated requests rejected an opponent’s move, a wrong-color move and an illegal pawn move without changing the game. The legal control succeeded. Live invalid-request rejection remains unverified.
+
+### Session 35 — Server clocks
+
+- Two-player testing in one clock-enabled test game confirmed the opening delay, turn switching and refresh recovery. Local tests covered increment arithmetic, preserving untimed games and reloading with a browser clock offset.
+- Playwright passed 210/210 in 7.8 minutes. Vite built 108 modules in 730 ms. Main JavaScript was 654.72 kB (193.21 kB gzip). The bundle-size warning remains.
+
+### Session 36 — Timeout and leaving
+
+- Live Supabase checks passed 8/8 material examples. Both players sent recent heartbeats. The scheduler was verified as configured and paused.
+- Local checks covered expiry, inactivity, untouched untimed games, repeat cleanup and result messages. Some timeout tests used simulated material outcomes. The material helper does not decide every position where mate is impossible.
+- Live automatic termination, including the both-browsers-closed case, still needs verification after activation. Check that an expired player cannot change the result with a game control before cleanup runs.
+
+### Session 37 — Time controls
+
+- Local tests verified all eight initial balances and increments, joining without replacing the preset, the legacy 10+0 default and six rejected inputs. Browser checks covered selection at 360 px and 1280 px with simulated requests.
+- The patch passed Oxlint and the whitespace check. The game-invite deployment succeeded. Both players reported matching time-control labels in the two-account test. Live increment behavior for new invitations remains pending clock activation.
+- The next scheduled full Playwright run and production build are after Session 38. The next five-session documentation update covers Sessions 38–42.

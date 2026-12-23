@@ -1,0 +1,45 @@
+.match-search, .friend-invite {
+  display: grid;
+  gap: 12px;
+}
+.friend-invite {
+  padding-top: 16px;
+  border-top: 1px solid #344967;
+}
+.match-search-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+.match-search-line strong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.match-search-line strong::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 2px solid #49617e;
+  border-top-color: #efc25f;
+  border-radius: 50%;
+  animation: chess-search-spin 1s linear infinite;
+}
+@keyframes chess-search-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .match-search-line strong::before { animation: none; }
+}
+.match-search-line [role="timer"] {
+  color: #efc25f;
+  font-variant-numeric: tabular-nums;
+}
+.friend-panel .friend-invite button,
+.friend-panel .match-search button {
+  background: #203957;
+  border: 1px solid #49617e;
+  color: white;
+}
+.friend-panel .friend-invite button:hover,
+.friend-panel .match-search button:hover { background: #2b496e; }

@@ -1,0 +1,40 @@
+.watch-page { min-width: 0; text-align: left; }
+.watch-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 255px), 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.watch-card, .watch-side {
+  background: #14233a;
+  color: #f3f6fc;
+  border: 1px solid #35465f;
+  border-radius: 14px;
+}
+.watch-card {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.watch-card:hover, .watch-card:focus-visible { border-color: #f5c969; }
+.watch-meta, .watch-side {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.watch-page .watch-meta { font-size: .9rem; flex-wrap: wrap; }
+.watch-card .watch-meta { color: #bdcbe0; }
+.watch-open, .watch-card .watch-meta b { color: #f5c969; }
+.watch-open { margin-top: 6px; font-weight: 700; }
+.watch-back { color: inherit; text-underline-offset: 4px; }
+.watch-table { width: min(100%, 610px, max(300px, 100dvh - 325px)); margin: 12px auto; }
+.watch-position { pointer-events: none; user-select: none; width: 100%; }
+.watch-side { padding: 10px 12px; margin: 8px 0; }
+.watch-side span { font-size: .82rem; color: #c6d3e6; }
+.watch-side strong { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.watch-side time { font: 700 1.25rem monospace; }
+.watch-side.on-turn { border-color: #f5c969; }
+.watch-side.on-turn time { color: #f5c969; }

@@ -1,6 +1,24 @@
 import { supabase } from "./supabase";
 
-const fields = "id,white_id,black_id,status,fen,move_number,result,end_reason,draw_offered_by,rematch_offered_by,rematch_game_id,state_version";
+const fields = [
+  "id",
+  "white_id",
+  "black_id",
+  "status",
+  "fen",
+  "move_number",
+  "result",
+  "end_reason",
+  "draw_offered_by",
+  "rematch_offered_by",
+  "rematch_game_id",
+  "state_version",
+  "initial_time_seconds",
+  "increment_seconds",
+  "white_remaining_ms",
+  "black_remaining_ms",
+  "last_move_at",
+].join(",");
 let serial = 0;
 
 // Called after the invitation has been claimed. Only the database supplies updates.

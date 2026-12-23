@@ -17,5 +17,14 @@ export async function submitGameControl(game, action) {
     || data.game.state_version <= game.state_version) {
     throw new Error("Unexpected game response. Checking game…");
   }
+  // Reload the complete game when clock fields are missing.
+  if (
+    data.game.white_remaining_ms === undefined ||
+    data.game.black_remaining_ms === undefined ||
+    data.game.last_move_at === undefined
+  ) {
+    return null;
+  }
+
   return data.game;
 }

@@ -34,9 +34,10 @@ async function requestGameInvite(body) {
 }
 
 // Create a new online game.
-export async function createGameInvite() {
+export async function createGameInvite(timeControl = "10+0") {
   const game = await requestGameInvite({
     action: "create",
+    timeControl,
   });
 
   return {
