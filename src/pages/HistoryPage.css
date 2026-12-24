@@ -1,0 +1,59 @@
+.history-entry, .gh-page a, .gh-page button, .gh-page select {
+  color: inherit;
+  text-decoration: none;
+  font: inherit;
+}
+.history-entry, .gh-page button, .gh-page select {
+  display: inline-block;
+  border-radius: 9px;
+  padding: 10px 14px;
+  background: #1e3552;
+  border: 1px solid #455d79;
+  color: #f4f7fc;
+  cursor: pointer;
+  min-height: 42px;
+  box-sizing: border-box;
+}
+.history-entry { margin: 14px 0; }
+.gh-page { text-align: left; min-width: 0; overflow-wrap: anywhere; }
+.gh-page > a:first-child { text-decoration: underline; text-underline-offset: 4px; }
+.gh-page button:disabled { opacity: .45; cursor: default; }
+.gh-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+.gh-page .gh-game, .gh-detail {
+  border: 1px solid #354962;
+  border-radius: 14px;
+  color: #f4f7fc;
+  background: #122238;
+  padding: 16px;
+}
+.gh-page .gh-game {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr) minmax(160px, .8fr) auto;
+  align-items: center;
+  gap: 16px;
+  margin: 10px 0;
+}
+.gh-game small { display: block; color: #b8c9dd; margin-top: 5px; }
+.gh-result { text-align: center; border-radius: 8px; padding: 6px; font-weight: 700; }
+.gh-Win { color: #85e8bc; background: #103e37; }
+.gh-Loss { color: #ffafb5; background: #4b2836; }
+.gh-Draw { color: #d0dfed; background: #30435b; }
+.gh-open, .history-entry { color: #ffcf6c; font-weight: 700; }
+.gh-page .gh-game:hover, .history-entry:hover, .gh-page button:enabled:hover { border-color: #efc25f; }
+.gh-replay {
+  display: grid;
+  grid-template-columns: minmax(0, 590px) minmax(220px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.gh-board { width: 100%; height: auto; aspect-ratio: 1; overflow: hidden; pointer-events: none; }
+.gh-replay .gh-tools button { flex: 1; padding-inline: 8px; }
+.gh-moves { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; max-height: 38vh; overflow: auto; }
+.gh-moves button { text-align: left; }
+.gh-moves button[aria-current] { background: #efc25f; color: #10223e; }
+@media (max-width: 900px) {
+  .gh-replay { grid-template-columns: minmax(0, 1fr); }
+  .gh-page .gh-game { grid-template-columns: 60px 1fr; gap: 10px; padding: 12px; }
+  .gh-game > span:nth-child(3) { grid-column: 2; }
+  .gh-open { grid-column: 1; grid-row: 2; font-size: .85rem; }
+}

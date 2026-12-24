@@ -7,7 +7,7 @@ export const bots = [
     color: "#65a30d",
     skill: 0,
     depth: 2,
-    description: "Perfect for learning chess."
+    description: "Learn the moves against a gentle opponent."
   },
   {
     id: "novice",
@@ -17,7 +17,7 @@ export const bots = [
     color: "#16a34a",
     skill: 4,
     depth: 5,
-    description: "Practice your basic skills."
+    description: "Practice spotting simple captures."
   },
   {
     id: "intermediate",
@@ -25,9 +25,9 @@ export const bots = [
     difficulty: "Medium",
     icon: "♗",
     color: "#0284c7",
-    skill: 8,
-    depth: 8,
-    description: "Improve your tactical thinking."
+    skill: 0,
+    depth: 2,
+    description: "Try short tactics against a less forgiving opponent."
   },
   {
     id: "advanced",

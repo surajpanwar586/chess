@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import ChessBoard from "../components/ChessBoard";
+import Leaderboard from "../components/Leaderboard";
 const pageData = {
   Home: {
     subtitle: "Your chess journey starts here.",
@@ -29,7 +30,7 @@ const pageData = {
   Community: {
     subtitle: "Connect with chess players.",
     heading: "Chess Community",
-    description: "Meet players, share ideas and discuss your games.",
+    description: "See who leads the ratings in each time category.",
   },
   Profile: {
     subtitle: "Your personal chess space.",
@@ -104,7 +105,8 @@ export function PageContent({ title }) {
       )}
       {title === "Play" && <ChessBoard />}
 
-{title !== "Home" && title !== "Play" && (
+      {title === "Community" && <Leaderboard />}
+      {title !== "Home" && title !== "Play" && title !== "Community" && (
         <div className="feature-card">
           <div className="feature-icon">♟</div>
           <h2>{title}</h2>

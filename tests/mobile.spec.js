@@ -46,7 +46,7 @@ test("All seven mobile navigation links work", async ({ page }) => {
     ["/play", "Play Chess"],
     ["/puzzles", "Chess Puzzles"],
     ["/learn", "Learn Chess"],
-    ["/watch", "Watch Chess"],
+    ["/watch", "Watch live games"],
     ["/community", "Chess Community"],
     ["/profile", "Profile"],
     ["/", "Welcome back, Champion."],

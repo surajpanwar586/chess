@@ -1023,3 +1023,34 @@ Both players saw connection status. The opponent disconnect indicator appeared a
 - Local tests verified all eight initial balances and increments, joining without replacing the preset, the legacy 10+0 default and six rejected inputs. Browser checks covered selection at 360 px and 1280 px with simulated requests.
 - The patch passed Oxlint and the whitespace check. The game-invite deployment succeeded. Both players reported matching time-control labels in the two-account test. Live increment behavior for new invitations remains pending clock activation.
 - The next scheduled full Playwright run and production build are after Session 38. The next five-session documentation update covers Sessions 38–42.
+
+
+## Sessions 38–42 — Matchmaking, spectators, ratings and game history
+
+### Session 38 — Find Opponent
+
+- Two-account matchmaking checks passed. Playwright passed 210/210 in 5.2 minutes. Vite built 114 modules in 614 ms. Main JavaScript was 660.57 kB (194.92 kB gzip).
+
+### Session 39 — Play comfort
+
+- Manual checks confirmed the 10-second warning, cancellation and confirmation of resignation, and New Opponent search with the same time control. White promoted automatically to a queen and Black manually selected a knight. The temporary Session 39 clock trigger was removed.
+
+### Session 40 — Watch and production rollout
+
+- A signed-out third browser saw both players, clocks, live moves and the final result. The spectator could not move pieces or access game controls. Local database checks covered read-only access and the result visibility window.
+- After the Phase 6 deployment, the scheduler was confirmed active at 10-second intervals. In a new production 1+0 game, White ran out of time after 1. e4 e5. Both players saw Black win without refreshing.
+- The production check used open browsers. Automatic timeout with both browsers closed and a game control submitted just after expiry remain unverified.
+
+### Session 41 — Glicko-2 ratings
+
+- Two profiles received six initial rating rows. The calculation passed the published Glicko-2 example. Local tests covered duplicate prevention, rollback, pool separation, casual and aborted games, and mode-specific matchmaking.
+- Live database evidence showed one rated 1+0 Bullet checkmate, result 1-0. The ratings became 1362.31 and 1037.69, with one game each and deviation 290.32. Blitz and Rapid remained at 1200. No live rated Blitz or Rapid result was checked.
+- The full Playwright run passed 208/210 in 6.2 minutes. Two navigation tests expected the old Watch heading. After updating both expectations to “Watch live games”, the targeted rerun passed 2/2 in 7.8 seconds. All 210 passed across separate runs.
+- Vite built 118 modules in 796 ms. Main JavaScript was 667.58 kB (196.94 kB gzip). The large-chunk warning remains.
+
+### Session 42 — History and replay
+
+- Local browser checks with simulated games passed at 360 px and 1280 px after fixing a mobile overlap. They covered filtering, pagination, replay navigation and missing move history.
+- Oxlint reported no warnings or errors in the three JavaScript and JSX files. Manual checks with saved games confirmed the history list, filters, pagination, opponent names, dates, time controls and results.
+- Replay checks passed for start, previous, next, last, keyboard arrows, direct move selection, checkmate position, orientation, themes, PGN download, read-only interaction and returning to the filtered list.
+- Next scheduled full regression and build follow Session 44. The next documentation batch covers Sessions 43–47.

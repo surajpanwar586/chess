@@ -1,0 +1,58 @@
+.player-stats {
+  background: #112139;
+  color: #f3f7ff;
+  padding: clamp(12px, 3vw, 24px);
+  border: 1px solid #304868;
+  border-radius: 16px;
+  margin-block: 20px;
+  text-align: left;
+  min-width: 0;
+  container-type: inline-size;
+}
+.player-stats h2, .player-stats h3 { margin: 0; color: inherit; }
+.player-stats p, .player-stats small, .ps-axis, .ps-gridline span {
+  color: #b9cce3;
+  font-size: .88rem;
+  line-height: 1.5;
+}
+.player-stats p { margin: 6px 0 14px; }
+.ps-totals, .ps-pools { display: grid; gap: 8px; }
+.ps-totals { grid-template-columns: repeat(5, minmax(0,1fr)); margin: 0 0 24px; }
+.ps-totals div { background: #1a304c; padding: 12px; border-radius: 10px; }
+.ps-totals dt { color: #c6d5e8; font-size: .84rem; }
+.ps-totals dd { font-size: 1.35rem; font-weight: 700; margin: 5px 0 0; }
+.ps-totals div:nth-child(2) dd { color: #74e4bf; }
+.ps-totals div:nth-child(3) dd { color: #ffa8ab; }
+.ps-pools { grid-template-columns: repeat(3,minmax(0,1fr)); margin: 14px 0; }
+.player-stats button {
+  background: #182d48;
+  color: #ecf4ff;
+  border: 1px solid #425d80;
+  font: inherit;
+  padding: 10px 4px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.player-stats button strong { display: block; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.player-stats button[aria-pressed=true] { color: #ffda82; border-color: #efbe55; background: #333343; }
+.player-stats button:hover { border-color: #ffda82; }
+.player-stats :focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.ps-graph { background: #0b182b; border-radius: 12px; padding: 14px; }
+.ps-graph output { color: #ffda82; font-size: .94rem; }
+.ps-plot { margin: 24px 10px 12px 46px; height: 165px; position: relative; }
+.ps-plot svg, .ps-gridline { position: absolute; left: 0; width: 100%; }
+.ps-plot svg { top: 0; height: 100%; color: #6fdfca; }
+.ps-gridline { border-top: 1px dashed #344b66; }
+.ps-gridline span { position: absolute; right: calc(100% + 8px); transform: translateY(-50%); }
+.ps-plot i { position: absolute; transform: translate(-50%, -50%); background: #6fdfca; border-radius: 50%; width: 5px; height: 5px; }
+.ps-plot i.selected { width: 11px; height: 11px; background: #ffcf69; box-shadow: 0 0 0 4px #ffcf693d; z-index: 1; }
+.ps-axis { display: flex; justify-content: space-between; margin-left: 40px; }
+.ps-graph input[type=range] { width: 100%; margin: 4px 0 0; min-height: 32px; accent-color: #f2c65f; cursor: pointer; }
+@container (max-width: 520px) {
+  .ps-totals { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .ps-totals div { grid-column: span 2; padding: 9px; }
+  .ps-totals div:first-child, .ps-totals div:last-child { grid-column: span 3; grid-row: 1; }
+  .ps-pools button { font-size: .82rem; }
+  .ps-pools { gap: 4px; }
+  .ps-graph { padding: 10px; }
+}

@@ -933,3 +933,26 @@ Phase 6 • Development through Session 37 of 115 (32.17%) • 78 remaining
 ### Next — Session 38, Find Opponent
 
 Match players by time control and rating, with protection against competing matches.
+
+
+## Sessions 38–42 — Matchmaking, spectators, ratings and game history
+
+**42 of 115 sessions complete (36.52%).** 73 remain. Phase 7 covers ratings and history.
+
+### Phase 6 — Clocks and matching
+
+- **38 — Find Opponent.** Each account can hold one matchmaking ticket. Searches match the same time control and use a rating range that widens with wait time. Players can cancel searches.
+- **39 — Play comfort.** The running clock warns at 10 seconds. Players can enable auto-queen for their own turns per account on the current device. Resignation requires confirmation. New Opponent starts another search at the same time control.
+- **40 — Watch games.** The public Watch page lists active games, including friend matches. Spectators follow a read-only board, names, clocks and results through a separate feed. Results remain visible for 10 minutes. The underlying games table retains player-only reads.
+- **Release update.** Phase 6 reached production in commit `7550ce0`. Permanent clocks are enabled for newly created games. Older games remain untimed. The cleanup job runs every 10 seconds. This supersedes the pending activation notes in Sessions 33–37.
+
+### Phase 7 — Ratings and history
+
+- **41 — Glicko-2.** Each profile starts with separate Bullet, Blitz and Rapid ratings of 1200, deviation 350 and volatility 0.06. Each completed rated game is one rating period. A unique game ID prevents duplicate processing. Both ratings use the original values and update in the same transaction. Casual and aborted games are excluded.
+- Matchmaking defaults to Casual. Rated and Casual tickets are matched separately. The server reads the rating for the selected time control. Friend invitations stay casual. New Opponent preserves the game mode.
+- **42 — Game history.** Signed-in users reach `/profile/history` through Profile. Finished online games are listed newest first, 12 per page, with mode and result filters. The read-only replay supports move selection, arrow keys, board flipping, saved themes and PGN download. An inconsistent move history falls back to the saved final position.
+- **Deployment status.** The ratings database and matchmaking Edge Function are deployed. The latest confirmed frontend release is Phase 6. Sessions 41–42 were checked on localhost.
+
+### Next — Session 43, Stats
+
+Show wins, losses, draws and a rating graph on the profile. Compare totals with game history. The current rating log records a game ID, pool and timestamp. It does not store each player's historical rating values.

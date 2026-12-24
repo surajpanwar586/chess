@@ -10,6 +10,7 @@ import {
 } from "../utils/avatar";
 
 import { validateProfile } from "../utils/profileValidation";
+import PlayerStats from "../components/PlayerStats";
 
 export default function ProfilePage() {
   const [user, setUser] = useState(null);
@@ -551,6 +552,8 @@ async function handleSave(event) {
     </form>
   </div>
 )}
+
+          {!editing && <PlayerStats key={user.id} />}
 
           <div className="profile-card">
             <h2 className="profile-section-title">

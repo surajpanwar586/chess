@@ -5,6 +5,7 @@ import { queuePremove, resolvePremove } from "../utils/onlinePremove";
 import OpponentPresence from "../components/OpponentPresence";
 import OnlineControls from "../components/OnlineControls";
 import { submitGameControl } from "../utils/gameControl";
+import OpeningName from "../components/OpeningName";
 import { Chess } from "chess.js";
 import { submitOnlineMove } from "../utils/onlineMove";
 import {
@@ -46,6 +47,7 @@ export default function OnlinePage() {
 
 function CreateInvite() {
   const { start, cancel, search, notice } = useMatchmaking();
+  const [rated, setRated] = useState(false);
   const [timeControl, setTimeControl] = useState("10+0");
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
@@ -75,16 +77,28 @@ function CreateInvite() {
         <MatchSearch search={search} onCancel={cancel} />
       ) : (
         <>
-          <strong>Casual game</strong>
+          <fieldset className="time-picker" disabled={busy}>
+            <legend>Matchmaking mode</legend>
+            <div className="time-choices" style={{ gridTemplateColumns: "1fr 1fr" }}>
+              {[false, true].map((mode) => (
+                <label key={String(mode)}>
+                  <input type="radio" name="online-mode" checked={rated === mode}
+                    onChange={() => setRated(mode)} />
+                  <span>{mode ? "Rated" : "Casual"}</span>
+                </label>
+              ))}
+            </div>
+            <small>{rated ? "This game affects your rating." : "Your rating stays unchanged."}</small>
+          </fieldset>
           <TimeControlPicker value={timeControl} onChange={setTimeControl} disabled={busy} />
           <button type="button" disabled={busy} onClick={() => {
             setError("");
-            start(timeControl);
+            start(timeControl, rated);
           }}>
             Find Opponent
           </button>
           <div className="friend-invite">
-            <strong>Play a Friend</strong>
+            <strong>Play a Friend · Casual only</strong>
             <p>You play White. Share the link with one friend to invite them as Black.</p>
             <button type="button" onClick={create} disabled={busy}>
               {busy ? "Creating…" : "Create Game"}
@@ -189,7 +203,11 @@ useGameHeartbeat(
 
   function accept(next) {
     // Offers and replies change state_version even when no piece moves.
-    setGame((prev) => !prev || next.state_version > prev.state_version ? next : prev);
+    setGame((prev) => {
+      if (prev && next.state_version <= prev.state_version) return prev;
+      // Some move and control responses omit this immutable field.
+      return { ...next, rated: next.rated ?? prev?.rated, pgn: next.pgn ?? prev?.pgn };
+    });
   }
 
   const [queued, setQueued] = useState(null);
@@ -432,8 +450,11 @@ useGameHeartbeat(
     <div className="friend-room">
       <div className="friend-panel">
         <strong>You play {white ? "White" : "Black"}</strong>
+        <OpeningName fen={game.fen} pgn={game.pgn} ply={game.move_number} />
         {Number.isInteger(game.initial_time_seconds) && Number.isInteger(game.increment_seconds) && (
-          <small>Time control · {game.initial_time_seconds / 60}+{game.increment_seconds}</small>
+          <small>
+            {game.rated ? "Rated" : "Casual"} · {game.initial_time_seconds / 60}+{game.increment_seconds}
+          </small>
         )}
         {game.status === "active" && connection === "live" && (
           <OpponentPresence gameId={game.id} color={white ? "white" : "black"} />
@@ -505,9 +526,9 @@ useGameHeartbeat(
             {ended && !game.rematch_game_id && !game.rematch_offered_by && (
               <button type="button" disabled={busy || sending}
                 onClick={() => matchmaking.start(
-                  game.initial_time_seconds / 60 + "+" + game.increment_seconds
+                  game.initial_time_seconds / 60 + "+" + game.increment_seconds, game.rated === true
                 )}>
-                New Opponent
+                {game.rated ? "New Opponent · Rated" : "New Opponent"}
               </button>
             )}
           </>

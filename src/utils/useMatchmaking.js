@@ -14,7 +14,7 @@ async function request(body) {
     if (error || !data) throw new Error("Matchmaking unavailable.");
     if (data.status === "matched" && uuid.test(data.gameId)) return data;
     if (["waiting", "already_waiting"].includes(data.status) &&
-        uuid.test(data.ticketId) && Number.isInteger(data.initialSeconds) &&
+        typeof data.rated === "boolean" && uuid.test(data.ticketId) && Number.isInteger(data.initialSeconds) &&
         Number.isInteger(data.incrementSeconds)) return data;
     if (["cancelled", "expired"].includes(data.status)) return data;
     throw new Error("Unexpected matchmaking response.");
@@ -54,7 +54,7 @@ export function useMatchmaking() {
     const action = !job.ticket ? "start" : job.cancelling ? "cancel" : "poll";
     try {
       const data = await request(action === "start"
-        ? { action, timeControl: job.control }
+        ? { action, timeControl: job.control, rated: job.rated }
         : { action, ticketId: job.ticket });
       if (current.current !== job) {
         if (action === "start" && data.status === "waiting") leave(data.ticketId);
@@ -73,11 +73,12 @@ export function useMatchmaking() {
       }
 
       job.ticket = data.ticketId;
+      job.rated = data.rated;
       job.control = data.initialSeconds / 60 + "+" + data.incrementSeconds;
       if (data.status === "already_waiting") job.resumed = true;
       setNotice("");
       setSearch({
-        control: job.control, since: job.since,
+        control: job.control, rated: job.rated, since: job.since,
         resumed: job.resumed, cancelling: job.cancelling,
       });
       job.timer = setTimeout(() => run(job), job.cancelling ? 0 : 2500);
@@ -100,12 +101,12 @@ export function useMatchmaking() {
     }
   }
 
-  function start(control) {
+  function start(control, rated = false) {
     if (current.current) return;
-    const job = { control, since: Date.now(), cancelling: false };
+    const job = { control, rated, since: Date.now(), cancelling: false };
     current.current = job;
     setNotice("");
-    setSearch({ control, since: job.since });
+    setSearch({ control, rated, since: job.since });
     void run(job);
   }
 

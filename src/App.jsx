@@ -3,6 +3,7 @@ import { returningFromLogin, takeInviteReturn } from "./utils/inviteReturn";
 import { useEffect } from "react";
 import { useSettings } from "./context/useSettings";
 import {
+  Link,
   useNavigate,
   useLocation,
   BrowserRouter,
@@ -15,6 +16,8 @@ import { PageContent } from "./pages/ChessPages";
 import ComputerPage from "./pages/ComputerPage";
 import OnlinePage from "./pages/OnlinePage";
 import WatchPage from "./pages/WatchPage";
+import HistoryPage from "./pages/HistoryPage";
+import "./pages/HistoryPage.css";
 import ProfilePage from "./pages/ProfilePage";
 import AuthButton from "./components/AuthButton";
 import { SettingsProvider } from "./context/SettingsContext";
@@ -52,7 +55,11 @@ function Layout() {
           <Route path="/learn" element={<PageContent title="Learn" />} />
           <Route path="/watch/:gameId?" element={<WatchPage />} />
           <Route path="/community" element={<PageContent title="Community" />} />
-          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/profile" element={<>
+            {userId && <Link className="history-entry" to="/profile/history">Game history →</Link>}
+            <ProfilePage />
+          </>} />
+          <Route path="/profile/history/:gameId?" element={<HistoryPage />} />
           <Route path="*" element={<PageContent title="Home" />} />
         </Routes>
 

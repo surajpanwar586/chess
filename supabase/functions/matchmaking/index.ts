@@ -30,9 +30,13 @@ export default {
       return fail(400, "Use start, poll or cancel.");
     }
     const starting = action === "start";
-    const allowed = starting ? ["action", "timeControl"] : ["action", "ticketId"];
+    const allowed = starting ? ["action", "timeControl", "rated"] : ["action", "ticketId"];
     if (Object.keys(body).some((key) => !allowed.includes(key))) {
       return fail(400, "Unexpected matchmaking field.");
+    }
+
+    if (starting && body.rated !== undefined && typeof body.rated !== "boolean") {
+      return fail(400, "Rated must be true or false.");
     }
 
     const preset = starting && typeof body.timeControl === "string"
@@ -43,8 +47,9 @@ export default {
     }
 
     try {
-      const { data, error } = await ctx.supabaseAdmin.rpc("matchmaking_step", {
+      const { data, error } = await ctx.supabaseAdmin.rpc("matchmaking_step_v2", {
         p_user_id: userId,
+        p_rated: starting && body.rated === true,
         p_action: action,
         p_ticket_id: starting ? null : body.ticketId,
         p_initial_seconds: preset?.[0] ?? null,
@@ -53,6 +58,10 @@ export default {
       if (error || !data) {
         console.error("Matchmaking RPC failed", error?.code);
         return fail(503, "Matchmaking unavailable. Please retry.");
+      }
+      // A pre-selector client cannot display a resumed rated ticket correctly.
+      if (starting && body.rated === undefined && data.rated && data.status === "already_waiting") {
+        return fail(409, "A rated search is open. Refresh the client to manage it.");
       }
       return Response.json(data, { headers: { "Cache-Control": "no-store" } });
     } catch {

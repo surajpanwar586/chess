@@ -21,7 +21,8 @@ export default function MatchSearch({ search, onCancel }) {
         <span role="timer" aria-label="Search time">{minutes}:{remainder}</span>
       </div>
       <small>
-        {search.resumed ? "Resumed your existing search" : "Casual game"} · {search.control}
+        {search.resumed && "Resumed your existing search · "}
+        {search.rated ? "Rated" : "Casual"} · {search.control}
       </small>
       <button type="button" disabled={search.cancelling} onClick={onCancel}>
         {search.retryCancel ? "Retry cancellation" : "Cancel Search"}

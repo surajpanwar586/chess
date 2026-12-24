@@ -1,0 +1,51 @@
+.chess-lb {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 920px;
+  margin: 24px auto;
+  padding: clamp(12px, 3vw, 28px);
+  background: #112139;
+  color: #f1f6ff;
+  border: 1px solid #354967;
+  border-radius: 18px;
+  text-align: left;
+  container-type: inline-size;
+}
+.chess-lb .lb-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.chess-lb h2, .chess-lb h3 { color: inherit; margin: 0; }
+.chess-lb p { font-size: .91rem; color: #bfd1e6; line-height: 1.5; margin: 8px 0 16px; }
+.chess-lb button, .chess-lb a {
+  display: inline-block;
+  padding: 10px 12px;
+  border-radius: 9px;
+  color: #e3edff;
+  background: #1b3351;
+  border: 1px solid #445e80;
+  font: inherit;
+  font-size: .94rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+.chess-lb .lb-categories { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 20px; }
+.chess-lb .lb-categories button { padding-inline: 2px; font-weight: 700; }
+.chess-lb button[aria-pressed=true], .chess-lb a { background: #f4c663; color: #102038; border-color: #f4c663; font-weight: 700; }
+.chess-lb button:hover, .chess-lb a:hover { border-color: white; }
+.chess-lb :focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.lb-empty { padding: 24px 12px; text-align: center; border-radius: 13px; background: #0d1b30; }
+.lb-empty > span { display: block; color: #f4c663; font-size: 3rem; margin-bottom: 6px; }
+.chess-lb table { border-collapse: collapse; table-layout: fixed; width: 100%; font-variant-numeric: tabular-nums; }
+.chess-lb th, .chess-lb td { border-bottom: 1px solid #304762; padding: 13px 4px; text-align: right; }
+.chess-lb thead th { color: #b7cbe2; font-size: .85rem; }
+.chess-lb tr > :first-child { width: 12%; text-align: center; }
+.chess-lb tr > :nth-child(2) { text-align: left; overflow-wrap: anywhere; }
+.chess-lb tr > :nth-child(3) { width: 22%; font-weight: 700; }
+.chess-lb tr > :last-child { width: 16%; }
+.chess-lb small { display: block; color: #b7cbe2; font-weight: 400; margin-top: 3px; }
+.chess-lb .lb-top td:first-child span { color: #ffda86; font-weight: 700; }
+@container (max-width: 420px) {
+  .chess-lb th, .chess-lb td { font-size: .8rem; padding-inline: 1px; }
+  .chess-lb thead th { font-size: .73rem; }
+  .chess-lb tr > :first-child { width: 35px; }
+  .chess-lb tr > :nth-child(3) { width: 62px; }
+  .chess-lb tr > :last-child { width: 46px; }
+}

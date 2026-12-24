@@ -24,7 +24,7 @@ const pages = [
   {
     name: "Watch",
     path: "/watch",
-    heading: "Watch Chess",
+    heading: "Watch live games",
   },
   {
     name: "Community",

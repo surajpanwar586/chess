@@ -1,3 +1,5 @@
+import { choosePracticeMove } from "../utils/practiceMoves";
+import OpeningName from "./OpeningName";
 import { StockfishEngine } from "../utils/stockfishEngine";
 import {
   generatePGN,
@@ -381,8 +383,25 @@ useEffect(() => {
   }
   setEngineError("");
   try {
-    engine = new StockfishEngine();
     cancelSearch.current = cleanup;
+    const practiceMove = choosePracticeMove(game.current, botId);
+    if (practiceMove) {
+      timeout = setTimeout(() => {
+        if (!active || game.current.fen() !== fen) {
+          cleanup();
+          return;
+        }
+        const { from, to, promotion: piece } = practiceMove;
+        if (!makeMove(from, to, piece)) {
+          fail("Computer could not play. Restart to retry.");
+          return;
+        }
+        cleanup();
+      }, 650);
+      return cleanup;
+    }
+
+    engine = new StockfishEngine();
     timeout = setTimeout(() => fail("Engine timed out. Restart to retry."), 30000);
     unsubscribe = engine.subscribe((message) => {
       if (!active) return;
@@ -418,6 +437,7 @@ useEffect(() => {
   promotion,
   gameVersion,
   playerColor,
+  botId,
   botSkill,
   botDepth
 ]);
@@ -956,6 +976,8 @@ if (
 
 
     <div className="chess-board-container">
+      <OpeningName moves={moveHistory}
+        ply={analysisMode ? moveHistory.length : currentViewIndex} />
       <div className={`game-status ${isGameOver ? "game-over" : ""}`}>
   <span>{getGameStatus()}</span>
 
