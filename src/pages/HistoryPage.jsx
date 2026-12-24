@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import OpeningName from "../components/OpeningName";
+import GameReview from "../components/GameReview";
 import { Chessboard } from "react-chessboard";
 import { useSettings } from "../context/useSettings";
 import { boardThemes } from "../utils/boardThemes";
@@ -67,6 +68,7 @@ function Replay({ game }) {
           <p role="status">{!moves ? "Move history unavailable. Showing the saved final position."
             : !last ? "Game ended before the first move."
             : move ? `${ply} / ${last} · ${move.san}` : "Starting position"}</p>
+          {last > 0 && <GameReview key={game.id} moves={moves} ply={ply} onSelect={setPly} />}
           <div className="gh-moves">
             {moves?.map((m, i) => (
               <button key={i} aria-current={ply === i + 1 ? "step" : undefined}

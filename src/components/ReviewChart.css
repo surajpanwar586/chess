@@ -1,0 +1,46 @@
+.review-chart {
+  background: #101c31;
+  color: #f2f6ff;
+  padding: 14px;
+  border-radius: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+.review-chart h4 { margin: 0 0 8px; color: inherit; font-size: 1rem; }
+.rc-scores, .rc-caption { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.rc-scores span { flex: 1; padding: 8px; background: #233450; border-radius: 6px; }
+.rc-scores span:first-child { background: #eef3fa; color: #142239; }
+.rc-scores b { display: block; font-size: 1.2rem; }
+.rc-caption { margin: 10px 0 4px; font-size: .83rem; }
+.rc-plot {
+  position: relative;
+  height: 114px;
+  margin: 10px 0;
+  background: #293952;
+  box-shadow: 0 0 0 1px #657691;
+}
+.rc-plot svg, .rc-plot input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+.rc-plot input { cursor: crosshair; opacity: 0; touch-action: pan-y; }
+.rc-plot input::-webkit-slider-thumb { -webkit-appearance: none; width: 1px; }
+.rc-plot input::-moz-range-thumb { width: 1px; border: 0; }
+.rc-plot:focus-within { outline: 2px solid #ffcb66; outline-offset: 3px; }
+.rc-plot i {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 2px solid #12233c;
+  border-radius: 50%;
+  background: #ffcb66;
+  width: 11px;
+  height: 11px;
+}
+.rc-plot input { appearance: none; }
+.review-chart small, .review-chart details { color: #c2d2e9; font-size: .8rem; }
+.review-chart details { margin-top: 8px; line-height: 1.5; }
+.review-chart summary { cursor: pointer; }

@@ -1,6 +1,6 @@
 
 import { returningFromLogin, takeInviteReturn } from "./utils/inviteReturn";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { useSettings } from "./context/useSettings";
 import {
   Link,
@@ -24,6 +24,8 @@ import { SettingsProvider } from "./context/SettingsContext";
 import "./utils/supabase";
 
 import "./App.css";
+
+const AnalysisPage = lazy(() => import("./pages/AnalysisPage"));
 
 function Layout() {
   const { authReady, userId } = useSettings();
@@ -49,6 +51,7 @@ function Layout() {
         <Routes>
           <Route path="/" element={<PageContent title="Home" />} />
           <Route path="/play" element={<PageContent title="Play" />} />
+          <Route path="/analysis" element={<Suspense fallback={<p>Loading analysis…</p>}><AnalysisPage /></Suspense>} />
           <Route path="/play/computer" element={<ComputerPage />} />
           <Route path="/play/online/:gameId?" element={<OnlinePage />} />
           <Route path="/puzzles" element={<PageContent title="Puzzles" />} />

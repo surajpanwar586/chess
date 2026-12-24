@@ -1,0 +1,56 @@
+.analysis-eval {
+  margin: 8px 0;
+  width: 100%;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+.analysis-eval > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  text-align: center;
+}
+.analysis-eval-track {
+  height: 12px;
+  margin-top: 5px;
+  border-radius: 6px;
+  background: #172030;
+  border: 1px solid #8f99a9;
+  overflow: hidden;
+  position: relative;
+}
+.analysis-eval-track::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 2px;
+  background: #d4a53c;
+}
+.analysis-eval-track > div {
+  background: #fff;
+  height: 100%;
+  transition: width 160ms ease;
+}
+.analysis-tools {
+  margin-block: 8px;
+  min-width: 0;
+}
+.analysis-tools button[aria-pressed="true"] {
+  background: #116044;
+  color: white;
+}
+.analysis-lines {
+  padding-left: 1.6em;
+  line-height: 1.65;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.analysis-lines strong {
+  display: inline-block;
+  min-width: 4em;
+  margin-right: 0.3em;
+}
+.analysis-lines li:first-child {
+  font-weight: 700;
+}

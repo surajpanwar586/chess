@@ -1054,3 +1054,18 @@ Both players saw connection status. The opponent disconnect indicator appeared a
 - Oxlint reported no warnings or errors in the three JavaScript and JSX files. Manual checks with saved games confirmed the history list, filters, pagination, opponent names, dates, time controls and results.
 - Replay checks passed for start, previous, next, last, keyboard arrows, direct move selection, checkmate position, orientation, themes, PGN download, read-only interaction and returning to the filtered list.
 - Next scheduled full regression and build follow Session 44. The next documentation batch covers Sessions 43–47.
+
+
+## Sessions 43–47 — Player statistics, openings and analysis
+
+### Manual and data checks
+
+- **43–44.** Profile statistics and the leaderboard were visible. SQL reported a starting rating and queue default of 100, an enabled floor and nine existing rating rows.
+- **45.** The opening build produced 3,865 unique positions with a maximum depth of 36 half-moves. The line 1. e4 c5 matched B20 Sicilian Defense. Manual checks covered opening changes, Undo, Restart, computer play, online play and history.
+- **46.** The evaluation score and bar changed with the position in Explore Position.
+- **47.** The best-line display was visible locally. A separate browser check used simulated Stockfish replies to verify three variations, arrow changes, Undo, engine toggling and return to the original game.
+
+### Regression
+
+- Playwright completed successfully (210 passed).
+- The production build succeeded.

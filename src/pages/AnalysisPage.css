@@ -1,0 +1,37 @@
+.study { width: 100%; max-width: 1140px; margin: 0 auto; box-sizing: border-box; }
+.study-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); gap: 22px; align-items: start; }
+.study-grid > * { min-width: 0; }
+.study-panel { display: grid; gap: 12px; grid-template-columns: minmax(0,1fr); color: #edf3ff; background: #14233b; padding: 18px; border-radius: 14px; text-align: left; }
+.study-panel h2, .study-panel p { color: inherit; margin: 0; }
+.study-panel textarea, .study-panel select, .study-panel code {
+  background: #0b172a; color: #f1f5fc; border: 1px solid #526682; border-radius: 7px;
+  padding: 10px; overflow-wrap: anywhere; box-sizing: border-box; line-height: 1.5;
+}
+.study-panel textarea { resize: vertical; width: 100%; font-size: 16px; }
+.study-panel small { color: #c4d3ea; line-height: 1.55; }
+.study-panel [role=alert] { color: #ffb6a7; }
+.study-panel fieldset { min-width: 0; display: grid; gap: 5px; border: 1px solid #526682; border-radius: 8px; }
+.study-actions, .study-moves { display: flex; gap: 6px; flex-wrap: wrap; }
+.study-grid > div > .study-actions { margin-top: 10px; }
+.study-moves { max-height: 160px; overflow: auto; }
+.study-grid :is(.study-actions,.study-moves,.study-pieces) button {
+  background: #263d5d; color: white; padding: 9px 11px; cursor: pointer;
+  border: 1px solid #536782; border-radius: 7px; font-weight: 600;
+}
+.study-grid .study-actions button.study-primary, .study-grid button:is([aria-pressed=true],[aria-current=step]) {
+  background: #ffd178; color: #10233c; border-color: #ffd178;
+}
+.study-grid button:disabled { opacity: .5; cursor: default; }
+.study-grid button:focus-visible { outline: 3px solid #23beaa; outline-offset: -3px; }
+.study-pieces, .study-editor { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 4px; }
+.study-grid .study-pieces button { font-size: 24px; padding: 3px 0; }
+.study-editor { grid-template-columns: repeat(8,minmax(0,1fr)); gap: 0; container-type: inline-size; }
+.study-editor button {
+  position: relative; background: #f2e7cd; color: #071527; font-family: "Segoe UI Symbol",serif;
+  font-size: 9cqw; aspect-ratio: 1; padding: 0; margin: 0; line-height: 1;
+  border-radius: 0; border: 0; cursor: pointer;
+}
+.study-editor button.dark { background: #89a7a1; }
+.study-editor button:hover { box-shadow: inset 0 0 0 3px #df9138; }
+.study-editor small { font: 1.8cqw sans-serif; position: absolute; top: 2%; left: 2%; }
+@media (max-width: 850px) { .study-grid { grid-template-columns: minmax(0,1fr); } }

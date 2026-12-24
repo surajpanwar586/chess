@@ -956,3 +956,16 @@ Match players by time control and rating, with protection against competing matc
 ### Next — Session 43, Stats
 
 Show wins, losses, draws and a rating graph on the profile. Compare totals with game history. The current rating log records a game ID, pool and timestamp. It does not store each player's historical rating values.
+
+
+## Sessions 43–47 — Player statistics, openings and analysis
+
+**47 of 115 sessions complete (40.87%).** Phase 7 shipped in commit `add5e17`. Phase 8 adds analysis tools.
+
+- **43 — Player statistics.** Profiles show performance and rating history. Beginner computer practice now offers an easier starting point.
+- **44 — Leaderboards.** Bullet, blitz and rapid have separate rankings. New ratings and the matchmaking default start at 100.
+- **45 — Opening recognition.** The board and history replay show ECO codes and opening names. Rebuild `public/openings.json` with `node scripts/build-openings.mjs ../chess-openings` using the five TSV files from [Lichess chess-openings](https://github.com/lichess-org/chess-openings).
+- **46 — Evaluation bar.** Explore Position uses Stockfish to evaluate a variation independently of the original game. Positive scores favour White.
+- **47 — Best lines.** Stockfish searches to depth 14 with MultiPV set to three. A green arrow shows the preferred move. The engine toggle hides suggestions and stops analysis. Live online play has no analysis overlay.
+
+Next is Session 48, post-game move classification.

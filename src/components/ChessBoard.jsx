@@ -1,5 +1,8 @@
 import { choosePracticeMove } from "../utils/practiceMoves";
 import OpeningName from "./OpeningName";
+import GameReview from "./GameReview";
+import { Link } from "react-router-dom";
+import EvaluationBar from "./EvaluationBar";
 import { StockfishEngine } from "../utils/stockfishEngine";
 import {
   generatePGN,
@@ -88,6 +91,8 @@ function ScopedChessBoard({
   const [viewIndex, setViewIndex] = useState(null);
   const analysisGame = useRef(null);
 
+const [engineOn, setEngineOn] = useState(true);
+const [suggestion, setSuggestion] = useState(null);
 const [analysisMode, setAnalysisMode] = useState(false);
 
 const [analysisPosition, setAnalysisPosition] = useState(null);
@@ -205,6 +210,7 @@ function startAnalysis() {
 }
 
 function exitAnalysis() {
+  setSuggestion(null);
   analysisGame.current = null;
 
   setAnalysisMode(false);
@@ -931,6 +937,8 @@ if (
   };
 }
   const options = {
+    arrows: analysisMode && engineOn && !isGameOver && !promotion &&
+      suggestion?.fen === analysisPosition ? [suggestion.arrow] : [],
     pieces: createCustomPieces(pieceTheme),
     position: analysisMode
   ? analysisPosition
@@ -1014,6 +1022,21 @@ if (
 
 {saveFailed && (
   <p role="alert">Unable to save this game in this browser. Refreshing may lose your progress.</p>
+)}
+{analysisMode && (
+  <div className="analysis-tools">
+    <button type="button" aria-pressed={engineOn} onClick={() => {
+      setSuggestion(null);
+      setEngineOn(value => !value);
+    }}>
+      Engine {engineOn ? "on" : "off"}
+    </button>
+    {engineOn && (
+      <EvaluationBar key={analysisPosition} fen={analysisPosition}
+        orientation={boardOrientation} gameOver={isGameOver}
+        onSuggestion={setSuggestion} />
+    )}
+  </div>
 )}
 <Chessboard options={options} />
 
@@ -1129,6 +1152,10 @@ if (
 
 <div className="analysis-panel">
   <h3>Game Analysis</h3>
+  <Link to="/analysis" state={{ fen: analysisMode ? analysisPosition : displayedPosition, pgn: currentGame.pgn(), ply: analysisMode ? moveHistory.length : currentViewIndex }}>Import PGN / FEN or edit position</Link>
+  {isGameOver && !analysisMode && totalMoves > 0 && (
+    <GameReview moves={replayHistory} ply={currentViewIndex} onSelect={navigateHistory} />
+  )}
 
   {!analysisMode ? (
     <button

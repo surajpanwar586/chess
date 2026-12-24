@@ -1,9 +1,23 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
-async function move(page, from, to) {
+async function clickSquares(page, from, to) {
   await page.locator(`[data-square="${from}"]`).click();
   await page.locator(`[data-square="${to}"]`).click();
+}
+
+// Check the board after each legal move before starting the next one.
+async function move(page, from, to) {
+  const source = page.locator(`[data-square="${from}"] img`);
+  const destination = page.locator(`[data-square="${to}"] img`);
+  await expect(source).toBeVisible();
+  const piece = await source.getAttribute("src");
+  expect(piece).toBeTruthy();
+
+  await clickSquares(page, from, to);
+
+  await expect(destination, `Expected ${from} to ${to} to finish`).toHaveAttribute("src", piece);
+  await expect(source).toHaveCount(0);
 }
 
 test.beforeEach(async ({ page }) => {
@@ -28,7 +42,7 @@ test("Both players can make legal moves", async ({ page }) => {
 });
 
 test("Illegal pawn move is rejected", async ({ page }) => {
-  await move(page, "e2", "e5");
+  await clickSquares(page, "e2", "e5");
 
   await expect(
     page.getByText("White to move", { exact: true })
