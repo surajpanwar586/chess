@@ -1,0 +1,40 @@
+.page-content.arena66 {
+  display: block; text-align: left; width: 100%; max-width: 920px; min-height: 0;
+  margin: 18px auto; padding: clamp(12px, 3vw, 26px); border-radius: 18px;
+  border: 1px solid #354967; background: #112139; color: #f1f6ff; overflow-wrap: anywhere;
+}
+.arena66, .arena66 * { box-sizing: border-box; min-width: 0; }
+.arena66 :is(h1,h2) { color: inherit; margin: 14px 0; font-size: clamp(22px, 3vw, 32px); }
+.arena66 h2 { font-size: 1.2rem; }
+.arena66 :is(a,b,summary) { color: #ffd477; }
+.arena66 :is(p,small) { display: block; font-size: .95rem; line-height: 1.5; color: #c4d3e7; margin: 10px 0; }
+.arena66 small { margin: 4px 0 0; }
+.arena66 [role=alert] { color: #ffb5ae; }
+.arena66 form, .arena66 .arena-row {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.arena66 form { align-items: end; margin: 18px 0; }
+.arena66 label { flex: 1 1 115px; }
+.arena66 label:first-child { flex: 2 1 210px; }
+.arena66 :is(select,input,button) {
+  padding: 10px; min-height: 44px; font: inherit; border: 1px solid #536989;
+  border-radius: 9px; background: #0c192b; color: inherit;
+}
+.arena66 :is(select,input) { width: 100%; margin-top: 6px; display: block; }
+.arena66 button { font-weight: 700; border-color: #ffd477; background: #ffd477; color: #112139; cursor: pointer; }
+.arena66 button:disabled { opacity: .6; }
+.arena66 .arena-card {
+  color: inherit; text-decoration: none; background: #0c192b; padding: 14px;
+  border-radius: 12px; margin-top: 12px; font-variant-numeric: tabular-nums;
+}
+.arena66 a.arena-card:hover { background: #203653; }
+.arena66 summary { padding: 12px 0; font-weight: bold; cursor: pointer; }
+.arena66 table { border-collapse: collapse; width: 100%; text-align: left; font-variant-numeric: tabular-nums; }
+.arena66 :is(td,th) { border-top: 1px solid #354967; padding: 10px 5px; }
+.arena66 :is(td,th):not(:nth-child(2)) { white-space: nowrap; width: 1%; padding-right: 10px; }
+.arena66 .arena-me { color: #ffd477; background: #203653; }
+.arena66 :focus-visible { outline: 2px solid #ffd477; outline-offset: 3px; }
+@media (max-width: 480px) {
+  .arena66 table { font-size: .84rem; }
+  .arena66 form button { width: 100%; }
+}

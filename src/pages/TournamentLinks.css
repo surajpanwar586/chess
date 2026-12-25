@@ -1,0 +1,12 @@
+.page-content .tournament-links {
+  display: flex; flex-wrap: wrap; gap: 12px; margin: 18px auto;
+  width: 100%; max-width: 920px;
+}
+.page-content .tournament-links a {
+  display: block; flex: 1 1 230px; padding: 14px; border-radius: 12px;
+  font-weight: 700; background: #ffd477; color: #10213a;
+  text-align: center; text-decoration: none; border: 1px solid #ffd477;
+}
+.page-content .tournament-links a:first-child { background: #142947; color: #ffd477; }
+.page-content .tournament-links a:hover { filter: brightness(1.12); }
+.page-content .tournament-links a:focus-visible { outline: 3px solid white; outline-offset: 3px; }

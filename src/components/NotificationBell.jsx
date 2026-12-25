@@ -53,10 +53,18 @@ export default function NotificationBell({ userId }) {
     refresh.current = load;
     load();
     const filter = { schema: "public", table: "notifications", filter: "recipient_id=eq." + userId };
-    const channel = supabase.channel("alerts-" + userId)
-      .on("postgres_changes", { ...filter, event: "INSERT" }, load)
-      .on("postgres_changes", { ...filter, event: "UPDATE" }, load)
-      .subscribe(status => { if (status === "SUBSCRIBED") load(); });
+    // A missing or unavailable Realtime connection must not break the signed-in layout.
+    let channel;
+    if (typeof supabase.channel === "function") {
+      try {
+        channel = supabase.channel("alerts-" + userId);
+        channel.on("postgres_changes", { ...filter, event: "INSERT" }, load)
+          .on("postgres_changes", { ...filter, event: "UPDATE" }, load)
+          .subscribe(status => { if (status === "SUBSCRIBED") load(); });
+      } catch {
+        // The initial request and polling continue independently.
+      }
+    }
     // Poll for deletions, expired challenges and missed events.
     const timer = setInterval(load, 15000);
     document.addEventListener("visibilitychange", load);
@@ -69,7 +77,7 @@ export default function NotificationBell({ userId }) {
       document.removeEventListener("visibilitychange", load);
       window.removeEventListener("online", load);
       window.removeEventListener("focus", load);
-      supabase.removeChannel(channel);
+      if (channel) supabase.removeChannel?.(channel);
     };
   }, [userId]);
 

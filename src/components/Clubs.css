@@ -1,0 +1,31 @@
+.community-clubs {
+  width: 100%; max-width: 920px; margin: 24px auto; padding: clamp(14px,3vw,28px);
+  color: #f1f6ff; background: #112139; border: 1px solid #354967;
+  border-radius: 18px; text-align: left; overflow-wrap: anywhere;
+}
+.community-clubs, .community-clubs * { box-sizing: border-box; min-width: 0; }
+.community-clubs :is(h2,h3,p) { margin: 0; color: inherit; }
+.community-clubs h3 { font-size: 1.15rem; }
+.community-clubs small, .community-clubs p { color: #bfd1e6; line-height: 1.5; }
+.community-clubs p { white-space: pre-wrap; margin-top: 8px; font-size: .97rem; }
+.community-clubs [role=alert] { color: #ffb5ae; }
+.community-clubs .club-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.community-clubs .club-row > :first-child { flex: 1 1 180px; }
+.community-clubs :is(form,details,.club-card) { margin-top: 16px; }
+.community-clubs .club-card { padding: 16px; background: #0c192b; border-radius: 12px; }
+.community-clubs summary { cursor: pointer; color: #ffd477; padding: 10px 0; }
+.community-clubs details .club-row { padding: 8px 0; border-top: 1px solid #354967; }
+.community-clubs label { display: block; font-weight: bold; margin: 12px 0; }
+.community-clubs :is(input,textarea,button) {
+  border-radius: 9px; border: 1px solid #536989; background: #0c192b;
+  color: inherit; padding: 10px 14px; font: inherit; min-height: 44px;
+}
+.community-clubs :is(input,textarea) { width: 100%; font-weight: normal; }
+.community-clubs label :is(input,textarea) { display: block; margin-top: 8px; }
+.community-clubs textarea { min-height: 90px; resize: vertical; }
+.community-clubs button { background: #203653; cursor: pointer; font-weight: 600; }
+.community-clubs p + button { margin-top: 12px; }
+.community-clubs button.club-gold { background: #ffd477; color: #112139; border-color: #ffd477; }
+.community-clubs button:hover { filter: brightness(1.15); }
+.community-clubs button:disabled { cursor: default; opacity: .6; }
+.community-clubs :focus-visible { outline: 2px solid #ffd477; outline-offset: 3px; }

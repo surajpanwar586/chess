@@ -2,7 +2,7 @@ import { Chess } from "chess.js";
 import { supabase } from "./supabase";
 
 export const pageSize = 12;
-const fields = "id,white_id,black_id,created_at,rated,initial_time_seconds,increment_seconds,result,end_reason,move_number";
+const fields = "id,white_id,black_id,created_at,rated,daily_days,initial_time_seconds,increment_seconds,result,end_reason,move_number";
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
 export async function readHistory({ userId, gameId, mode, outcome, page }, signal) {
@@ -52,7 +52,7 @@ export async function readHistory({ userId, gameId, mode, outcome, page }, signa
       side: white ? "White" : "Black",
       opponent: names.get(opponent(g)) || "Player",
       outcome: g.result === "1/2-1/2" ? "Draw" : won ? "Win" : "Loss",
-      control: g.initial_time_seconds / 60 + "+" + g.increment_seconds,
+      control: g.daily_days ? "Daily · " + g.daily_days + (g.daily_days === 1 ? " day" : " days") : g.initial_time_seconds / 60 + "+" + g.increment_seconds,
     };
   });
 }

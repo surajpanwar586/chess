@@ -9,7 +9,10 @@ import { createCustomPieces } from "../utils/pieceThemes";
 import "./WatchPage.css";
 
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
-const control = (g) => g.initial_time_seconds / 60 + "+" + g.increment_seconds;
+// The public spectator feed only exposes the configured seconds.
+const control = (g) => [86400, 259200, 604800].includes(g.initial_time_seconds) && g.increment_seconds === 0
+  ? "Daily · " + g.initial_time_seconds / 86400 + (g.initial_time_seconds === 86400 ? " day" : " days")
+  : g.initial_time_seconds / 60 + "+" + g.increment_seconds;
 const turn = (g) => g.fen.split(" ")[1] === "w" ? "white" : "black";
 
 function Directory() {

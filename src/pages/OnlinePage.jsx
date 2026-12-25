@@ -5,6 +5,7 @@ import { queuePremove, resolvePremove } from "../utils/onlinePremove";
 import OpponentPresence from "../components/OpponentPresence";
 import OnlineControls from "../components/OnlineControls";
 import { submitGameControl } from "../utils/gameControl";
+import DailyDeadline from "../components/DailyDeadline";
 import GameChat from "../components/GameChat";
 import OpeningName from "../components/OpeningName";
 import { Chess } from "chess.js";
@@ -129,6 +130,7 @@ function gameEndMessage(game) {
   const result = game.result === "1-0" ? "White wins" :
     game.result === "0-1" ? "Black wins" : "Draw";
 
+  if (game.end_reason === "daily_timeout") return result + " on time · Daily Chess";
   if (game.end_reason === "timeout") {
     return result + " on time";
   }
@@ -274,7 +276,7 @@ useGameHeartbeat(
     setChoice(null);
     try {
       const saved = await submitGameControl(game, action);
-      if (saved) accept(saved);
+      if (saved && !game.daily_days) accept(saved);
       else await watcher.current?.refresh();
     } catch (err) {
       setWarning(err.message);
@@ -300,7 +302,7 @@ useGameHeartbeat(
       const saved = await submitOnlineMove(game.id, game.move_number, move);
       // The Session 29 move endpoint omits state_version. Read the complete row
       // so an intervening offer or game ending cannot be lost.
-      if (Number.isSafeInteger(saved.state_version)) accept(saved);
+      if (!game.daily_days && Number.isSafeInteger(saved.state_version)) accept(saved);
       else await watcher.current?.refresh();
     } catch (err) {
       setWarning(err.message);
@@ -452,7 +454,8 @@ useGameHeartbeat(
       <div className="friend-panel">
         <strong>You play {white ? "White" : "Black"}</strong>
         <OpeningName fen={game.fen} pgn={game.pgn} ply={game.move_number} />
-        {Number.isInteger(game.initial_time_seconds) && Number.isInteger(game.increment_seconds) && (
+        {game.daily_days && <DailyDeadline game={game} userId={userId} offset={serverOffset} />}
+        {!game.daily_days && Number.isInteger(game.initial_time_seconds) && Number.isInteger(game.increment_seconds) && (
           <small>
             {game.rated ? "Rated" : "Casual"} · {game.initial_time_seconds / 60}+{game.increment_seconds}
           </small>
@@ -524,7 +527,7 @@ useGameHeartbeat(
           <>
             <OnlineControls game={game} userId={userId}
               disabled={!connected || busy || sending} onAction={control} />
-            {ended && !game.rematch_game_id && !game.rematch_offered_by && (
+            {ended && !game.daily_days && !game.rematch_game_id && !game.rematch_offered_by && (
               <button type="button" disabled={busy || sending}
                 onClick={() => matchmaking.start(
                   game.initial_time_seconds / 60 + "+" + game.increment_seconds, game.rated === true

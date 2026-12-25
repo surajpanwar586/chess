@@ -8,6 +8,8 @@ const fields = [
   "rated",
   "fen",
   "pgn",
+  "daily_days",
+  "move_deadline",
   "move_number",
   "result",
   "end_reason",

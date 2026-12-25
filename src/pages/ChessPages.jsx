@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import ChessBoard from "../components/ChessBoard";
 import Leaderboard from "../components/Leaderboard";
 import Friends from "../components/Friends";
+import "./TournamentLinks.css";
+import Clubs from "../components/Clubs";
 const pageData = {
   Home: {
     subtitle: "Your chess journey starts here.",
@@ -104,9 +106,18 @@ export function PageContent({ title }) {
       {title === "Play" && (
         <Link className="friend-link" to="/play/online">Play a Friend →</Link>
       )}
+      {title === "Play" && <Link className="friend-link" to="/play/daily">Daily Chess →</Link>}
+      {title === "Play" && <Link className="friend-link" to="/play/960">Play Chess960 →</Link>}
       {title === "Play" && <ChessBoard />}
 
+      {title === "Community" && (
+        <nav className="tournament-links" aria-label="Tournaments">
+          <Link to="/community/arena">Arena tournaments →</Link>
+          <Link to="/community/swiss">Swiss tournaments →</Link>
+        </nav>
+      )}
       {title === "Community" && <Friends />}
+      {title === "Community" && <Clubs />}
       {title === "Community" && <Leaderboard />}
       {title !== "Home" && title !== "Play" && title !== "Community" && (
         <div className="feature-card">

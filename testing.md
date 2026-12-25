@@ -1106,3 +1106,14 @@ Full regression tests, production builds and documentation updates now run toget
 - **Follow-up.** The settings test now waits for the Merida piece and verifies each move before continuing. The original captured pawn image assertion remains. The cause of the intermittent failure is unconfirmed.
 
 Next scheduled full regression, production build and documentation update are after Session 67.
+
+
+## Sessions 63-67 - Chat, notifications, clubs and tournaments
+
+- **63.** Manual game chat check confirmed that messages sent during mute stayed hidden after unmuting and new messages appeared.
+- **64.** The notification bell appeared in the app. Isolated browser checks with simulated data covered alert navigation and clearing the unread badge.
+- **65.** Two-account club checks passed. Local database checks covered membership, post access and owner moderation.
+- **66.** The two-account live Arena check passed. A local four-player simulation covered pairing, scoring, new pairings and final standings. The four-account live tournament remains pending.
+- **67.** The two-account, one-round live Swiss check passed. Local simulations with game results supplied by the test covered three rounds, distinct opponents, byes and standings. A live three-round tournament needs at least four accounts and remains unverified.
+
+**Session 67 checkpoint (2026-12-25).** Full Playwright run reported 210 passed. Production build succeeded.

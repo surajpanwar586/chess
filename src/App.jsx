@@ -30,6 +30,10 @@ import "./App.css";
 const AnalysisPage = lazy(() => import("./pages/AnalysisPage"));
 const PuzzlePage = lazy(() => import("./pages/PuzzlePage"));
 const LearnPage = lazy(() => import("./pages/LearnPage"));
+const ArenaPage = lazy(() => import("./pages/ArenaPage"));
+const SwissPage = lazy(() => import("./pages/SwissPage"));
+const DailyPage = lazy(() => import("./pages/DailyPage"));
+const Chess960Page = lazy(() => import("./pages/Chess960Page"));
 
 function Layout() {
   const { authReady, userId } = useSettings();
@@ -63,11 +67,15 @@ function Layout() {
           <Route path="/play" element={<PageContent title="Play" />} />
           <Route path="/analysis" element={<Suspense fallback={<p>Loading analysis…</p>}><AnalysisPage /></Suspense>} />
           <Route path="/play/computer" element={<ComputerPage />} />
+          <Route path="/play/daily" element={<Suspense fallback={<p>Loading daily games…</p>}><DailyPage /></Suspense>} />
+          <Route path="/play/960" element={<Suspense fallback={<p>Loading Chess960…</p>}><Chess960Page /></Suspense>} />
           <Route path="/play/online/:gameId?" element={<OnlinePage />} />
           <Route path="/puzzles" element={<Suspense fallback={<p>Loading puzzles…</p>}><PuzzlePage /></Suspense>} />
           <Route path="/learn" element={<Suspense fallback={<p>Loading lessons…</p>}><LearnPage /></Suspense>} />
           <Route path="/watch/:gameId?" element={<WatchPage />} />
           <Route path="/community" element={<PageContent title="Community" />} />
+          <Route path="/community/arena/:arenaId?/:gameId?" element={<Suspense fallback={<p>Loading arenas…</p>}><ArenaPage /></Suspense>} />
+          <Route path="/community/swiss/:eventId?/:gameId?" element={<Suspense fallback={<p>Loading tournaments…</p>}><SwissPage /></Suspense>} />
           <Route path="/profile" element={<>
             {userId && <Link className="history-entry" to="/profile/history">Game history →</Link>}
             <ProfilePage />

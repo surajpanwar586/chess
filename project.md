@@ -1007,3 +1007,16 @@ Next is Session 58. Review ten beginner lessons before publishing them.
 - **62.** Accepted friends can exchange private messages with history. A messaging block prevents sends in both directions without ending the friendship. Recipients can report individual messages. Reports retain the reported text for moderation.
 
 Next is Session 63, in-game chat with preset phrases and mute.
+
+
+## Sessions 63-67 - Chat, notifications, clubs and tournaments
+
+**67 of 115 sessions implemented (58.26%).** Phase 11 was pushed in commit `6573515`. Phase 12 is in progress.
+
+- **63.** Online players can exchange preset phrases and mute in-game chat. Unmuting resumes new messages.
+- **64.** The notification bell shows unread friend requests, challenges, private message alerts and turns. Players can open an alert or mark all as read.
+- **65.** Signed-in players can create and join clubs. Members can read the roster and post. Owners can remove members and moderate posts.
+- **66.** Arena tournaments pair available players while the lobby is open. Wins earn 2 points and draws earn 1. Only games finished before the deadline count.
+- **67.** Swiss tournaments support 1 or 3 rounds for up to 32 players. The host starts play. A participant's open tournament page advances completed rounds. Players face different opponents. A bye earns 1 point. Ties use Buchholz, then wins.
+
+Next is Session 68, daily chess with 1, 3 or 7 days per move.
