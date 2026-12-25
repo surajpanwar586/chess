@@ -1,0 +1,38 @@
+.learn-page .lesson-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(250px, 340px);
+  gap: 20px;
+  align-items: start;
+  justify-content: center;
+  margin: 18px auto;
+  text-align: left;
+}
+.lesson-board { min-width: 0; }
+.lesson-grid article {
+  padding: clamp(16px, 2vw, 26px);
+  background: #16253e;
+  color: #f4f7fc;
+  border: 1px solid #314563;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.lesson-grid small { color: #ffd580; font-weight: 700; }
+.lesson-grid h2 { margin: 8px 0; color: white; }
+.lesson-grid article p { color: #dae4f4; line-height: 1.55; }
+.lesson-grid strong { display: block; color: #ffda89; margin: 16px 0 6px; }
+.learn-page button, .learn-page select {
+  background: #ffd17a;
+  color: #142238;
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 16px;
+  font: inherit;
+  font-weight: 700;
+  margin: 8px 6px 0 0;
+  cursor: pointer;
+  max-width: 100%;
+}
+.learn-page button:hover { background: #ffe2aa; }
+@media (max-width: 850px) {
+  .learn-page .lesson-grid { grid-template-columns: minmax(0, 520px); gap: 12px; }
+}

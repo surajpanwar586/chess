@@ -1085,3 +1085,13 @@ Both players saw connection status. The opponent disconnect indicator appeared a
 - **52.** Lint passed on the four checked files. Manual testing confirmed the puzzle page worked after deployment. The isolated browser test completed ten rounds with simulated data and checked an underpromotion. A separate solver check accepted four different mates in one. Ten consecutive live solves were not separately recorded.
 
 Next scheduled full regression and production build are in Session 53.
+
+
+## Sessions 53-57 - Puzzle and lesson checks
+
+- **53.** Manual checks confirmed rated puzzle play and the revised capture ring. All 210 Playwright tests passed in 6.0 minutes. The production build passed.
+- **54-55.** Manual checks confirmed the daily puzzle and timed rounds, including personal bests. The updated puzzle-play function was deployed.
+- **56.** The Supabase access test passed and rolled back its temporary data. Admin writes succeeded. Player writes and self-promotion were blocked. Guests could read published content only. Lesson admin membership was verified separately. All 210 Playwright tests passed in 7.5 minutes. The production build passed with a bundle size warning.
+- **57.** Supabase returned the published Back-rank mate lesson. The local site showed completion after Ra8#. The user confirmed the corrected apostrophes. Isolated browser tests at widths of 375 and 1250 pixels used a simulated Supabase connection to check hints, Ra4 feedback, Ra8# and replay. The Session 56 regression run predates this lesson.
+
+Next scheduled full regression and build are in Session 59. The next documentation update is after Session 62.

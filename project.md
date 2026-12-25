@@ -982,3 +982,16 @@ Next is Session 48, post-game move classification.
 - **52 — Puzzle practice.** Guests and signed-in players can practise at `/puzzles`. The public `puzzle-play` function checks UCI moves, returns opponent replies and accepts alternative mates in one. The solved counter lasts for the current visit. Direct client access to the puzzle table remains disabled.
 
 Next is Session 53, individual puzzle ratings and theme filters.
+
+
+## Sessions 53-57 - Puzzle challenges and interactive lessons
+
+**57 of 115 sessions implemented (49.57%).** Phase 9 was pushed in commit `4083966`. Phase 10 is in progress.
+
+- **53.** Puzzle practice supports individual puzzle ratings, theme filters and rings around legal captures.
+- **54.** Players share a daily puzzle that changes at midnight in India. Signed-in players can build a daily streak.
+- **55.** Signed-in players have three- and five-minute rounds. Three mistakes end the round. Each duration has its own personal best. Timed play leaves ratings and daily streaks unchanged.
+- **56.** Supabase stores courses, lessons and lesson admin membership. PostgreSQL row-level security limits writing to lesson admins. Readers can access published lessons in published courses.
+- **57.** The Learn page at `/learn` uses the player's board and piece settings. The first lesson teaches back-rank mate with two hints, move feedback and replay. The browser checks answers for practice. Progress is not saved yet.
+
+Next is Session 58. Review ten beginner lessons before publishing them.

@@ -27,6 +27,7 @@ import "./App.css";
 
 const AnalysisPage = lazy(() => import("./pages/AnalysisPage"));
 const PuzzlePage = lazy(() => import("./pages/PuzzlePage"));
+const LearnPage = lazy(() => import("./pages/LearnPage"));
 
 function Layout() {
   const { authReady, userId } = useSettings();
@@ -56,7 +57,7 @@ function Layout() {
           <Route path="/play/computer" element={<ComputerPage />} />
           <Route path="/play/online/:gameId?" element={<OnlinePage />} />
           <Route path="/puzzles" element={<Suspense fallback={<p>Loading puzzles…</p>}><PuzzlePage /></Suspense>} />
-          <Route path="/learn" element={<PageContent title="Learn" />} />
+          <Route path="/learn" element={<Suspense fallback={<p>Loading lessons…</p>}><LearnPage /></Suspense>} />
           <Route path="/watch/:gameId?" element={<WatchPage />} />
           <Route path="/community" element={<PageContent title="Community" />} />
           <Route path="/profile" element={<>
