@@ -26,6 +26,7 @@ import "./utils/supabase";
 import "./App.css";
 
 const AnalysisPage = lazy(() => import("./pages/AnalysisPage"));
+const PuzzlePage = lazy(() => import("./pages/PuzzlePage"));
 
 function Layout() {
   const { authReady, userId } = useSettings();
@@ -54,7 +55,7 @@ function Layout() {
           <Route path="/analysis" element={<Suspense fallback={<p>Loading analysis…</p>}><AnalysisPage /></Suspense>} />
           <Route path="/play/computer" element={<ComputerPage />} />
           <Route path="/play/online/:gameId?" element={<OnlinePage />} />
-          <Route path="/puzzles" element={<PageContent title="Puzzles" />} />
+          <Route path="/puzzles" element={<Suspense fallback={<p>Loading puzzles…</p>}><PuzzlePage /></Suspense>} />
           <Route path="/learn" element={<PageContent title="Learn" />} />
           <Route path="/watch/:gameId?" element={<WatchPage />} />
           <Route path="/community" element={<PageContent title="Community" />} />

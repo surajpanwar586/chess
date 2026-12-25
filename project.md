@@ -969,3 +969,16 @@ Show wins, losses, draws and a rating graph on the profile. Compare totals with 
 - **47 — Best lines.** Stockfish searches to depth 14 with MultiPV set to three. A green arrow shows the preferred move. The engine toggle hides suggestions and stops analysis. Live online play has no analysis overlay.
 
 Next is Session 48, post-game move classification.
+
+
+## Sessions 48–52 — Game review and puzzles
+
+**52 of 115 sessions implemented (45.22%).** Phase 8 was pushed in commit `5e2362f`. Phase 9 is in progress.
+
+- **48 — Game review.** Stockfish evaluates completed games at depth 12. Select a classified move to replay its position.
+- **49 — Accuracy and evaluation graph.** Each player's estimated accuracy averages move scores of 100 × exp(−loss / 20), with loss in percentage points. The interactive graph follows White's estimated winning chance.
+- **50 — Import and export.** The analysis board at `/analysis` loads PGN or FEN, supports replay and position editing, and exports a game or the displayed position. Export studies before leaving.
+- **51 — Puzzle database.** The importer selected 10,000 unique positions from the [Lichess CC0 collection](https://database.lichess.org/#puzzles). Source files and the generated CSV stay outside the repository. The importer already plays the opponent's setup move. The stored FEN is the solver's starting position.
+- **52 — Puzzle practice.** Guests and signed-in players can practise at `/puzzles`. The public `puzzle-play` function checks UCI moves, returns opponent replies and accepts alternative mates in one. The solved counter lasts for the current visit. Direct client access to the puzzle table remains disabled.
+
+Next is Session 53, individual puzzle ratings and theme filters.

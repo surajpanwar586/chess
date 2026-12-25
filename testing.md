@@ -1069,3 +1069,19 @@ Both players saw connection status. The opponent disconnect indicator appeared a
 
 - Playwright completed successfully (210 passed).
 - The production build succeeded.
+
+
+## Sessions 48–52 — Review, import and puzzle checks
+
+### Phase 8
+
+- **48–49.** Manual checks confirmed game review, both accuracy scores and navigation by clicking the graph.
+- **50.** The isolated browser check covered PGN and FEN round trips, replay, invalid input and the position editor at 360 px. The production build succeeded with a bundle size warning.
+- **Regression.** 209 of 210 tests passed. The failed pawn capture stopped at 1. e4 d5. The gameplay helper now waits for each legal move to complete. All 16 gameplay tests passed after that change. The full suite was not rerun at that checkpoint.
+
+### Phase 9
+
+- **51.** The plain CSV fallback scanned 5,169,862 rows. Supabase confirmed 10,000 distinct FENs and 2,000 puzzles in each of five rating bands. Total storage including indexes was 3,464 kB. RLS was enabled. Neither guests nor signed-in users had direct SELECT access.
+- **52.** Lint passed on the four checked files. Manual testing confirmed the puzzle page worked after deployment. The isolated browser test completed ten rounds with simulated data and checked an underpromotion. A separate solver check accepted four different mates in one. Ten consecutive live solves were not separately recorded.
+
+Next scheduled full regression and production build are in Session 53.

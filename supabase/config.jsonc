@@ -519,6 +519,12 @@
       "verify_jwt": false,
       "import_map": "./functions/matchmaking/deno.json",
       "entrypoint": "./functions/matchmaking/index.ts"
+    },
+    "puzzle-play": {
+      "enabled": true,
+      "verify_jwt": false,
+      "import_map": "./functions/puzzle-play/deno.json",
+      "entrypoint": "./functions/puzzle-play/index.ts"
     }
   }
 }
