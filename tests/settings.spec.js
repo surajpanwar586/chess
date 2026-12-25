@@ -7,8 +7,17 @@ function pieceButton(page, name) {
 }
 
 async function move(page, from, to) {
+  const source = page.locator(`[data-square="${from}"] img`);
+  const destination = page.locator(`[data-square="${to}"] img`);
+  await expect(source).toBeVisible();
+  const piece = await source.getAttribute("src");
+  expect(piece).toBeTruthy();
+
   await page.locator(`[data-square="${from}"]`).click();
   await page.locator(`[data-square="${to}"]`).click();
+
+  await expect(destination, `Expected ${from} to ${to} to finish`).toHaveAttribute("src", piece);
+  await expect(source).toHaveCount(0);
 }
 
 test.beforeEach(async ({ page }) => {
@@ -162,6 +171,11 @@ test("Sound can be disabled and enabled", async ({ page }) => {
 
 test("Captured pieces follow selected piece design", async ({ page }) => {
   await pieceButton(page, "Merida").click();
+
+  await expect(pieceButton(page, "Merida")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('[data-square="e2"] img')).toHaveAttribute(
+    "src", /\/pieces\/merida\/wP\.svg$/
+  );
 
   await move(page, "e2", "e4");
   await move(page, "d7", "d5");

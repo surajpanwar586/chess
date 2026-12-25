@@ -2,6 +2,7 @@
 import { returningFromLogin, takeInviteReturn } from "./utils/inviteReturn";
 import { lazy, Suspense, useEffect } from "react";
 import { useSettings } from "./context/useSettings";
+import { useFriendPresence } from "./utils/useFriendPresence";
 import {
   Link,
   useNavigate,
@@ -19,6 +20,7 @@ import WatchPage from "./pages/WatchPage";
 import HistoryPage from "./pages/HistoryPage";
 import "./pages/HistoryPage.css";
 import ProfilePage from "./pages/ProfilePage";
+import NotificationBell from "./components/NotificationBell";
 import AuthButton from "./components/AuthButton";
 import { SettingsProvider } from "./context/SettingsContext";
 import "./utils/supabase";
@@ -31,6 +33,7 @@ const LearnPage = lazy(() => import("./pages/LearnPage"));
 
 function Layout() {
   const { authReady, userId } = useSettings();
+  useFriendPresence(authReady ? userId : null);
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
@@ -47,7 +50,12 @@ function Layout() {
       <main className="main-content">
         <header className="topbar">
           <span className="topbar-title">Chess Dashboard</span>
-          <AuthButton />
+          {authReady && userId ? (
+            <div className="dashboard-account">
+              <NotificationBell key={userId} userId={userId} />
+              <AuthButton />
+            </div>
+          ) : <AuthButton />}
         </header>
 
         <Routes>

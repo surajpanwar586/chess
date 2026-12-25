@@ -1,0 +1,38 @@
+.community-friends .challenge-dialog {
+  box-sizing: border-box;
+  width: min(440px, 94vw);
+  max-height: 92dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  margin: auto;
+  padding: clamp(14px, 4vw, 24px);
+  color: #f1f6ff;
+  background: #112139;
+  border: 1px solid #506a8b;
+  border-radius: 16px;
+}
+.challenge-dialog::backdrop { background: #020917c9; }
+.challenge-dialog .time-picker {
+  min-width: 0;
+  border: 0;
+  margin: 18px 0;
+  padding: 0;
+}
+.community-friends .challenge-dialog .time-choices input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.community-friends .challenge-list {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #0b182b;
+  border-left: 3px solid #ffd17a;
+}
+.community-friends .challenge-list h3 { margin: 0; }

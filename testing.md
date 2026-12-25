@@ -1094,4 +1094,15 @@ Next scheduled full regression and production build are in Session 53.
 - **56.** The Supabase access test passed and rolled back its temporary data. Admin writes succeeded. Player writes and self-promotion were blocked. Guests could read published content only. Lesson admin membership was verified separately. All 210 Playwright tests passed in 7.5 minutes. The production build passed with a bundle size warning.
 - **57.** Supabase returned the published Back-rank mate lesson. The local site showed completion after Ra8#. The user confirmed the corrected apostrophes. Isolated browser tests at widths of 375 and 1250 pixels used a simulated Supabase connection to check hints, Ra4 feedback, Ra8# and replay. The Session 56 regression run predates this lesson.
 
-Next scheduled full regression and build are in Session 59. The next documentation update is after Session 62.
+Full regression tests, production builds and documentation updates now run together every five sessions.
+
+## Sessions 58-62 - Regression and feature checks
+
+- **58.** Supabase confirmed 11 published lessons. The draft navigation was verified. All ten new exercises were solved in an isolated browser using local data.
+- **59.** Local browser checks covered the three endgames, promotion, undo and article navigation with simulated Stockfish replies. Live engine responses were not separately confirmed.
+- **60-61.** The database showed one accepted friendship. A friend challenge worked manually. Local tests covered cancellation, decline, expiration and duplicate acceptance.
+- **62.** Messaging permissions and Realtime publication checks passed. Manual messaging worked. Local tests covered two-way delivery with simulated events, older messages, reporting, blocking and switching conversations.
+- **Regression.** The full run passed 209 of 210 tests in 6.1 minutes. The captured-piece image was missing in the Merida settings test. Three isolated retries passed before the helper changed. The production build passed in 756 ms with a bundle size warning.
+- **Follow-up.** The settings test now waits for the Merida piece and verifies each move before continuing. The original captured pawn image assertion remains. The cause of the intermittent failure is unconfirmed.
+
+Next scheduled full regression, production build and documentation update are after Session 67.

@@ -1,0 +1,30 @@
+.game-chat {
+  border-top: 1px solid #344967;
+  padding-top: 12px;
+  display: grid;
+  gap: 9px;
+  text-align: left;
+}
+.game-chat-top { display: flex; align-items: center; justify-content: space-between; }
+.game-chat .game-chat-log:not(:empty) {
+  background: #09172e;
+  color: #edf4ff;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: .93rem;
+  line-height: 1.6;
+}
+.game-chat-log b { color: #ffda81; }
+.game-chat-phrases { display: grid; grid-template-columns: repeat(auto-fit,minmax(102px,1fr)); gap: 6px; }
+.friend-panel .game-chat button {
+  background: #203957;
+  border: 1px solid #49617e;
+  border-radius: 9px;
+  color: #fff;
+  font-size: .9rem;
+  padding: 9px 7px;
+  min-height: 40px;
+}
+.friend-panel .game-chat button:enabled:hover { background: #35537a; }
+.friend-panel .game-chat button:focus-visible { outline: 2px solid #ffda81; }
+.friend-panel .game-chat-top button { color: #ffda81; min-width: 76px; }

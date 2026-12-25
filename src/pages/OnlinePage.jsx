@@ -5,6 +5,7 @@ import { queuePremove, resolvePremove } from "../utils/onlinePremove";
 import OpponentPresence from "../components/OpponentPresence";
 import OnlineControls from "../components/OnlineControls";
 import { submitGameControl } from "../utils/gameControl";
+import GameChat from "../components/GameChat";
 import OpeningName from "../components/OpeningName";
 import { Chess } from "chess.js";
 import { submitOnlineMove } from "../utils/onlineMove";
@@ -535,6 +536,9 @@ useGameHeartbeat(
         ))}
         {matchmaking.notice && <p role="status">{matchmaking.notice}</p>}
         {sending && <small role="status">Sending…</small>}
+        {(game.status === "active" || game.status === "finished") && (
+          <GameChat key={game.id} gameId={game.id} userId={userId} />
+        )}
         {warning && <p role="alert">{warning}</p>}
       </div>
       <div className="friend-board">

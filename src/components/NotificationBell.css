@@ -1,0 +1,43 @@
+.dashboard-account {
+  display: flex; align-items: center; gap: 14px; min-width: 0;
+  position: relative; margin-left: auto;
+}
+.chess-alerts { flex: none; }
+.chess-alerts button {
+  border: 0; background: transparent; color: inherit; cursor: pointer;
+  font: inherit; padding: 0; margin: 0;
+}
+.chess-alerts button:focus-visible { outline: 2px solid #ffd477; outline-offset: -3px; }
+.chess-alerts button:disabled { opacity: .6; cursor: default; }
+.chess-alerts .alert-bell {
+  position: relative; color: #ffd477; width: 42px; height: 42px;
+  border-radius: 50%; display: grid; place-items: center;
+}
+.chess-alerts .alert-bell:hover, .chess-alerts .alert-bell[aria-expanded=true],
+.chess-alerts .alert-item:hover { background: #243955; }
+.alert-count {
+  position: absolute; top: -2px; right: -4px; background: #ca2037; color: white;
+  font: bold 12px/19px system-ui; padding: 0 5px; border-radius: 14px;
+  min-width: 19px; box-sizing: border-box; border: 2px solid #101420;
+}
+.chess-alerts .alert-list {
+  position: absolute; right: 0; top: calc(100% + 10px); z-index: 1100;
+  width: min(360px, 90vw); max-height: min(65dvh, 480px); overflow: auto;
+  background: #14233c; color: #f3f6fc; border: 1px solid #354863; border-radius: 14px;
+  box-shadow: 0 14px 42px #0007; text-align: left; font: 15px/1.45 system-ui;
+  box-sizing: border-box; white-space: normal;
+}
+.alert-heading { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 8px 14px; }
+.alert-heading button { color: #ffd477; font-size: 13px; min-height: 36px; }
+.alert-list p { padding: 12px 16px; margin: 0; }
+.chess-alerts .alert-item {
+  display: block; width: 100%; padding: 13px 16px; text-align: left; border-radius: 0;
+  border-top: 1px solid #354863; overflow-wrap: anywhere; white-space: normal;
+}
+.alert-item time { display: block; margin-top: 4px; color: #bbcbe0; font-size: 12px; }
+.alert-new { float: right; margin-left: 8px; font-size: 12px; font-weight: bold; color: #ffd477; }
+@media (max-width: 600px) {
+  .topbar:has(.dashboard-account) .topbar-title { display: none; }
+  .dashboard-account { width: 100%; justify-content: space-between; gap: 6px; }
+  .chess-alerts .alert-list { width: 100%; }
+}

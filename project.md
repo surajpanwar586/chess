@@ -995,3 +995,15 @@ Next is Session 53, individual puzzle ratings and theme filters.
 - **57.** The Learn page at `/learn` uses the player's board and piece settings. The first lesson teaches back-rank mate with two hints, move feedback and replay. The browser checks answers for practice. Progress is not saved yet.
 
 Next is Session 58. Review ten beginner lessons before publishing them.
+
+## Sessions 58-62 - Lessons, practice and friends
+
+**62 of 115 sessions implemented (53.91%).** Phase 10 was pushed in commit `a732c4e`. Phase 11 is in progress.
+
+- **58.** Learn has 11 published lessons covering checkmate, opening types and endgame strategy. Lesson admins can review drafts.
+- **59.** Practice offers queen, rook and pawn endings against Stockfish. Articles cover opening choices and the three endings.
+- **60.** Community supports player search, friend requests and recent activity indicators visible to friends.
+- **61.** Friends can send casual challenges with eight time controls. Pending challenges expire after two minutes. Acceptance opens the same game for both players on Community.
+- **62.** Accepted friends can exchange private messages with history. A messaging block prevents sends in both directions without ending the friendship. Recipients can report individual messages. Reports retain the reported text for moderation.
+
+Next is Session 63, in-game chat with preset phrases and mute.
