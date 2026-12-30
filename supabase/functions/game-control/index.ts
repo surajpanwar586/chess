@@ -1,3 +1,4 @@
+import { rateLimit } from "../_shared/rateLimit.ts";
 import "@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "@supabase/server";
 import { Chess } from "npm:chess.js@1.4.0";
@@ -32,6 +33,10 @@ export default {
     }
 
     try {
+      const limited = await rateLimit(() => ctx.supabaseAdmin.rpc("take_edge_request", {
+        p_scope: "control", p_user: actor,
+      }));
+      if (limited) return limited;
       const { data: game, error } = await ctx.supabase.from("games")
         .select(fields).eq("id", gameId).maybeSingle();
       if (error) return fail(500, "Could not read game.");

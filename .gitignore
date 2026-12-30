@@ -20,3 +20,20 @@ sound-library/
 *.secret
 credentials.json
 secrets.json
+# Local editor configuration
+.vscode/
+
+# Local npm configuration and credentials
+.npmrc
+
+# Additional sensitive files
+*.jks
+*.keystore
+*.p8
+
+# Chromium diagnostics from local checks
+/debug.log
+
+# Local recovery archives and database exports
+/backups/
+*.dump

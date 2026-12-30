@@ -1,3 +1,4 @@
+import { rateLimit } from "../_shared/rateLimit.ts";
 import "@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "@supabase/server";
 
@@ -47,6 +48,10 @@ export default {
     }
 
     try {
+      const limited = await rateLimit(() => ctx.supabaseAdmin.rpc("take_edge_request", {
+        p_scope: "search-" + action, p_user: userId,
+      }));
+      if (limited) return limited;
       const { data, error } = await ctx.supabaseAdmin.rpc("matchmaking_step_v2", {
         p_user_id: userId,
         p_rated: starting && body.rated === true,

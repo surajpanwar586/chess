@@ -1,3 +1,4 @@
+import { rateLimit } from "../_shared/rateLimit.ts";
 import "@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "@supabase/server";
 
@@ -50,6 +51,10 @@ export default {
     }
 
     try {
+      const limited = await rateLimit(() => ctx.supabaseAdmin.rpc("take_edge_request", {
+        p_scope: body.action === "create" ? "invite-create" : "invite-join", p_user: userId,
+      }));
+      if (limited) return limited;
       if (body.action === "create") {
         // Older clients omit timeControl and retain the 10+0 default.
         const key = body.timeControl === undefined ? "10+0" : body.timeControl;

@@ -1,0 +1,42 @@
+.help-page {
+  margin: 28px auto;
+  max-width: 740px;
+  padding: clamp(18px, 4vw, 42px);
+  border: 1px solid #334258;
+  border-radius: 18px;
+  background: #171f2d;
+  color: #d1dbe9;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+.help-page small { color: #d9b66f; font-weight: 700; letter-spacing: 2px; }
+.help-page h1, .help-page h2 { color: white; line-height: 1.2; letter-spacing: normal; }
+.help-page h1 { font-size: clamp(28px, 4vw, 40px); margin: 12px 0 24px; }
+.help-page h2 { font-size: 21px; margin: 24px 0 8px; }
+.help-page p { margin: 8px 0 16px; }
+.help-page a { color: #f3d18d; text-underline-offset: 3px; }
+.help-page input, .help-page textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  background: #101623;
+  border: 1px solid #64738a;
+  border-radius: 8px;
+  color: white;
+  font: inherit;
+  padding: 10px;
+  margin: 8px 0 16px;
+  resize: vertical;
+}
+.help-page button {
+  background: #e9c57e;
+  color: #112039;
+  font: inherit;
+  font-weight: 700;
+  border-radius: 8px;
+  border: 0;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+.help-page button:disabled { opacity: .55; cursor: default; }
+.help-page blockquote { margin: 16px 0; padding-left: 16px; border-left: 3px solid #d9b66f; }

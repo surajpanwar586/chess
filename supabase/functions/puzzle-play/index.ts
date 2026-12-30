@@ -1,3 +1,4 @@
+import { rateLimit } from "../_shared/rateLimit.ts";
 import { timed } from "./timed.ts";
 import { withSupabase } from "@supabase/server";
 import { solve } from "./solve.ts";
@@ -23,6 +24,10 @@ export default {
             data.user.id !== body.account) return fail("Account changed. Reload puzzles.", 401);
         userId = data.user.id;
       }
+      const limited = await rateLimit(() => ctx.supabaseAdmin.rpc("take_edge_request", {
+        p_scope: "puzzles", p_user: userId,
+      }));
+      if (limited) return limited;
       if (typeof body?.action === "string" && body.action.startsWith("timed")) {
         if (!userId) return fail("Sign in to play timed puzzles.", 401);
         return await timed(body, async (action, minutes, revision) => {
