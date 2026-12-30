@@ -1,7 +1,9 @@
+import { Label } from "../context/Language";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../utils/supabase";
 import { getProfile, updateMyProfile } from "../utils/profile";
 import { signInWithGoogle } from "../utils/auth";
+import EmailSignIn from "../components/EmailSignIn";
 import {
   validateAvatar,
   uploadAvatar,
@@ -314,13 +316,13 @@ async function handleSave(event) {
     return (
     <section className="profile-page">
       <div className="profile-heading">
-        <h1>Profile</h1>
-        <p>Manage your chess identity and personal information.</p>
+        <h1><Label>Profile</Label></h1>
+        <p><Label>Manage your chess identity and personal information.</Label></p>
       </div>
 
       {loading ? (
         <div className="profile-card profile-message">
-          <p>Loading profile...</p>
+          <p><Label>Loading profile...</Label></p>
         </div>
       ) : error ? (
         <div className="profile-card profile-message">
@@ -329,15 +331,16 @@ async function handleSave(event) {
       ) : !user ? (
         <div className="profile-card profile-message">
           <div className="profile-guest-icon">♔</div>
-          <h2>Welcome to Chess</h2>
-          <p>Sign in to view and manage your profile.</p>
+          <h2><Label>Welcome to Chess</Label></h2>
+          <p><Label>Sign in to view and manage your profile.</Label></p>
 
           <button
             className="profile-primary-button"
             onClick={handleSignIn}
           >
-            Sign in with Google
+            <Label>Sign in with Google</Label>
           </button>
+            <EmailSignIn />
         </div>
       ) : profile ? (
         <>
@@ -407,7 +410,7 @@ async function handleSave(event) {
       onClick={handleAvatarCancel}
       disabled={avatarUploading}
     >
-      Cancel
+      <Label>Cancel</Label>
     </button>
   </div>
 )}
@@ -439,7 +442,7 @@ async function handleSave(event) {
       className="profile-primary-button"
       onClick={handleEdit}
     >
-      Edit Profile
+      <Label>Edit Profile</Label>
     </button>
   </div>
 )}
@@ -455,7 +458,7 @@ async function handleSave(event) {
 {editing && (
   <div className="profile-card">
     <h2 className="profile-section-title">
-      Edit Profile
+      <Label>Edit Profile</Label>
     </h2>
 
     <p className="profile-form-note">
@@ -464,7 +467,7 @@ async function handleSave(event) {
 
     <form className="profile-form" onSubmit={handleSave}>
       <div className="profile-form-group">
-        <label htmlFor="username">Username</label>
+        <label htmlFor="username"><Label>Username</Label></label>
 
         <input
           id="username"
@@ -479,7 +482,7 @@ async function handleSave(event) {
       </div>
 
       <div className="profile-form-group">
-        <label htmlFor="display_name">Display name</label>
+        <label htmlFor="display_name"><Label>Display name</Label></label>
 
         <input
           id="display_name"
@@ -494,7 +497,7 @@ async function handleSave(event) {
       </div>
 
       <div className="profile-form-group">
-        <label htmlFor="country">Country</label>
+        <label htmlFor="country"><Label>Country</Label></label>
 
         <input
           id="country"
@@ -509,7 +512,7 @@ async function handleSave(event) {
       </div>
 
       <div className="profile-form-group">
-        <label htmlFor="bio">About me</label>
+        <label htmlFor="bio"><Label>About me</Label></label>
 
         <textarea
           id="bio"
@@ -537,7 +540,7 @@ async function handleSave(event) {
           className="profile-primary-button"
           disabled={saving}
         >
-          {saving ? "Saving..." : "Save Changes"}
+          <Label>{saving ? "Saving..." : "Save Changes"}</Label>
         </button>
 
         <button
@@ -546,7 +549,7 @@ async function handleSave(event) {
           onClick={handleCancel}
           disabled={saving}
         >
-          Cancel
+          <Label>Cancel</Label>
         </button>
       </div>
     </form>
@@ -562,29 +565,29 @@ async function handleSave(event) {
 
             <div className="profile-details-grid">
               <div className="profile-detail">
-                <span>Username</span>
+                <span><Label>Username</Label></span>
                 <strong>{profile.username || "Not set"}</strong>
               </div>
 
               <div className="profile-detail">
-                <span>Display name</span>
+                <span><Label>Display name</Label></span>
                 <strong>{profile.display_name || "Not set"}</strong>
               </div>
 
               <div className="profile-detail">
-                <span>Country</span>
+                <span><Label>Country</Label></span>
                 <strong>{profile.country || "Not set"}</strong>
               </div>
 
               <div className="profile-detail">
-                <span>Member since</span>
+                <span><Label>Member since</Label></span>
                 <strong>
                   {new Date(profile.created_at).toLocaleDateString()}
                 </strong>
               </div>
 
               <div className="profile-detail profile-bio">
-                <span>About me</span>
+                <span><Label>About me</Label></span>
                 <strong>{profile.bio || "No biography added yet."}</strong>
               </div>
             </div>
@@ -592,7 +595,7 @@ async function handleSave(event) {
         </>
       ) : (
         <div className="profile-card profile-message">
-          <p>Profile not found.</p>
+          <p><Label>Profile not found.</Label></p>
         </div>
       )}
     </section>

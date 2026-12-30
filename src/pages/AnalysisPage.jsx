@@ -1,3 +1,4 @@
+import { Label } from "../context/Language";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Chess } from "chess.js";
@@ -45,21 +46,21 @@ function Editor({ fen, apply, cancel }) {
         })}
       </div>
       <div className="study-panel">
-        <h2>Position editor</h2>
+        <h2><Label>Position editor</Label></h2>
         <p>Select a piece, then click a square. Editing clears castling and en passant rights.</p>
         <div className="study-pieces">
           {[..."KQRBNPkqrbnp"].map(code => <button key={code} aria-label={describe(code)}
             aria-pressed={piece === code} onClick={() => setPiece(code)}>{symbols[code]}</button>)}
         </div>
         <div className="study-actions">
-          <button aria-pressed={piece === "."} onClick={() => setPiece(".")}>Erase</button>
-          <button onClick={() => setDraft(draftFrom("8/8/8/8/8/8/8/8 w - - 0 1"))}>Clear board</button>
-          <button onClick={() => setDraft(draftFrom(initial))}>Starting position</button>
+          <button aria-pressed={piece === "."} onClick={() => setPiece(".")}><Label>Erase</Label></button>
+          <button onClick={() => setDraft(draftFrom("8/8/8/8/8/8/8/8 w - - 0 1"))}><Label>Clear board</Label></button>
+          <button onClick={() => setDraft(draftFrom(initial))}><Label>Starting position</Label></button>
         </div>
-        <label>Side to move <select value={draft.turn} onChange={e => setDraft({ ...draft, turn: e.target.value, ep: "-" })}>
-          <option value="w">White</option><option value="b">Black</option>
+        <label><Label>Side to move</Label> <select value={draft.turn} onChange={e => setDraft({ ...draft, turn: e.target.value, ep: "-" })}>
+          <option value="w"><Label>White</Label></option><option value="b"><Label>Black</Label></option>
         </select></label>
-        <fieldset><legend>Castling rights</legend>
+        <fieldset><legend><Label>Castling rights</Label></legend>
           {["K","Q","k","q"].map((flag, i) => <label key={flag}>
             <input type="checkbox" checked={draft.rights.includes(flag)}
               onChange={e => setDraft({ ...draft, rights: e.target.checked ?
@@ -73,8 +74,8 @@ function Editor({ fen, apply, cancel }) {
           <button className="study-primary" onClick={() => {
             try { apply(snapshot(checkPosition(editorFen(draft)))); }
             catch (err) { setError(err.message); }
-          }}>Apply position</button>
-          <button onClick={cancel}>Cancel</button>
+          }}><Label>Apply position</Label></button>
+          <button onClick={cancel}><Label>Cancel</Label></button>
         </div>
       </div>
     </div>
@@ -115,8 +116,8 @@ export default function AnalysisPage() {
 
   return (
     <section className="page-content study">
-      <Link to="/play">← Back to Play</Link>
-      <h1>Analysis board</h1>
+      <Link to="/play"><Label>← Back to Play</Label></Link>
+      <h1><Label>Analysis board</Label></h1>
       {editing ? <Editor fen={fen} apply={load} cancel={() => setEditing(false)} /> :
         <div className="study-grid">
           <div>
@@ -128,19 +129,19 @@ export default function AnalysisPage() {
               arrows: engine && suggestion?.fen === fen ? [suggestion.arrow] : [],
             }} /></div>
             <div className="study-actions">
-              <button disabled={!ply} onClick={() => setPly(0)}>First</button>
-              <button disabled={!ply} onClick={() => setPly(ply - 1)}>Previous</button>
-              <button disabled={ply === moves.length} onClick={() => setPly(ply + 1)}>Next</button>
-              <button disabled={ply === moves.length} onClick={() => setPly(moves.length)}>Last</button>
-              <button onClick={() => setFlipped(!flipped)}>Flip</button>
+              <button disabled={!ply} onClick={() => setPly(0)}><Label>First</Label></button>
+              <button disabled={!ply} onClick={() => setPly(ply - 1)}><Label>Previous</Label></button>
+              <button disabled={ply === moves.length} onClick={() => setPly(ply + 1)}><Label>Next</Label></button>
+              <button disabled={ply === moves.length} onClick={() => setPly(moves.length)}><Label>Last</Label></button>
+              <button onClick={() => setFlipped(!flipped)}><Label>Flip</Label></button>
             </div>
             <p role="status">{ply} / {moves.length} · {position.isCheckmate() ? "Checkmate" : position.isDraw() ? "Draw" : position.turn() === "w" ? "White to move" : "Black to move"}</p>
             {engine && <EvaluationBar key={fen} fen={fen} orientation={orientation}
               gameOver={position.isGameOver()} onSuggestion={setSuggestion} />}
           </div>
           <div className="study-panel">
-            <h2>Import a game or position</h2>
-            <label htmlFor="study-input">PGN or FEN</label>
+            <h2><Label>Import a game or position</Label></h2>
+            <label htmlFor="study-input"><Label>PGN or FEN</Label></label>
             <textarea id="study-input" rows={5} maxLength={100000} spellCheck={false}
               placeholder="1. e4 e5 2. Nf3 Nc6" value={text} onChange={e => setText(e.target.value)} />
             {error && <p role="alert">{error}</p>}
@@ -148,8 +149,8 @@ export default function AnalysisPage() {
               <button className="study-primary" onClick={() => {
                 try { load(parseStudy(text)); }
                 catch (err) { setError(err.message); }
-              }}>Load</button>
-              <button onClick={() => setEditing(true)}>Edit position</button>
+              }}><Label>Load</Label></button>
+              <button onClick={() => setEditing(true)}><Label>Edit position</Label></button>
               <button aria-pressed={engine} onClick={() => {
                 setSuggestion(null);
                 setEngine(!engine);
@@ -161,11 +162,11 @@ export default function AnalysisPage() {
                 {move.before.split(" ")[5]}{move.color === "w" ? ". " : "... "}{move.san}
               </button>)}
             </div>}
-            <strong>Current position</strong>
+            <strong><Label>Current position</Label></strong>
             <code>{fen}</code>
             <div className="study-actions">
-              <button onClick={() => download("fen", fen)}>Export FEN</button>
-              <button onClick={() => download("pgn", study.pgn)}>Export PGN</button>
+              <button onClick={() => download("fen", fen)}><Label>Export FEN</Label></button>
+              <button onClick={() => download("pgn", study.pgn)}><Label>Export PGN</Label></button>
             </div>
             <small>FEN saves the displayed position. PGN saves the entire loaded game. Applying an edit starts a new study. Export before leaving.</small>
           </div>

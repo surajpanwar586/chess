@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { Label } from "../context/Language";
+import { useRef, useState } from "react";
 import ChessBoard from "../components/ChessBoard";
 import { bots } from "../utils/bots";
 import { Chess } from "chess.js";
@@ -12,12 +13,13 @@ import {
 
 export default function ComputerPage() {
   const { authReady, userId } = useSettings();
-  if (!authReady) return <p role="status">Loading game…</p>;
+  if (!authReady) return <p role="status"><Label>Loading game…</Label></p>;
   const storageKey = gameStorageKey(userId, "computer");
   return <ScopedComputerPage key={storageKey} storageKey={storageKey} />;
 }
 
 function ScopedComputerPage({ storageKey }) {
+  const page = useRef(null);
   const [resume] = useState(() => {
     const saved = readSavedGame(storageKey, "computer");
     const bot = saved && bots.find((item) => item.id === saved.botId);
@@ -43,6 +45,8 @@ function ScopedComputerPage({ storageKey }) {
     }));
     setInitialGame(game);
     setPlayerColor(color);
+    // The bot picker can be several phone screens tall.
+    page.current?.scrollIntoView({ block: "start" });
   }
 
   function changeOpponent() {
@@ -52,13 +56,13 @@ function ScopedComputerPage({ storageKey }) {
   }
 
   return (
-    <section className="page-content">
+    <section className="page-content" ref={page}>
       <div className="page-label">
-        Challenge the chess engine
+        <Label>Challenge the chess engine</Label>
       </div>
 
-      <h1>Play Computer</h1>
-      <p>Choose your opponent and improve your chess skills.</p>
+      <h1><Label>Play Computer</Label></h1>
+      <p><Label>Choose your opponent and improve your chess skills.</Label></p>
 
       {!playerColor ? (
         <div className="computer-setup">
@@ -66,7 +70,7 @@ function ScopedComputerPage({ storageKey }) {
             <p role="alert">Unable to clear the previous game from this browser.</p>
           )}
 
-          <h2>Choose your opponent</h2>
+          <h2><Label>Choose your opponent</Label></h2>
 
           <div className="bot-grid">
             {bots.map((bot) => (
@@ -85,22 +89,22 @@ function ScopedComputerPage({ storageKey }) {
                   {bot.icon}
                 </div>
 
-                <h3>{bot.name}</h3>
+                <h3><Label>{bot.name}</Label></h3>
 
                 <span className="bot-difficulty">
-                  {bot.difficulty}
+                  <Label>{bot.difficulty}</Label>
                 </span>
 
-                <p>{bot.description}</p>
+                <p><Label>{bot.description}</Label></p>
               </button>
             ))}
           </div>
 
           <div className="selected-bot-info">
-            Selected opponent: {selectedBot.name}
+            <Label>Selected opponent:</Label> <Label>{selectedBot.name}</Label>
           </div>
 
-          <h2>Choose your colour</h2>
+          <h2><Label>Choose your colour</Label></h2>
 
           <div className="computer-color-options">
             <button
@@ -109,7 +113,7 @@ function ScopedComputerPage({ storageKey }) {
               aria-pressed={chosenColor === "w"}
             >
               <span>♔</span>
-              Play White
+              <Label>Play White</Label>
             </button>
 
             <button
@@ -118,7 +122,7 @@ function ScopedComputerPage({ storageKey }) {
               aria-pressed={chosenColor === "random"}
             >
               <span>♔♚</span>
-              Random
+              <Label>Random</Label>
             </button>
 
             <button
@@ -127,7 +131,7 @@ function ScopedComputerPage({ storageKey }) {
               aria-pressed={chosenColor === "b"}
             >
               <span>♚</span>
-              Play Black
+              <Label>Play Black</Label>
             </button>
           </div>
 
@@ -135,7 +139,7 @@ function ScopedComputerPage({ storageKey }) {
             className="start-computer-button"
             onClick={startGame}
           >
-            Start Game
+            <Label>Start Game</Label>
           </button>
 
         </div>
@@ -143,18 +147,18 @@ function ScopedComputerPage({ storageKey }) {
         <>
           <div className="computer-game-header">
             <span>
-              You: {playerColor === "w" ? "White" : "Black"}
+              <Label>You:</Label> <Label>{playerColor === "w" ? "White" : "Black"}</Label>
               {" | "}
-              Opponent: {selectedBot.name}
+              <Label>Opponent:</Label> <Label>{selectedBot.name}</Label>
               {" — "}
-              {selectedBot.difficulty}
+              <Label>{selectedBot.difficulty}</Label>
             </span>
 
             <button
               className="primary-button"
               onClick={changeOpponent}
             >
-              Change Opponent / Colour
+              <Label>Change Opponent / Colour</Label>
             </button>
           </div>
 

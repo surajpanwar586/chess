@@ -1,0 +1,23 @@
+.email-login {
+  width: min(100%, 390px);
+  margin: 24px auto;
+  padding: 20px 0 0;
+  border-top: 1px solid #435575;
+  text-align: left;
+}
+.email-login p { font-size: 14px; margin: 10px 0; line-height: 1.5; color: #c9d5e9; }
+.email-login input, .email-login button {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid #71829d;
+  border-radius: 8px;
+  background: #101623;
+  color: white;
+  font: inherit;
+  min-height: 44px;
+}
+.email-login button { background: #efc25f; color: #10223e; font-weight: 700; cursor: pointer; }
+.email-login button:disabled { opacity: .65; cursor: default; }
+.email-login p[role=alert] { color: #ffb4ae; }

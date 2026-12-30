@@ -1,6 +1,17 @@
 import { rememberInviteReturn, clearInviteReturn } from "./inviteReturn";
 import { supabase } from "./supabase";
 
+export async function sendSignInLink(email) {
+  const { error } = await supabase.auth.signInWithOtp({
+    email: email.trim(),
+    options: {
+      emailRedirectTo: window.location.origin + "/",
+      shouldCreateUser: true,
+    },
+  });
+  if (error) throw error;
+}
+
 export async function signInWithGoogle() {
   rememberInviteReturn();
   try {

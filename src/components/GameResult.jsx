@@ -1,3 +1,4 @@
+import { Label } from "../context/Language";
 export default function GameResult({
   game,
   resignedColor = null,
@@ -63,9 +64,9 @@ export default function GameResult({
             : "🤝"}
         </div>
 
-        <h2 id="result-title">{title}</h2>
+        <h2 id="result-title"><Label>{title}</Label></h2>
 
-        <p className="result-reason">{reason}</p>
+        <p className="result-reason"><Label>{reason}</Label></p>
 
         <div className="result-score">{score}</div>
 
@@ -73,14 +74,14 @@ export default function GameResult({
           className="result-new-game"
           onClick={onNewGame}
         >
-          New Game
+          <Label>New Game</Label>
         </button>
 
         <button
           className="result-review"
           onClick={onReview}
         >
-          Review Game
+          <Label>Review Game</Label>
         </button>
       </div>
     </div>

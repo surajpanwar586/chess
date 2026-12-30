@@ -1,3 +1,5 @@
+import { Label } from "../context/Language";
+import { useLanguage } from "../context/useLanguage";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Chess } from "chess.js";
 import { Chessboard } from "react-chessboard";
@@ -152,13 +154,13 @@ function Practice({ puzzle, onSolve, account, setChecking, onTimed }) {
               "Rated · First mistake or full solution counts"}</small>
           </div>
         )}
-        <h2>{done ? "Puzzle solved" : side === "white" ? "Play as White" : "Play as Black"}</h2>
-        <p role="status">{message}</p>
+        <h2><Label>{done ? "Puzzle solved" : side === "white" ? "Play as White" : "Play as Black"}</Label></h2>
+        <p role="status"><Label>{message}</Label></p>
         {promotion && <div className="pz-promote">
           {promotion.map(m => <button key={m.lan} onClick={() => submit(m.lan)}>
             {({ q:"Queen", r:"Rook", b:"Bishop", n:"Knight" })[m.promotion]}
           </button>)}
-          <button onClick={() => promote(null)}>Cancel</button>
+          <button onClick={() => promote(null)}><Label>Cancel</Label></button>
         </div>}
       </div>
     </div>
@@ -184,13 +186,13 @@ function Round({ band, theme, account, recent, remember, onSolve, next, checking
     }, 0);
     return () => { active = false; clearTimeout(timer); };
   }, [account, band, theme, recent]);
-  if (empty) return <p role="status">No matching puzzles. Change the theme or difficulty.</p>;
-  if (failed) return <p role="alert">Could not load puzzle. <button onClick={next}>Retry</button></p>;
-  if (!puzzle) return <p role="status">Loading puzzle…</p>;
+  if (empty) return <p role="status"><Label>No matching puzzles. Change the theme or difficulty.</Label></p>;
+  if (failed) return <p role="alert"><Label>Could not load puzzle.</Label> <button onClick={next}><Label>Retry</Label></button></p>;
+  if (!puzzle) return <p role="status"><Label>Loading puzzle…</Label></p>;
   return <>
     <Practice puzzle={puzzle} account={account} setChecking={setChecking} onSolve={() => { setSolved(true); onSolve(); }} />
     <button disabled={checking} className="pz-next" onClick={() => { remember(puzzle.id); next(); }}>
-      {solved ? "Next puzzle" : "Skip puzzle"}
+      <Label>{solved ? "Next puzzle" : "Skip puzzle"}</Label>
     </button>
   </>;
 }
@@ -223,18 +225,18 @@ function Daily({ account, setChecking }) {
     return () => { active = false; clearTimeout(timer); };
   }, [account, reload, setChecking]);
 
-  if (failed) return <p role="alert">Daily puzzle unavailable. <button onClick={() => {
+  if (failed) return <p role="alert"><Label>Daily puzzle unavailable.</Label> <button onClick={() => {
     setFailed(false);
     setReload(n => n + 1);
-  }}>Retry</button></p>;
-  if (!puzzle) return <p role="status">Loading daily puzzle…</p>;
+  }}><Label>Retry</Label></button></p>;
+  if (!puzzle) return <p role="status"><Label>Loading daily puzzle…</Label></p>;
   return <>
     <div className="pz-daily">
-      <strong>{puzzle.day} · {solved ? "Completed today" : "Daily challenge"}</strong>
+      <strong>{puzzle.day} · <Label>{solved ? "Completed today" : "Daily challenge"}</Label></strong>
       {account ? <>
-        <span>Current streak <b>{puzzle.streak}</b></span>
-        <span>Best streak <b>{puzzle.best}</b></span>
-      </> : <span>Sign in before solving to save your streak.</span>}
+        <span><Label>Current streak</Label> <b>{puzzle.streak}</b></span>
+        <span><Label>Best streak</Label> <b>{puzzle.best}</b></span>
+      </> : <span><Label>Sign in before solving to save your streak.</Label></span>}
     </div>
     <p>New puzzle at midnight IST. Retry freely. Daily play is unrated.</p>
     <Practice key={puzzle.day} puzzle={puzzle} account={account} setChecking={setChecking}
@@ -291,27 +293,27 @@ function Timed({ account, checking, setChecking }) {
   const clock = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
   return <>
     <div className="pz-daily">
-      <strong>Personal bests</strong>
+      <strong><Label>Personal bests</Label></strong>
       <span>3 min <b>{round.bestThree}</b></span>
       <span>5 min <b>{round.bestFive}</b></span>
     </div>
     {running ? <>
       <div className="pz-timer">
         <strong role="timer" className={seconds <= 10 ? "pz-low" : ""}>{clock}</strong>
-        <span>Score <b>{score}</b></span>
-        <span>Mistakes <b>{mistakes} / 3</b></span>
+        <span><Label>Score</Label> <b>{score}</b></span>
+        <span><Label>Mistakes</Label> <b>{mistakes} / 3</b></span>
       </div>
       <div className="pz-verdict" role="status">{round.feedback || "Solve as many as you can."}</div>
       {seconds > 0 && <Practice key={revision} puzzle={round.puzzle} account={account}
         setChecking={setChecking} onTimed={move => sync("timedMove", { revision, move })} />}
       <button className="pz-next" disabled={checking} onClick={() => {
         if (window.confirm("End this round? Your best score is saved.")) sync("timedEnd", { revision });
-      }}>End round</button>
+      }}><Label>End round</Label></button>
       <p>Leaving this mode does not pause the clock.</p>
     </> : <>
       {minutes && <div className="pz-daily" role="status">
         <strong>{mistakes === 3 ? "Three mistakes" : "Round over"} · {minutes} min</strong>
-        <span>Score <b>{score}</b></span><span>Mistakes <b>{mistakes} / 3</b></span>
+        <span><Label>Score</Label> <b>{score}</b></span><span><Label>Mistakes</Label> <b>{mistakes} / 3</b></span>
       </div>}
       <p>Each solved puzzle earns one point. A wrong legal move costs one mistake and
         advances to the next puzzle. The round ends after three mistakes or when time runs out.</p>
@@ -330,14 +332,15 @@ export default function PuzzlePage() {
   const { authReady, userId } = useSettings();
   return (
     <section className="page-content pz">
-      <h1>Chess Puzzles</h1>
+      <h1><Label>Chess Puzzles</Label></h1>
       {authReady ? <Session key={userId || "guest"} account={userId || null} /> :
-        <p role="status">Checking account…</p>}
+        <p role="status"><Label>Checking account…</Label></p>}
     </section>
   );
 }
 
 function Session({ account }) {
+  const { t } = useLanguage();
   const [mode, setMode] = useState("Practice");
   const [band, setBand] = useState(account ? -1 : 0);
   const [theme, setTheme] = useState("");
@@ -350,24 +353,24 @@ function Session({ account }) {
       <div className="pz-modes">
         {["Practice", "Daily puzzle", "Timed"].map(name => (
           <button key={name} disabled={checking} aria-pressed={mode === name}
-            onClick={() => setMode(name)}>{name}</button>
+            onClick={() => setMode(name)}><Label>{name}</Label></button>
         ))}
       </div>
       {mode === "Timed" ? (account ?
         <Timed account={account} checking={checking} setChecking={setChecking} /> :
-        <p>Sign in to start a timed round and save your personal bests.</p>
+        <p><Label>Sign in to start a timed round and save your personal bests.</Label></p>
       ) : mode === "Daily puzzle" ? <Daily account={account} setChecking={setChecking} /> : <>
-      {!account && <p>Guest practice · Sign in to track your puzzle rating.</p>}
+      {!account && <p><Label>Guest practice · Sign in to track your puzzle rating.</Label></p>}
       <div className="pz-tools">
-        <label>Difficulty <select disabled={checking} value={band} onChange={e => setBand(Number(e.target.value))}>
-          {account && <option value={-1}>Auto · My rating</option>}
-          {bands.map((name, i) => <option key={name} value={i}>{name}</option>)}
+        <label><Label>Difficulty</Label> <select disabled={checking} value={band} onChange={e => setBand(Number(e.target.value))}>
+          {account && <option value={-1}>{t("Auto · My rating")}</option>}
+          {bands.map((name, i) => <option key={name} value={i}>{t(name)}</option>)}
         </select></label>
-        <label>Theme <select disabled={checking} value={theme} onChange={e => setTheme(e.target.value)}>
-          <option value="">All themes</option>
-          {Object.entries(themes).map(([key, title]) => <option key={key} value={key}>{title}</option>)}
+        <label><Label>Theme</Label> <select disabled={checking} value={theme} onChange={e => setTheme(e.target.value)}>
+          <option value="">{t("All themes")}</option>
+          {Object.entries(themes).map(([key, title]) => <option key={key} value={key}>{t(title)}</option>)}
         </select></label>
-        <strong>Solved this visit · {count}</strong>
+        <strong><Label>Solved this visit ·</Label> {count}</strong>
       </div>
       <Round key={[band, theme, round].join("-")} band={band === -1 ? null : band}
         account={account} theme={theme || null} recent={recent}

@@ -1117,3 +1117,40 @@ Next scheduled full regression, production build and documentation update are af
 - **67.** The two-account, one-round live Swiss check passed. Local simulations with game results supplied by the test covered three rounds, distinct opponents, byes and standings. A live three-round tournament needs at least four accounts and remains unverified.
 
 **Session 67 checkpoint (2026-12-25).** Full Playwright run reported 210 passed. Production build succeeded.
+
+
+## Sessions 68-72 - Daily Chess, Chess960, moderation and security
+
+- **68.** Manual checks confirmed the daily scheduler ran and the correct side lost on time before and after White's first move.
+- **69.** The Chess960 verification script passed at this checkpoint.
+- **70.** Two-account checks covered dashboard access, reporting, warnings, bans, offline play and restoration of online play.
+- **71.** Manual dashboard and Stockfish scan checks passed. Simulated timing data exercised flagging locally.
+- **72.** RLS was enabled on 42 public tables. Selected credential patterns returned no matches in the current nonignored project files and locally available Git history. This scan has limited coverage. Function permissions and keyword counts alone cannot establish server authorization or rate-limit coverage.
+
+**Session 72 checkpoint (2026-12-26).** Playwright reported 210 passed. Production build succeeded. Security review remains open.
+
+## Sessions 73–77 — Checkpoint coverage
+
+- **73.** All 40 support and profile checks passed on the clean rerun. An isolated PostgreSQL 17 database with simulated authentication verified self-only reads, rejected a mismatched user, checked confirmation and duplicate handling and allowed only the owner to withdraw. Both test accounts remained. This did not validate a deployed support service.
+- **74.** All 16 mobile tests passed, including 21 guest routes at 320 × 568 and 740 × 360, local touch checkmate, review, restart, and computer-game visibility. These were Chromium emulations.
+- **75.** The production-preview check verified Chromium installability, icon sizes, the prompt handler with a simulated prompt, offline navigation and reconnect. Physical device installation remains unconfirmed.
+- **76.** All 42 targeted checks passed. The nine language and support cases passed again after separating the language hook. Coverage included language switching during a game, reload, orientation, blocked storage and Hindi navigation.
+- **77.** The metadata suite checks initial home resources, same-document navigation, language changes, browser Back and indexing directives for game history. The production preview script checks the HTML served for every public route before JavaScript runs.
+
+Repeat the browser suite with npm run test:e2e, build with npm run build, and run node scripts/check-pwa.mjs and node scripts/verify-chess960.mjs separately. Use isolated test configuration for backend-dependent checks. Do not test deletion against live accounts.
+
+### Session 77 checkpoint — 30 December 2026
+
+- Full Playwright run with one worker and a local-only Supabase URL took 5.8 minutes. **222 passed, 2 failed out of 224.** The two failures were the public profile read and guest profile update-denial tests in tests/profiles.spec.js. Both require a reachable Supabase REST endpoint. The isolated address has no REST server and DNS for the project host failed in this workspace. Retest those two against a reachable test project. Do not count them as passes.
+- A separate read-only transaction through the Supabase connection ran as anon, read one public profile ID without returning its value and confirmed no UPDATE privilege on the bio column. No profile update was attempted against the live project. This does not establish the HTTP response code.
+- Three fresh Chromium sessions per build at 360 × 800, 150 ms latency, 200,000 bytes/s down, 90,000 bytes/s up and service workers disabled. Measured elapsed time from navigation to Play Online visibility in Vite preview. Before the changes the samples were 5654, 5419 and 5412 ms. After the changes they were 1362, 1414 and 1349 ms. Median improved from 5419 to 1362 ms. Initial JavaScript measured by gzipping requested build files went from 222,377 to 158,230 bytes (29% smaller). Local emulation does not predict a specific device or production load time.
+- Production build passed with no large-chunk warning. The preview served distinct titles and matching descriptions on all 17 public routes. PWA installability, icons, prompt simulation, cache contents, offline fallback and reconnect passed. Chess960 passed 960 unique starts and 3,840 clear-path castling checks.
+- The full run revealed a React warning when a capture ring overlapped the last-move background. The board now uses backgroundImage for the ring and check indicator, leaving backgroundColor independent. A new regression case covers deselecting the attacking pawn. The phone layout check also waits for the shared lazy-route loading indicator.
+- After the highlight fix and SDK bundle split, 39 of 40 targeted checks passed together. The new capture-ring check initially read the square’s base colour. After targeting the child that draws the highlight, the isolated retry passed with the original colour and gradient assertions. The suite now contains 225 tests. The complete 225-test suite has not been rerun.
+### Session 80 release checks | 31 December 2026
+
+- The local suite ran against an isolated backend address. 223 of 231 passed on the first run. Eight navigation tests hard-coded port 5173 instead of using the configured origin. After correction, all 35 email, mobile and navigation cases passed, covering all eight failures. All nine help and language checks passed after the privacy copy update.
+- Two HTTP profile cases were excluded because the shell could not reach Supabase. A separate read-only check as anon confirmed public profile reads and no bio update privilege. This does not verify REST response codes.
+- The owner confirmed live email delivery and successful sign-in. Mocked browser checks covered expiry, retry, credential clearing, reload and logout. Production build, 17 route documents, PWA checks, 960 starts and 3,840 castling cases passed.
+- PostgreSQL 17 with two synthetic accounts verified request ownership, guest denial, direct write denial, duplicate rejection, confirmation, withdrawal and account preservation. Live grants and the owner policy were verified after the support migration.
+- Supabase reported 31 tables with RLS and no policy, two anonymous and 29 authenticated privileged function warnings and a leaked password protection warning. The anonymous entries are chess_leaderboard and rls_auto_enable. Keep the function authorization review open. No grants were broadly removed.

@@ -1,3 +1,4 @@
+import { Label } from "../context/Language";
 import { useEffect, useRef, useState } from "react";
 import { useSettings } from "../context/useSettings";
 import { supabase } from "../utils/supabase";
@@ -91,11 +92,11 @@ function ClubPanel({ userId }) {
   const owner = room?.owner_id === userId;
   return <>
     <div className="club-row">
-      <h2>Clubs</h2>
-      {!creating && <button disabled={busy} onClick={refresh}>Refresh clubs</button>}
+      <h2><Label>Clubs</Label></h2>
+      {!creating && <button disabled={busy} onClick={refresh}><Label>Refresh clubs</Label></button>}
       {club || creating
-        ? <button disabled={busy} onClick={() => show()}>Back to clubs</button>
-        : <button disabled={busy} className="club-gold" onClick={() => show(null, true)}>Create club</button>}
+        ? <button disabled={busy} onClick={() => show()}><Label>Back to clubs</Label></button>
+        : <button disabled={busy} className="club-gold" onClick={() => show(null, true)}><Label>Create club</Label></button>}
     </div>
     {error && <p role="alert">{error}</p>}
     {creating ? <form onSubmit={event => {
@@ -105,11 +106,11 @@ function ClubPanel({ userId }) {
       if (name.length < 3) return warn("Enter at least three characters.");
       act("create", null, name, form.get("description"));
     }}>
-      <label>Club name<input name="name" required minLength={3} maxLength={60} disabled={busy} /></label>
-      <label>Description (optional)<textarea name="description" maxLength={500} disabled={busy} /></label>
+      <label><Label>Club name</Label><input name="name" required minLength={3} maxLength={60} disabled={busy} /></label>
+      <label><Label>Description (optional)</Label><textarea name="description" maxLength={500} disabled={busy} /></label>
       <p>Any signed-in player can join. Only members can see posts and the member list.
         As owner, you cannot leave your club.</p>
-      <button className="club-gold" disabled={busy}>Create and open</button>
+      <button className="club-gold" disabled={busy}><Label>Create and open</Label></button>
     </form> : <>
       {!club && <form className="club-row" onSubmit={event => {
         event.preventDefault();
@@ -119,12 +120,12 @@ function ClubPanel({ userId }) {
       }}>
         <input type="search" name="query" aria-label="Find a club" placeholder="Find a club by name"
           maxLength={60} defaultValue={query} disabled={busy} />
-        <button disabled={busy}>Search clubs</button>
+        <button disabled={busy}><Label>Search clubs</Label></button>
         {query && <button type="button" disabled={busy} onClick={event => {
           event.currentTarget.form.elements.namedItem("query").value = "";
           search("");
           refresh();
-        }}>All clubs</button>}
+        }}><Label>All clubs</Label></button>}
       </form>}
       {failed && <p role="alert">Could not refresh clubs. Check your connection and try again.</p>}
       {!ready && !failed && <p role="status">Loading clubs…</p>}
@@ -138,8 +139,8 @@ function ClubPanel({ userId }) {
             {row.description && <p>{row.description}</p>}
           </div>
           {row.role_name === "visitor"
-            ? <button className="club-gold" disabled={busy} onClick={() => act("join", row.id)}>Join club</button>
-            : <button disabled={busy} onClick={() => show(row.id)}>Open club</button>}
+            ? <button className="club-gold" disabled={busy} onClick={() => act("join", row.id)}><Label>Join club</Label></button>
+            : <button disabled={busy} onClick={() => show(row.id)}><Label>Open club</Label></button>}
         </div>)}
         {result.data.length === 50 && <p>Showing 50 clubs. Search by name to narrow the list.</p>}
       </>}
@@ -149,7 +150,7 @@ function ClubPanel({ userId }) {
           <div><h3>{room.name}</h3><p>{room.description}</p></div>
           {!owner && <button disabled={busy} onClick={() => {
             if (window.confirm("Leave this club? Your posts will remain.")) act("leave");
-          }}>Leave club</button>}
+          }}><Label>Leave club</Label></button>}
         </div>
         <details>
           <summary>Members ({room.members.length})</summary>
@@ -158,13 +159,13 @@ function ClubPanel({ userId }) {
               {m.id === userId && " (you)"}{m.id === room.owner_id && " · Owner"}</span>
             {owner && m.id !== userId && <button disabled={busy} onClick={() => {
               if (window.confirm("Remove " + m.name + "? They can join again.")) act("remove_member", club, "", "", m.id);
-            }}>Remove</button>}
+            }}><Label>Remove</Label></button>}
           </div>)}
         </details>
         <form onSubmit={event => { event.preventDefault(); if (draft.trim()) act("post", club, draft); }}>
-          <label>Club posts<textarea placeholder="Share a game or ask a question…" maxLength={1500}
+          <label><Label>Club posts</Label><textarea placeholder="Share a game or ask a question…" maxLength={1500}
             value={draft} disabled={busy} onChange={e => write(e.target.value)} /></label>
-          <button className="club-gold" disabled={busy || !draft.trim()}>Post</button>
+          <button className="club-gold" disabled={busy || !draft.trim()}><Label>Post</Label></button>
         </form>
         {!room.posts.length && <p>No posts yet. Start the discussion.</p>}
         {room.posts.length === 50 && <p>Showing the latest 50 posts.</p>}
@@ -173,7 +174,7 @@ function ClubPanel({ userId }) {
             <div><strong>{post.author_name}</strong> <small>{new Date(post.created_at).toLocaleString()}</small></div>
             {(owner || post.author_id === userId) && <button disabled={busy} onClick={() => {
               if (window.confirm("Delete this post?")) act("delete_post", club, "", "", post.id);
-            }}>Delete post</button>}
+            }}><Label>Delete post</Label></button>}
           </div>
           <p>{post.body}</p>
         </article>)}
@@ -186,6 +187,6 @@ export default function Clubs() {
   const { authReady, userId } = useSettings();
   return <section className="community-clubs" aria-label="Clubs">
     {authReady && userId ? <ClubPanel key={userId} userId={userId} /> :
-      <><h2>Clubs</h2><p>{authReady ? "Sign in to create or join a chess club." : "Checking account…"}</p></>}
+      <><h2><Label>Clubs</Label></h2><p><Label>{authReady ? "Sign in to create or join a chess club." : "Checking account…"}</Label></p></>}
   </section>;
 }

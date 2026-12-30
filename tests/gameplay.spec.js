@@ -302,3 +302,16 @@ test.describe("Mobile PGN export", () => {
     expect(download.suggestedFilename()).toMatch(/\.pgn$/);
   });
 });
+test("Capture ring clears without losing the last move highlight", async ({ page }) => {
+  await move(page, "e2", "e4");
+  await move(page, "d7", "d5");
+  // The outer square holds the board theme. Its child paints move highlights.
+  const target = page.locator('[data-square="d5"] > div[style*="background-color"]');
+  const pawn = page.locator('[data-square="e4"]');
+  await expect(target).toHaveCSS("background-color", "rgba(235, 215, 45, 0.45)");
+  await pawn.click();
+  await expect(target).toHaveCSS("background-image", /radial-gradient/);
+  await pawn.click();
+  await expect(target).toHaveCSS("background-image", "none");
+  await expect(target).toHaveCSS("background-color", "rgba(235, 215, 45, 0.45)");
+});

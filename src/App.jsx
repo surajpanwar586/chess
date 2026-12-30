@@ -1,5 +1,7 @@
+import { Label, LanguageButton, LanguageProvider } from "./context/Language";
 
 import { returningFromLogin, takeInviteReturn } from "./utils/inviteReturn";
+import { useLanguage } from "./context/useLanguage";
 import { lazy, Suspense, useEffect } from "react";
 import { useSettings } from "./context/useSettings";
 import { useFriendPresence } from "./utils/useFriendPresence";
@@ -14,19 +16,23 @@ import {
 
 import Sidebar from "./components/Sidebar";
 import { PageContent } from "./pages/ChessPages";
-import ComputerPage from "./pages/ComputerPage";
-import OnlinePage from "./pages/OnlinePage";
-import WatchPage from "./pages/WatchPage";
-import HistoryPage from "./pages/HistoryPage";
 import "./pages/HistoryPage.css";
-import ProfilePage from "./pages/ProfilePage";
+import "./pages/OnlinePage.css";
+import PageMetadata from "./components/PageMetadata";
+import ModerationStatus from "./components/ModerationStatus";
 import NotificationBell from "./components/NotificationBell";
 import AuthButton from "./components/AuthButton";
+import InstallButton from "./components/InstallButton";
 import { SettingsProvider } from "./context/SettingsContext";
 import "./utils/supabase";
 
 import "./App.css";
 
+const ComputerPage = lazy(() => import("./pages/ComputerPage"));
+const OnlinePage = lazy(() => import("./pages/OnlinePage"));
+const WatchPage = lazy(() => import("./pages/WatchPage"));
+const HistoryPage = lazy(() => import("./pages/HistoryPage"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const AnalysisPage = lazy(() => import("./pages/AnalysisPage"));
 const PuzzlePage = lazy(() => import("./pages/PuzzlePage"));
 const LearnPage = lazy(() => import("./pages/LearnPage"));
@@ -34,6 +40,31 @@ const ArenaPage = lazy(() => import("./pages/ArenaPage"));
 const SwissPage = lazy(() => import("./pages/SwissPage"));
 const DailyPage = lazy(() => import("./pages/DailyPage"));
 const Chess960Page = lazy(() => import("./pages/Chess960Page"));
+const AdminPage = lazy(() => import("./pages/AdminPage"));
+const BetaPage = lazy(() => import("./pages/BetaPage"));
+const HelpPage = lazy(() => import("./pages/HelpPage"));
+const helpPages = {
+  "/fair-play": "Fair play",
+  "/privacy": "Privacy",
+  "/terms": "Terms",
+  "/contact": "Contact",
+  "/delete-account": "Delete My Account",
+};
+
+function EmailLinkNotice() {
+  const { language } = useLanguage();
+  const { pathname, search, hash } = useLocation();
+  const expired = [search, hash.slice(1)].some(
+    params => new URLSearchParams(params).get("error_code") === "otp_expired"
+  );
+  if (pathname !== "/" || !expired) return null;
+  return (
+    <p role="alert">
+      {language === "hi" ? "यह लिंक अब मान्य नहीं है। " : "This sign-in link is no longer valid. "}
+      <Link to="/profile">{language === "hi" ? "फिर से साइन इन करें" : "Sign in again"}</Link>
+    </p>
+  );
+}
 
 function Layout() {
   const { authReady, userId } = useSettings();
@@ -49,11 +80,13 @@ function Layout() {
 
   return (
     <div className="app-layout">
+      <PageMetadata />
       <Sidebar />
 
       <main className="main-content">
         <header className="topbar">
-          <span className="topbar-title">Chess Dashboard</span>
+          <span className="topbar-title"><Label>Chess Dashboard</Label></span>
+          <LanguageButton />
           {authReady && userId ? (
             <div className="dashboard-account">
               <NotificationBell key={userId} userId={userId} />
@@ -61,29 +94,48 @@ function Layout() {
             </div>
           ) : <AuthButton />}
         </header>
+        <EmailLinkNotice />
+        {authReady && userId && <ModerationStatus key={userId} />}
 
-        <Routes>
-          <Route path="/" element={<PageContent title="Home" />} />
-          <Route path="/play" element={<PageContent title="Play" />} />
-          <Route path="/analysis" element={<Suspense fallback={<p>Loading analysis…</p>}><AnalysisPage /></Suspense>} />
-          <Route path="/play/computer" element={<ComputerPage />} />
-          <Route path="/play/daily" element={<Suspense fallback={<p>Loading daily games…</p>}><DailyPage /></Suspense>} />
-          <Route path="/play/960" element={<Suspense fallback={<p>Loading Chess960…</p>}><Chess960Page /></Suspense>} />
-          <Route path="/play/online/:gameId?" element={<OnlinePage />} />
-          <Route path="/puzzles" element={<Suspense fallback={<p>Loading puzzles…</p>}><PuzzlePage /></Suspense>} />
-          <Route path="/learn" element={<Suspense fallback={<p>Loading lessons…</p>}><LearnPage /></Suspense>} />
-          <Route path="/watch/:gameId?" element={<WatchPage />} />
-          <Route path="/community" element={<PageContent title="Community" />} />
-          <Route path="/community/arena/:arenaId?/:gameId?" element={<Suspense fallback={<p>Loading arenas…</p>}><ArenaPage /></Suspense>} />
-          <Route path="/community/swiss/:eventId?/:gameId?" element={<Suspense fallback={<p>Loading tournaments…</p>}><SwissPage /></Suspense>} />
-          <Route path="/profile" element={<>
-            {userId && <Link className="history-entry" to="/profile/history">Game history →</Link>}
-            <ProfilePage />
-          </>} />
-          <Route path="/profile/history/:gameId?" element={<HistoryPage />} />
-          <Route path="*" element={<PageContent title="Home" />} />
-        </Routes>
+        <Suspense fallback={<p role="status"><Label>Loading</Label>…</p>}>
+          <Routes>
+            {Object.entries(helpPages).map(([path, title]) => (
+              <Route key={path} path={path} element={
+                <HelpPage key={path} path={path} title={title} />
+              } />
+            ))}
+            <Route path="/" element={<PageContent title="Home" />} />
+            <Route path="/play" element={<PageContent title="Play" />} />
+            <Route path="/analysis" element={<AnalysisPage />} />
+            <Route path="/play/computer" element={<ComputerPage />} />
+            <Route path="/play/daily" element={<DailyPage />} />
+            <Route path="/play/960" element={<Chess960Page />} />
+            <Route path="/play/online/:gameId?" element={<OnlinePage />} />
+            <Route path="/puzzles" element={<PuzzlePage />} />
+            <Route path="/learn" element={<LearnPage />} />
+            <Route path="/watch/:gameId?" element={<WatchPage />} />
+            <Route path="/community" element={<PageContent title="Community" />} />
+            <Route path="/community/arena/:arenaId?/:gameId?" element={<ArenaPage />} />
+            <Route path="/community/swiss/:eventId?/:gameId?" element={<SwissPage />} />
+            <Route path="/admin" element={<AdminPage />} />
+            <Route path="/beta" element={<BetaPage />} />
+            <Route path="/profile" element={<>
+              {userId && <Link className="history-entry" to="/profile/history"><Label>Game history →</Label></Link>}
+              <ProfilePage />
+              {userId && <Link className="history-entry" to="/delete-account"><Label>Delete My Account</Label></Link>}
+            </>} />
+            <Route path="/profile/history/:gameId?" element={<HistoryPage />} />
+            <Route path="*" element={<PageContent title="Home" />} />
+          </Routes>
+        </Suspense>
 
+        <nav aria-label="Rules and support" className="support-links">
+          <InstallButton />
+          <Link to="/beta"><Label>Beta feedback</Label></Link>
+          {Object.entries(helpPages).map(([path, title]) => (
+            <Link key={path} to={path}><Label>{title}</Label></Link>
+          ))}
+        </nav>
         <footer className="mobile-footer">
           <a
             href="/CREDITS.md"
@@ -91,7 +143,7 @@ function Layout() {
             rel="noopener noreferrer"
             className="mobile-credits-link"
           >
-            Credits & Licences
+            <Label>Credits & Licences</Label>
           </a>
         </footer>
       </main>
@@ -102,9 +154,11 @@ function Layout() {
 export default function App() {
   return (
     <BrowserRouter>
-      <SettingsProvider>
-        <Layout />
-      </SettingsProvider>
+      <LanguageProvider>
+        <SettingsProvider>
+          <Layout />
+        </SettingsProvider>
+      </LanguageProvider>
     </BrowserRouter>
   );
 }

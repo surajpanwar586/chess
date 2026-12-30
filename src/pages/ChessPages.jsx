@@ -1,9 +1,11 @@
+import { lazy } from "react";
+import { Label } from "../context/Language";
 import { Link } from "react-router-dom";
-import ChessBoard from "../components/ChessBoard";
-import Leaderboard from "../components/Leaderboard";
-import Friends from "../components/Friends";
 import "./TournamentLinks.css";
-import Clubs from "../components/Clubs";
+const ChessBoard = lazy(() => import("../components/ChessBoard"));
+const Friends = lazy(() => import("../components/Friends"));
+const Clubs = lazy(() => import("../components/Clubs"));
+const Leaderboard = lazy(() => import("../components/Leaderboard"));
 const pageData = {
   Home: {
     subtitle: "Your chess journey starts here.",
@@ -47,73 +49,67 @@ export function PageContent({ title }) {
 
   return (
     <section className="page-content">
-      <div className="page-label">{page.subtitle}</div>
-      <h1>{page.heading}</h1>
-      <p>{page.description}</p>
+      <div className="page-label"><Label>{page.subtitle}</Label></div>
+      <h1><Label>{page.heading}</Label></h1>
+      <p><Label>{page.description}</Label></p>
 
     
 {title === "Home" && (
   <>
     <div className="home-play-grid">
-  <button
-    className="home-play-card online"
-    onClick={() => window.location.href = "/play"}
-  >
+  <Link className="home-play-card online" to="/play">
     <span className="play-icon">♟</span>
     <span>
-      <strong>Play Online</strong>
-      <small>Challenge players around the world</small>
+      <strong><Label>Play Online</Label></strong>
+      <small><Label>Challenge players around the world</Label></small>
     </span>
     <span className="play-arrow">→</span>
-  </button>
+  </Link>
 
-  <button
-    className="home-play-card computer"
-    onClick={() => window.location.href = "/play/computer"}
-  >
+  <Link className="home-play-card computer" to="/play/computer">
     <span className="play-icon">♞</span>
     <span>
-      <strong>Play Computer</strong>
-      <small>Practice against AI opponents</small>
+      <strong><Label>Play Computer</Label></strong>
+      <small><Label>Practice against AI opponents</Label></small>
     </span>
     <span className="play-arrow">→</span>
-  </button>
+  </Link>
 </div>
 
-    <h2 className="home-section-title">Improve your game</h2>
+    <h2 className="home-section-title"><Label>Improve your game</Label></h2>
 
     <div className="home-feature-grid">
-      <div className="home-feature-card"
-        onClick={() => window.location.href = "/puzzles"}>
+      <Link className="home-feature-card" to="/puzzles">
         <div className="feature-icon">🧩</div>
-        <h3>Daily Puzzles</h3>
-        <p>Sharpen your tactics and solve chess challenges.</p>
-        <span>Practice now →</span>
-      </div>
+        <h3><Label>Daily Puzzles</Label></h3>
+        <p><Label>Sharpen your tactics and solve chess challenges.</Label></p>
+        <span><Label>Practice now →</Label></span>
+      </Link>
 
-      <div className="home-feature-card"
-        onClick={() => window.location.href = "/learn"}>
+      <Link className="home-feature-card" to="/learn">
         <div className="feature-icon">🎓</div>
-        <h3>Chess Lessons</h3>
-        <p>Learn openings, strategies, and winning techniques.</p>
-        <span>Start learning →</span>
-      </div>
+        <h3><Label>Chess Lessons</Label></h3>
+        <p><Label>Learn openings, strategies, and winning techniques.</Label></p>
+        <span><Label>Start learning →</Label></span>
+      </Link>
     </div>
   </>
 )}
 
 
       {title === "Play" && (
-        <Link className="friend-link" to="/play/online">Play a Friend →</Link>
+        <nav className="play-modes" aria-label="Game modes">
+          <Link className="friend-link" to="/play/online"><Label>Play a Friend →</Label></Link>
+          <Link className="friend-link" to="/play/daily"><Label>Daily Chess →</Label></Link>
+          <Link className="friend-link" to="/play/960"><Label>Play Chess960 →</Label></Link>
+        </nav>
       )}
-      {title === "Play" && <Link className="friend-link" to="/play/daily">Daily Chess →</Link>}
-      {title === "Play" && <Link className="friend-link" to="/play/960">Play Chess960 →</Link>}
       {title === "Play" && <ChessBoard />}
 
       {title === "Community" && (
         <nav className="tournament-links" aria-label="Tournaments">
-          <Link to="/community/arena">Arena tournaments →</Link>
-          <Link to="/community/swiss">Swiss tournaments →</Link>
+          <Link to="/community/arena"><Label>Arena tournaments →</Label></Link>
+          <Link to="/community/swiss"><Label>Swiss tournaments →</Label></Link>
         </nav>
       )}
       {title === "Community" && <Friends />}
@@ -123,7 +119,7 @@ export function PageContent({ title }) {
         <div className="feature-card">
           <div className="feature-icon">♟</div>
           <h2>{title}</h2>
-          <p>{page.description}</p>
+          <p><Label>{page.description}</Label></p>
           <button className="primary-button">
             Explore {title}
           </button>

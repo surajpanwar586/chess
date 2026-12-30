@@ -1,3 +1,4 @@
+import { Label } from "../context/Language";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../utils/supabase";
@@ -25,21 +26,21 @@ function Rankings({ category }) {
   }, [category]);
 
   if (rows === null) return <p role="status">Loading {category} rankings…</p>;
-  if (!rows) return <p role="alert">Rankings unavailable. Select Refresh to try again.</p>;
+  if (!rows) return <p role="alert"><Label>Rankings unavailable. Select Refresh to try again.</Label></p>;
   if (!rows.length) {
     return (
       <div className="lb-empty">
         <span aria-hidden="true">♜</span>
         <h3>No ranked {category} players yet</h3>
         <p>Complete 10 rated {category} games to qualify. Casual games don’t count.</p>
-        <Link to="/play/online">Find an opponent →</Link>
+        <Link to="/play/online"><Label>Find an opponent →</Label></Link>
       </div>
     );
   }
   return (
     <table aria-label={category + " leaderboard"}>
       <thead>
-        <tr><th>Rank</th><th>Player</th><th>Rating</th><th>Games</th></tr>
+        <tr><th><Label>Rank</Label></th><th><Label>Player</Label></th><th><Label>Rating</Label></th><th><Label>Games</Label></th></tr>
       </thead>
       <tbody>
         {rows.map((row, index) => (
@@ -65,10 +66,10 @@ export default function Leaderboard() {
   return (
     <section className="chess-lb" aria-label="Leaderboard">
       <div className="lb-heading">
-        <h2>Leaderboard</h2>
-        <button type="button" onClick={() => setRevision((v) => v + 1)}>Refresh</button>
+        <h2><Label>Leaderboard</Label></h2>
+        <button type="button" onClick={() => setRevision((v) => v + 1)}><Label>Refresh</Label></button>
       </div>
-      <p>Top 50 · Minimum 10 rated games per category</p>
+      <p><Label>Top 50 · Minimum 10 rated games per category</Label></p>
       <div className="lb-categories" role="group" aria-label="Time category">
         {categories.map((name) => (
           <button type="button" key={name} aria-pressed={category === name}

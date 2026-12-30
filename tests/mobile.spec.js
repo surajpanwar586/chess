@@ -60,7 +60,7 @@ test("All seven mobile navigation links work", async ({ page }) => {
     await link.tap();
 
     await expect(page).toHaveURL(
-      `http://127.0.0.1:5173${path}`
+      path
     );
 
     await expect(

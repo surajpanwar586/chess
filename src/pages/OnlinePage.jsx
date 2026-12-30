@@ -1,3 +1,4 @@
+import { Label } from "../context/Language";
 import { useGameHeartbeat } from "../utils/useGameHeartbeat";
 import { useServerOffset } from "../utils/useServerOffset";
 import OnlineClock from "../components/OnlineClock";
@@ -7,6 +8,7 @@ import OnlineControls from "../components/OnlineControls";
 import { submitGameControl } from "../utils/gameControl";
 import DailyDeadline from "../components/DailyDeadline";
 import GameChat from "../components/GameChat";
+import ReportPlayer from "../components/ReportPlayer";
 import OpeningName from "../components/OpeningName";
 import { Chess } from "chess.js";
 import { submitOnlineMove } from "../utils/onlineMove";
@@ -28,6 +30,7 @@ import TimeControlPicker from "../components/TimeControlPicker";
 import MatchSearch from "../components/MatchSearch";
 import { useMatchmaking } from "../utils/useMatchmaking";
 import "./OnlinePage.css";
+import EmailSignIn from "../components/EmailSignIn";
 import "./PlayComfort.css";
 
 export default function OnlinePage() {
@@ -35,11 +38,14 @@ export default function OnlinePage() {
   const { authReady, userId } = useSettings();
   return (
     <section className="page-content">
-      <Link to="/play">← Back to Play</Link>
-      <h1>Play Online</h1>
-      {!authReady ? <p role="status">Checking account…</p> :
+      <Link to="/play"><Label>← Back to Play</Label></Link>
+      <h1><Label>Play Online</Label></h1>
+      {!authReady ? <p role="status"><Label>Checking account…</Label></p> :
         !userId ? (
-          <p>Sign in with Google above to continue in this tab.</p>
+          <>
+            <p><Label>Sign in with Google above to continue in this tab.</Label></p>
+            <EmailSignIn />
+          </>
         ) : gameId ? (
           <Room key={userId + gameId} gameId={gameId} userId={userId} />
         ) : <CreateInvite key={userId} />}
@@ -80,7 +86,7 @@ function CreateInvite() {
       ) : (
         <>
           <fieldset className="time-picker" disabled={busy}>
-            <legend>Matchmaking mode</legend>
+            <legend><Label>Matchmaking mode</Label></legend>
             <div className="time-choices" style={{ gridTemplateColumns: "1fr 1fr" }}>
               {[false, true].map((mode) => (
                 <label key={String(mode)}>
@@ -100,8 +106,8 @@ function CreateInvite() {
             Find Opponent
           </button>
           <div className="friend-invite">
-            <strong>Play a Friend · Casual only</strong>
-            <p>You play White. Share the link with one friend to invite them as Black.</p>
+            <strong><Label>Play a Friend · Casual only</Label></strong>
+            <p><Label>You play White. Share the link with one friend to invite them as Black.</Label></p>
             <button type="button" onClick={create} disabled={busy}>
               {busy ? "Creating…" : "Create Game"}
             </button>
@@ -370,7 +376,7 @@ useGameHeartbeat(
         setGame(null);
         setConnection("syncing");
         setAttempt((n) => n + 1);
-      }}>Retry</button>
+      }}><Label>Retry</Label></button>
     </div>
   );
   if (!game) return <p role="status">{connection === "offline"
@@ -470,11 +476,11 @@ useGameHeartbeat(
         )}
         {game.status === "waiting" ? (
           <>
-            <p role="status">Waiting for your friend…</p>
+            <p role="status"><Label>Waiting for your friend…</Label></p>
             <label>Invitation link
               <input readOnly value={url} onFocus={(e) => e.target.select()} />
             </label>
-            <button type="button" onClick={copy}>Copy Invitation Link</button>
+            <button type="button" onClick={copy}><Label>Copy Invitation Link</Label></button>
             {notice && <span role="status">{notice}</span>}
             {local && <small>This link works on this computer only.</small>}
           </>
@@ -510,7 +516,7 @@ useGameHeartbeat(
                       {name}
                     </button>
                   ))}
-                <button type="button" onClick={() => setChoice(null)}>Cancel</button>
+                <button type="button" onClick={() => setChoice(null)}><Label>Cancel</Label></button>
               </div>
             )}
           </>
@@ -542,6 +548,8 @@ useGameHeartbeat(
         {(game.status === "active" || game.status === "finished") && (
           <GameChat key={game.id} gameId={game.id} userId={userId} />
         )}
+        {game.white_id && game.black_id && <ReportPlayer player={white ? game.black_id : game.white_id}
+          name={white ? "Black" : "White"} gameId={game.id} />}
         {warning && <p role="alert">{warning}</p>}
       </div>
       <div className="friend-board">

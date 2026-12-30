@@ -1,3 +1,4 @@
+import { Label } from "../context/Language";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useSettings } from "../context/useSettings";
@@ -71,7 +72,7 @@ function MyGames({ userId }) {
   return <>
     <p>Play an unrated game with a friend. You play White. Share the invitation within 24 hours.</p>
     <div className="arena-row">
-      <label>Time per move<select value={days} disabled={busy} onChange={e => choose(Number(e.target.value))}>
+      <label><Label>Time per move</Label><select value={days} disabled={busy} onChange={e => choose(Number(e.target.value))}>
         {[1,3,7].map(n => <option key={n} value={n}>{dailyLabel(n)}</option>)}
       </select></label>
       <button disabled={busy} onClick={create}>{busy ? "Creating…" : "Create daily game"}</button>
@@ -79,11 +80,11 @@ function MyGames({ userId }) {
     <p>When your friend joins, your first turn starts. Each move gives the other player the full time allowance.
       You can close the site between moves. Missing a deadline loses the game.</p>
     {error && <p role="alert">{error}</p>}
-    <div className="arena-row"><h2>My daily games</h2>
-      <button onClick={() => reload.current?.()}>Refresh games</button></div>
+    <div className="arena-row"><h2><Label>My daily games</Label></h2>
+      <button onClick={() => reload.current?.()}><Label>Refresh games</Label></button></div>
     {failed && <p role="alert">Could not refresh games. Check your connection.</p>}
-    {!rows && !failed && <p>Loading games…</p>}
-    {rows?.length === 0 && <p>No active games or pending invites.</p>}
+    {!rows && !failed && <p><Label>Loading games…</Label></p>}
+    {rows?.length === 0 && <p><Label>No active games or pending invites.</Label></p>}
     {rows?.map(game => {
       const waiting = game.status === "waiting";
       const due = waiting ? Date.parse(game.created_at) + 86400000 : Date.parse(game.move_deadline);
@@ -94,16 +95,16 @@ function MyGames({ userId }) {
         </span><b>{waiting ? "Open invite →" : "Resume →"}</b>
       </Link>;
     })}
-    <p><Link to="/profile/history">View completed games →</Link></p>
+    <p><Link to="/profile/history"><Label>View completed games →</Label></Link></p>
   </>;
 }
 
 export default function DailyPage() {
   const { authReady, userId } = useSettings();
   return <section className="page-content arena66">
-    <Link to="/play">← Back to Play</Link>
-    <h1>Daily Chess</h1>
+    <Link to="/play"><Label>← Back to Play</Label></Link>
+    <h1><Label>Daily Chess</Label></h1>
     {authReady && userId ? <MyGames key={userId} userId={userId} /> :
-      <p>{authReady ? "Sign in to create or resume a game." : "Checking account…"}</p>}
+      <p><Label>{authReady ? "Sign in to create or resume a game." : "Checking account…"}</Label></p>}
   </section>;
 }

@@ -1,0 +1,25 @@
+.beta-progress, .beta-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 18px;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid #34455d;
+}
+.beta-progress progress { grid-column: 1 / -1; width: 100%; accent-color: #b9e769; }
+.beta-row select {
+  min-height: 44px;
+  background: #101623;
+  color: white;
+  border: 1px solid #64738a;
+  border-radius: 8px;
+  padding: 0 10px;
+  font: inherit;
+}
+.beta .beta-blocker { display: flex; align-items: center; gap: 12px; margin: 12px 0; }
+.beta .beta-blocker input { width: 20px; height: 20px; margin: 0; flex: none; }
+.beta pre { white-space: pre-wrap; background: #101623; padding: 14px; border-radius: 8px; margin-top: 18px; }
+.beta-mail { display: block; padding: 12px 0; }
+@media (max-width: 540px) {
+  .beta-row { grid-template-columns: 1fr; }
+}

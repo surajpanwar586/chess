@@ -1,3 +1,4 @@
+import { Label } from "../context/Language";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useSettings } from "../context/useSettings";
@@ -77,7 +78,7 @@ function Directory() {
 
   return <section className="page-content arena66">
     <Link to="/community">← Community</Link>
-    <h1>Arena tournaments</h1>
+    <h1><Label>Arena tournaments</Label></h1>
     <p>Casual games · Win 2 points · Draw 1 · Loss 0</p>
     <form onSubmit={create}>
       <label>Arena name<input name="title" placeholder="Jodhpur Blitz" maxLength={60} required /></label>
@@ -217,7 +218,7 @@ function Lobby({ id, userId, gameId }) {
         {!playing && <p>Win 2 · Draw 1 · Loss 0. Only games finished before the deadline count.</p>}
         <details open={!playing}>
           <summary>{finished ? "Final standings" : "Live standings"}</summary>
-          <table><thead><tr><th>Rank</th><th>Player</th><th>Games</th><th>Pts</th></tr></thead>
+          <table><thead><tr><th><Label>Rank</Label></th><th><Label>Player</Label></th><th><Label>Games</Label></th><th>Pts</th></tr></thead>
             <tbody>{room.standings.map(row => <tr key={row.user_id} className={row.user_id === userId ? "arena-me" : ""}>
               <td>{room.standings.findIndex(r => r.points === row.points) + 1}</td>
               <td>{row.name}{row.user_id === userId && " (you)"}{row.playing && !finished && " · Playing"}</td>
@@ -235,7 +236,7 @@ export default function ArenaPage() {
   const { arenaId, gameId } = useParams();
   const { authReady, userId } = useSettings();
   if (!authReady || !userId) return <section className="page-content"><Link to="/community">← Community</Link>
-    <h1>Arena tournaments</h1><p>{authReady ? "Sign in to play arena tournaments." : "Checking account…"}</p></section>;
+    <h1><Label>Arena tournaments</Label></h1><p><Label>{authReady ? "Sign in to play arena tournaments." : "Checking account…"}</Label></p></section>;
   return arenaId ? <Lobby key={userId + arenaId} id={arenaId} gameId={gameId} userId={userId} />
     : <Directory key={userId} />;
 }

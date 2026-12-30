@@ -1,3 +1,5 @@
+import { Label } from "../context/Language";
+import { useLanguage } from "../context/useLanguage";
 
 import { useEffect, useRef } from "react";
 
@@ -6,6 +8,7 @@ export default function MoveHistory({
   currentIndex,
   onNavigate,
 }) {
+  const { t, language } = useLanguage();
   const activeMoveRef = useRef(null);
 
   const rows = [];
@@ -48,15 +51,15 @@ export default function MoveHistory({
 
   return (
     <div className="move-history">
-      <h3>Move History</h3>
+      <h3><Label>Move History</Label></h3>
 
       <div className="move-history-scroll">
         <table>
           <thead>
             <tr>
-              <th>No.</th>
-              <th>White</th>
-              <th>Black</th>
+              <th><Label>No.</Label></th>
+              <th><Label>White</Label></th>
+              <th><Label>Black</Label></th>
             </tr>
           </thead>
 
@@ -86,7 +89,7 @@ export default function MoveHistory({
 
       <div className="history-navigation">
         <button
-          title="First move"
+          title={t("First move")}
           disabled={currentIndex === 0}
           onClick={() => onNavigate(0)}
         >
@@ -94,7 +97,7 @@ export default function MoveHistory({
         </button>
 
         <button
-          title="Previous move"
+          title={t("Previous move")}
           disabled={currentIndex === 0}
           onClick={() => onNavigate(currentIndex - 1)}
         >
@@ -102,7 +105,7 @@ export default function MoveHistory({
         </button>
 
         <button
-          title="Next move"
+          title={t("Next move")}
           disabled={currentIndex === moves.length}
           onClick={() => onNavigate(currentIndex + 1)}
         >
@@ -110,7 +113,7 @@ export default function MoveHistory({
         </button>
 
         <button
-          title="Latest position"
+          title={t("Latest position")}
           disabled={currentIndex === moves.length}
           onClick={() => onNavigate(moves.length)}
         >
@@ -120,8 +123,8 @@ export default function MoveHistory({
 
       <p className="history-status">
         {currentIndex === moves.length
-          ? "Current position"
-          : `Reviewing: ${currentIndex}/${moves.length}`}
+          ? t("Current position")
+          : `${language === "hi" ? "समीक्षा" : "Reviewing"}: ${currentIndex}/${moves.length}`}
       </p>
     </div>
   );

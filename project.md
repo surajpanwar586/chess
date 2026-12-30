@@ -1020,3 +1020,36 @@ Next is Session 63, in-game chat with preset phrases and mute.
 - **67.** Swiss tournaments support 1 or 3 rounds for up to 32 players. The host starts play. A participant's open tournament page advances completed rounds. Players face different opponents. A bye earns 1 point. Ties use Buchholz, then wins.
 
 Next is Session 68, daily chess with 1, 3 or 7 days per move.
+
+
+## Sessions 68-72 - Daily Chess, Chess960, moderation and security
+
+Phase 12 was pushed in commit `6d727b4`. Phase 13 is in progress.
+
+- **68.** Daily Chess gives each player 1, 3 or 7 days per move. The server checks deadlines every minute.
+- **69.** Local Chess960 supports 960 starting positions and variant castling.
+- **70.** Moderators can review reports, warn players, restrict online play and lift bans. Offline play remains available.
+- **71.** Finished live games can be flagged for regular timing or high engine agreement. Moderators run Stockfish in the browser. Flags require human review and never trigger automatic bans.
+- **72.** Reviewed public table permissions, row policies, function grants and avatar storage settings. Added local configuration exclusions. Server authorization and rate limits still need a function-by-function review.
+
+Session 73 covers rules, privacy, terms, contact and account deletion.
+
+## Sessions 73–77 — Support, mobile play, installation, languages and search
+
+These changes are local. Phase 13 covers Sessions 70–73. Phase 14 covers Sessions 74–80. The last verified GitHub main commit is 6d727b4 (Phase 12). Keep the Phase 13 and Phase 14 changes separate when publishing.
+
+- **73 — Rules and support.** Draft fair play, privacy and terms pages link to Contact and Profile. Signed-in users can submit a private support or deletion request, read a reply and withdraw the request. Administrators reply through the protected database console. The migration is 202612300001_support_requests.sql. No automatic account removal is implemented. Removing an auth user can delete shared games and owned clubs. Review those dependencies and obtain approval before any irreversible action. Never delete real accounts during testing.
+- **74 — Phone layout.** Compact play modes, larger touch controls, heading contrast, safe-area spacing and computer-game scroll handling improve small-screen play.
+- **75 — Installable app.** Chess Master has standalone display, knight icons and an install button when the browser provides an installation prompt. The production service worker stores only the offline notice. Gameplay and sign-in require connectivity after a fresh launch.
+- **76 — Language.** The header switches between English and Hindi. English is the default. The browser saves chess-language independently of account settings and orientation. Menus, common game controls, support pages and many other screens have translations. Some advanced screens, lesson content and server messages remain in English. Player content and move notation keep their original form.
+- **77 — Performance and search.** The home page loads board, online, account and community screens only when needed. Home cards are real links. Public routes have English metadata in the built HTML. In-app titles and descriptions follow navigation and language selection. Personal, unrecognized and parameterized game routes receive a noindex directive in the client. Search metadata does not enforce access control.
+
+### Sessions 78-80 | 31 December 2026
+
+- **78.** The owner confirmed delivery and login on chess.surajpanwar586.workers.dev. Email sign-in and Google are available in production builds. Expired links offer a retry.
+- **79.** The /beta checklist saves results for the current tab. External feedback and physical phone installation remain unverified.
+- **80.** LAUNCH.md covers weekly checks and recovery limits. Only the support_requests migration was applied after isolated testing. Player requests require manual review and never delete accounts automatically. Keep the Session 72 function review open.
+- Review draft rules and retention wording. Configure VITE_SUPPORT_EMAIL with the approved public address in the Cloudflare build environment. The local setting stays in ignored .env.local.
+- Keep phase-wise GitHub pushes and the five-session testing and documentation schedule. Check the live installation and route handling after deployment.
+
+The next five-session checkpoint is Session 82.

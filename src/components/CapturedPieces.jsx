@@ -1,3 +1,4 @@
+import { Label } from "../context/Language";
 const values = {
   p: 1,
   n: 3,
@@ -42,7 +43,7 @@ export default function CapturedPieces({
   return (
     <div className="captured-pieces">
       <span className="player-label">
-        {color === "w" ? "White" : "Black"}
+        <Label>{color === "w" ? "White" : "Black"}</Label>
       </span>
 
       <div className="captured-icons">

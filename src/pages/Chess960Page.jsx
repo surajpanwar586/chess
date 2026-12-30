@@ -1,3 +1,4 @@
+import { Label } from "../context/Language";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Chess } from "chess.js";
@@ -86,18 +87,18 @@ function Match({ number, change }) {
     </div>
     <div className="panel960">
       <strong>Position #{number} · Local game</strong>
-      <h2 role="status">{result || side + " to move" + (board.inCheck() ? " · Check" : "")}</h2>
+      <h2 role="status">{result || <><Label>{side + " to move"}</Label>{board.inCheck() && <Label> — Check</Label>}</>}</h2>
       {choice ? <div>
-        <p>Promote your pawn</p>
+        <p><Label>Promote your pawn</Label></p>
         {Object.entries({ q: "Queen", r: "Rook", b: "Bishop", n: "Knight" }).map(([piece, name]) =>
           <button key={piece} onClick={() => commit(move960(state, choice.from, choice.to, piece))}>{name}</button>)}
-        <button onClick={() => promote(null)}>Cancel</button>
+        <button onClick={() => promote(null)}><Label>Cancel</Label></button>
       </div> : <>
         <p>Castle with a button or move your king onto its rook. The king finishes on g or c, the rook on f or d.</p>
         {[true, false].map(short => {
           const castle = options.find(c => c.short === short);
           return <button key={String(short)} className="gold960" disabled={!castle || !!result}
-            onClick={() => commit(castle)}>{short ? "Kingside O-O" : "Queenside O-O-O"}</button>;
+            onClick={() => commit(castle)}><Label>{short ? "Kingside O-O" : "Queenside O-O-O"}</Label></button>;
         })}
       </>}
       <p>{history.length > 1 ? history.slice(1).map((m, i) =>
@@ -105,11 +106,11 @@ function Match({ number, change }) {
       <button disabled={history.length < 2 || !!choice} onClick={() => {
         save(history.slice(0, -1));
         select(null);
-      }}>Undo</button>
-      <button onClick={() => flip(!flipped)}>Flip board</button>
-      <button onClick={() => reset(number)}>Restart</button>
+      }}><Label>Undo</Label></button>
+      <button onClick={() => flip(!flipped)}><Label>Flip board</Label></button>
+      <button onClick={() => reset(number)}><Label>Restart</Label></button>
       <hr />
-      <button className="gold960" onClick={() => reset((number + 1 + Math.floor(Math.random() * 959)) % 960)}>New random game</button>
+      <button className="gold960" onClick={() => reset((number + 1 + Math.floor(Math.random() * 959)) % 960)}><Label>New random game</Label></button>
       <form key={number} onSubmit={e => {
         e.preventDefault();
         reset(Number(new FormData(e.currentTarget).get("number")));
@@ -117,7 +118,7 @@ function Match({ number, change }) {
         <label>Position (0–959)
           <input name="number" type="number" min="0" max="959" required defaultValue={number} />
         </label>
-        <button>Load position</button>
+        <button><Label>Load position</Label></button>
       </form>
     </div>
   </div>;
@@ -126,7 +127,7 @@ function Match({ number, change }) {
 export default function Chess960Page() {
   const [number, change] = useState(randomStart);
   return <section className="page-content">
-    <Link to="/play">← Back to Play</Link>
+    <Link to="/play"><Label>← Back to Play</Label></Link>
     <h1>Chess960</h1>
     <Match key={number} number={number} change={change} />
   </section>;

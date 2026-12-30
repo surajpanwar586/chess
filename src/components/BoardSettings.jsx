@@ -1,3 +1,4 @@
+import { Label } from "../context/Language";
 
 import { pieceThemes } from "../utils/pieceThemes";
 import { boardThemes } from "../utils/boardThemes";
@@ -24,13 +25,13 @@ export default function BoardSettings({
 }) {
   return (
     <div className="board-settings">
-      <h3>Board Settings</h3>
+      <h3><Label>Board Settings</Label></h3>
 
       {/* Settings synchronization feedback */}
       <div className="settings-sync">
         {settingsStatus === "loading" && (
           <p role="status">
-            Loading settings...
+            <Label>Loading settings...</Label>
           </p>
         )}
 
@@ -44,7 +45,7 @@ export default function BoardSettings({
               type="button"
               onClick={retrySettingsLoad}
             >
-              Retry loading
+              <Label>Retry loading</Label>
             </button>
           </div>
         )}
@@ -52,14 +53,14 @@ export default function BoardSettings({
         {settingsStatus === "ready" && (
           <>
             <p className="settings-storage-info">
-              {isAuthenticated
+              <Label>{isAuthenticated
                 ? "Settings are saved to your account."
-                : "Settings are saved in this browser."}
+                : "Settings are saved in this browser."}</Label>
             </p>
 
             {saveStatus === "saving" && (
               <p role="status">
-                Saving settings...
+                <Label>Saving settings...</Label>
               </p>
             )}
 
@@ -68,7 +69,7 @@ export default function BoardSettings({
                 role="status"
                 className="settings-sync-success"
               >
-                Settings saved
+                <Label>Settings saved</Label>
               </p>
             )}
 
@@ -82,7 +83,7 @@ export default function BoardSettings({
                   type="button"
                   onClick={retrySettingsSave}
                 >
-                  Retry saving
+                  <Label>Retry saving</Label>
                 </button>
               </div>
             )}
@@ -90,7 +91,7 @@ export default function BoardSettings({
         )}
       </div>
 
-      <label>Board Theme</label>
+      <label><Label>Board Theme</Label></label>
 
       <div className="board-theme-grid">
         {Object.entries(boardThemes).map(([key, theme]) => (
@@ -118,12 +119,12 @@ export default function BoardSettings({
               ))}
             </div>
 
-            {theme.name}
+            <Label>{theme.name}</Label>
           </button>
         ))}
       </div>
 
-      <h4>Piece Design</h4>
+      <h4><Label>Piece Design</Label></h4>
 
       <div className="piece-theme-grid">
         {Object.entries(pieceThemes).map(([key, name]) => (
@@ -155,7 +156,7 @@ export default function BoardSettings({
       </div>
 
       <label className="settings-toggle">
-        Sound effects
+        <Label>Sound effects</Label>
 
         <input
           type="checkbox"
@@ -168,7 +169,7 @@ export default function BoardSettings({
       </label>
 
       <label className="settings-toggle">
-        Legal move dots
+        <Label>Legal move dots</Label>
 
         <input
           type="checkbox"
@@ -186,7 +187,7 @@ export default function BoardSettings({
         onClick={onReset}
         disabled={!canEditSettings}
       >
-        Reset to default
+        <Label>Reset to default</Label>
       </button>
     </div>
   );

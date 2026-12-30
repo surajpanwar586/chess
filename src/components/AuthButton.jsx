@@ -1,3 +1,4 @@
+import { Label } from "../context/Language";
 import { useEffect, useState } from "react";
 import { supabase } from "../utils/supabase";
 import {
@@ -101,7 +102,7 @@ export default function AuthButton() {
             onClick={handleLogout}
             disabled={busy}
           >
-            {busy ? "Signing out..." : "Logout"}
+            <Label>{busy ? "Signing out..." : "Logout"}</Label>
           </button>
         </>
       ) : (
@@ -110,7 +111,7 @@ export default function AuthButton() {
           onClick={handleLogin}
           disabled={busy}
         >
-          {busy ? "Signing in..." : "Sign in with Google"}
+          <Label>{busy ? "Signing in..." : "Sign in with Google"}</Label>
         </button>
       )}
 

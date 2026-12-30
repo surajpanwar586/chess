@@ -1,3 +1,5 @@
+import { Label } from "../context/Language";
+import { useLanguage } from "../context/useLanguage";
 import { choosePracticeMove } from "../utils/practiceMoves";
 import OpeningName from "./OpeningName";
 import GameReview from "./GameReview";
@@ -37,7 +39,7 @@ import {
 // Remount the game on identity changes, not on token refreshes.
 export default function ChessBoard(props) {
   const { authReady, userId } = useSettings();
-  if (!authReady) return <p role="status">Loading game…</p>;
+  if (!authReady) return <p role="status"><Label>Loading game…</Label></p>;
 
   const storageKey = gameStorageKey(userId, props.mode ?? "local");
   return <ScopedChessBoard key={storageKey} {...props} storageKey={storageKey} />;
@@ -51,6 +53,7 @@ function ScopedChessBoard({
   initialGame,
   initialSaveFailed = false,
 }) {
+  const { t, language } = useLanguage();
   const computerMode = mode === "computer";
   const botSkill = bot?.skill ?? 20;
   const botDepth = bot?.depth ?? 15;
@@ -632,7 +635,7 @@ function resignGame() {
     color === "w" ? "White" : "Black";
 
   const confirmed = window.confirm(
-    `${playerName}, are you sure you want to resign?`
+    language === "hi" ? `${t(playerName)}, क्या आप हार मानना चाहते हैं?` : `${playerName}, are you sure you want to resign?`
   );
 
   if (!confirmed) return;
@@ -664,10 +667,10 @@ function restartGame() {
 
 function getGameStatus() {
   if (computerTurn && !isReviewing) {
-  return engineError || `${botName} is thinking…`;
+  return engineError || (language === "hi" ? `${t(botName)} सोच रहा है…` : `${botName} is thinking…`);
 }
   if (isReviewing && !analysisMode) {
-    return `Reviewing game — ${currentViewIndex}/${totalMoves}`;
+    return `${language === "hi" ? "खेल की समीक्षा" : "Reviewing game"} — ${currentViewIndex}/${totalMoves}`;
   }
   if (!analysisMode && resignedColor !== null) {
   const loser =
@@ -686,7 +689,7 @@ function getGameStatus() {
   if (chess.isThreefoldRepetition()) return "Draw — Threefold repetition";
   if (chess.isDrawByFiftyMoves()) return "Draw — Fifty-move rule";
   if (chess.isDraw()) return "Draw";
-  return `${turn} to move${chess.isCheck() ? " — Check" : ""}`;
+  return t(`${turn} to move`) + (chess.isCheck() ? t(" — Check") : "");
 }
 
 function makeMove(from, to, promotionPiece) {
@@ -820,7 +823,7 @@ function attemptMove(from, to) {
 
     moves.forEach((move) => {
       styles[move.to] = {
-        background: currentGame.get(move.to)
+        backgroundImage: currentGame.get(move.to)
           ? "radial-gradient(circle, transparent 58%, rgba(0,0,0,0.3) 60%)"
           : "radial-gradient(circle, rgba(0,0,0,0.25) 22%, transparent 24%)",
       };
@@ -911,7 +914,7 @@ if ((!isReviewing || analysisMode) && currentGame.isCheck()) {
       piece.color === currentGame.turn()
     ) {
       displaySquareStyles[piece.square] = {
-        background:
+        backgroundImage:
           "radial-gradient(circle, #ff3333, #991b1b)",
       };
     }
@@ -987,19 +990,19 @@ if (
       <OpeningName moves={moveHistory}
         ply={analysisMode ? moveHistory.length : currentViewIndex} />
       <div className={`game-status ${isGameOver ? "game-over" : ""}`}>
-  <span>{getGameStatus()}</span>
+  <span>{t(getGameStatus())}</span>
 
   <div className="game-controls">
     <button
   onClick={flipBoard}
-  title="Flip board"
-  aria-label="Flip board"
+  title={t("Flip board")}
+  aria-label={t("Flip board")}
 >
   ⇅
 </button>
   <button
   onClick={() => setSoundEnabled(!soundEnabled)}
-  title={soundEnabled ? "Mute sound" : "Enable sound"}
+  title={t(soundEnabled ? "Mute sound" : "Enable sound")}
   aria-pressed={soundEnabled}
   disabled={!canEditSettings}
 >
@@ -1007,7 +1010,7 @@ if (
 </button>
 
   <button onClick={restartGame}>
-    Restart
+    <Label>Restart</Label>
   </button>
 </div>
 </div>
@@ -1029,7 +1032,7 @@ if (
       setSuggestion(null);
       setEngineOn(value => !value);
     }}>
-      Engine {engineOn ? "on" : "off"}
+      <Label>{engineOn ? "Engine on" : "Engine off"}</Label>
     </button>
     {engineOn && (
       <EvaluationBar key={analysisPosition} fen={analysisPosition}
@@ -1063,7 +1066,7 @@ if (
       )
     }
   >
-      ↶ Undo
+      <Label>↶ Undo</Label>
   </button>
 
   <button
@@ -1077,7 +1080,7 @@ if (
       isGameOver
     }
   >
-    {hintLoading ? "Thinking…" : "💡 Hint"}
+    <Label>{hintLoading ? "Thinking…" : "💡 Hint"}</Label>
   </button>
 
   <button
@@ -1089,12 +1092,12 @@ if (
       isGameOver
     }
   >
-    ⚑ Resign
+    <Label>⚑ Resign</Label>
   </button>
 
   <button
     onClick={exportPGN}
-    title="Download game as PGN"
+    title={t("Download game as PGN")}
   >
     ↓ PGN
   </button>
@@ -1106,10 +1109,10 @@ if (
     role="status"
   >
     {hintLoading
-      ? "Stockfish is calculating a hint..."
+      ? t("Stockfish is calculating a hint...")
       : hintError
         ? hintError
-        : `Suggested move: ${hintMove.san} (${hintMove.from} → ${hintMove.to})`}
+        : `${language === "hi" ? "सुझाई गई चाल" : "Suggested move"}: ${hintMove.san} (${hintMove.from} → ${hintMove.to})`}
   </div>
 )}
 
@@ -1117,8 +1120,8 @@ if (
       {promotion && (
         <div className="promotion-overlay">
           <div className="promotion-dialog">
-            <h3>Promote your pawn</h3>
-            <p>Choose a piece</p>
+            <h3><Label>Promote your pawn</Label></h3>
+            <p><Label>Choose a piece</Label></p>
 
             <div className="promotion-options">
               {promotionPieces.map((piece) => (
@@ -1131,7 +1134,7 @@ if (
                       ? piece.white
                       : piece.black}
                   </span>
-                  {piece.name}
+                  <Label>{piece.name}</Label>
                 </button>
               ))}
             </div>
@@ -1140,7 +1143,7 @@ if (
               className="promotion-cancel"
               onClick={() => setPromotion(null)}
             >
-              Cancel
+              <Label>Cancel</Label>
             </button>
           </div>
         </div>
@@ -1151,8 +1154,8 @@ if (
 <div className="chess-side-panel">
 
 <div className="analysis-panel">
-  <h3>Game Analysis</h3>
-  <Link to="/analysis" state={{ fen: analysisMode ? analysisPosition : displayedPosition, pgn: currentGame.pgn(), ply: analysisMode ? moveHistory.length : currentViewIndex }}>Import PGN / FEN or edit position</Link>
+  <h3><Label>Game Analysis</Label></h3>
+  <Link to="/analysis" state={{ fen: analysisMode ? analysisPosition : displayedPosition, pgn: currentGame.pgn(), ply: analysisMode ? moveHistory.length : currentViewIndex }}><Label>Import PGN / FEN or edit position</Label></Link>
   {isGameOver && !analysisMode && totalMoves > 0 && (
     <GameReview moves={replayHistory} ply={currentViewIndex} onSelect={navigateHistory} />
   )}
@@ -1162,15 +1165,15 @@ if (
       onClick={startAnalysis}
       disabled={!!promotion || computerTurn}
     >
-      Explore Position
+      <Label>Explore Position</Label>
     </button>
   ) : (
     <>
       <div className="analysis-indicator">
-        Analysis Mode Active
+        <Label>Analysis Mode Active</Label>
       </div>
 
-      <p>Original game is protected.</p>
+      <p><Label>Original game is protected.</Label></p>
 
       <div className="analysis-moves">
         {analysisMoves.length > 0
@@ -1182,11 +1185,11 @@ if (
         onClick={undoAnalysisMove}
         disabled={analysisMoves.length === 0}
       >
-        Undo Analysis Move
+        <Label>Undo Analysis Move</Label>
       </button>
 
       <button onClick={exitAnalysis}>
-        Return to Original Game
+        <Label>Return to Original Game</Label>
       </button>
     </>
   )}

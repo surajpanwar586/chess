@@ -1,3 +1,5 @@
+import { Label } from "../context/Language";
+import { useLanguage } from "../context/useLanguage";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Chessboard } from "react-chessboard";
@@ -16,15 +18,16 @@ const control = (g) => [86400, 259200, 604800].includes(g.initial_time_seconds) 
 const turn = (g) => g.fen.split(" ")[1] === "w" ? "white" : "black";
 
 function Directory() {
+  const { t } = useLanguage();
   const [limit, setLimit] = useState(20);
   const { rows, connection } = useSpectatorFeed(null, limit);
   return (
     <>
-      <h1>Watch live games</h1>
+      <h1><Label>Watch live games</Label></h1>
       <p role="status">{connection === "Updated"
-        ? "Choose a game to follow both players. The list refreshes every 10 seconds."
-        : connection + "…"}</p>
-      {rows?.length === 0 && <p>No games in progress. New games will appear here.</p>}
+        ? t("Choose a game to follow both players. The list refreshes every 10 seconds.")
+        : t(connection) + "…"}</p>
+      {rows?.length === 0 && <p><Label>No games in progress. New games will appear here.</Label></p>}
       <div className="watch-list">
         {rows?.slice(0, limit).map((g) => (
           <Link key={g.id} className="watch-card" to={"/watch/" + g.id}>
@@ -34,12 +37,12 @@ function Directory() {
             </span>
             <strong>♔ <bdi>{g.white_name}</bdi></strong>
             <strong>♚ <bdi>{g.black_name}</bdi></strong>
-            <span className="watch-open">Watch game →</span>
+            <span className="watch-open"><Label>Watch game →</Label></span>
           </Link>
         ))}
       </div>
       {rows?.length > limit && (
-        <button type="button" onClick={() => setLimit(limit + 20)}>Show more games</button>
+        <button type="button" onClick={() => setLimit(limit + 20)}><Label>Show more games</Label></button>
       )}
     </>
   );
@@ -81,11 +84,11 @@ function Board({ game, connection }) {
     game.result === "1-0" ? "White wins" : game.result === "0-1" ? "Black wins" : "Draw";
   return (
     <div className="watch-table">
-      <h1>{active ? "Watching live" : "Game over"}</h1>
+      <h1><Label>{active ? "Watching live" : "Game over"}</Label></h1>
       <p className="watch-meta" role="status">
         <b>{control(game)} · {active ? (turn(game) === "white" ? "White" : "Black") + " to move"
           : result + " · " + (game.end_reason || "finished").replaceAll("_", " ")}</b>
-        {active && <span>{connection}</span>}
+        {active && <span><Label>{connection}</Label></span>}
       </p>
       <Player game={game} side="black" offset={offset} />
       <div className="watch-position" role="img" aria-label="Read-only chess position">
@@ -108,7 +111,7 @@ function Board({ game, connection }) {
 
 function Spectate({ id }) {
   const { rows, connection } = useSpectatorFeed(id);
-  if (!rows) return <p role="status">{connection}…</p>;
+  if (!rows) return <p role="status"><Label>{connection}</Label>…</p>;
   if (!rows.length) return <p>This game is unavailable or its viewing window has ended.</p>;
   return <Board game={rows[0]} connection={connection} />;
 }
@@ -119,7 +122,7 @@ export default function WatchPage() {
     <section className="page-content watch-page">
       {!gameId ? <Directory /> : (
         <>
-          <Link className="watch-back" to="/watch">← All live games</Link>
+          <Link className="watch-back" to="/watch"><Label>← All live games</Label></Link>
           {uuid.test(gameId)
             ? <Spectate key={gameId} id={gameId.toLowerCase()} />
             : <p>Invalid game link.</p>}

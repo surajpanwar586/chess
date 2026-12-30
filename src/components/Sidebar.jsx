@@ -1,3 +1,4 @@
+import { Label } from "../context/Language";
 import { NavLink } from "react-router-dom";
 
 const menuItems = [
@@ -21,7 +22,7 @@ export default function Sidebar() {
           </span>
         </div>
 
-        <p className="menu-heading">MENU</p>
+        <p className="menu-heading"><Label>MENU</Label></p>
 
         <nav className="menu">
           {menuItems.map((item) => (
@@ -34,14 +35,14 @@ export default function Sidebar() {
               }
             >
               <span className="menu-icon">{item.icon}</span>
-              <span>{item.name}</span>
+              <span><Label>{item.name}</Label></span>
             </NavLink>
           ))}
         </nav>
 
         <div className="sidebar-footer">
           <span className="online-dot"></span>
-          <span>Ready to play</span>
+          <span><Label>Ready to play</Label></span>
         </div>
 
         <a
@@ -50,7 +51,7 @@ export default function Sidebar() {
           rel="noopener noreferrer"
           className="credits-link"
         >
-          Credits & Licences
+          <Label>Credits & Licences</Label>
         </a>
       </aside>
 
@@ -65,7 +66,7 @@ export default function Sidebar() {
             }
           >
             <span>{item.icon}</span>
-            <small>{item.name}</small>
+            <small><Label>{item.name}</Label></small>
           </NavLink>
         ))}
       </nav>

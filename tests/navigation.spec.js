@@ -55,7 +55,7 @@ for (const item of pages) {
     await menuLink(page, item.path).click();
 
     await expect(page).toHaveURL(
-      `http://127.0.0.1:5173${item.path}`
+      item.path
     );
 
     await expect(

@@ -1,5 +1,7 @@
+import { Label } from "../context/Language";
 import { useLocation } from "react-router-dom";
 import PrivateChat from "./PrivateChat";
+import ReportPlayer from "./ReportPlayer";
 import FriendChallenges from "./FriendChallenges";
 import { useEffect, useState } from "react";
 import { useSettings } from "../context/useSettings";
@@ -80,14 +82,15 @@ function Directory({ query, busy, act, challenge, message }) {
             {r.relationship === "friends" && <small className={r.online ? "friend-online" : ""}>
               {r.online ? "● Online" : "○ Offline"}
             </small>}
-            {query && r.relationship === "outgoing" && <small>Request sent</small>}
+            {query && r.relationship === "outgoing" && <small><Label>Request sent</Label></small>}
             {query && r.relationship === "incoming" && <small>Wants to be friends</small>}
           </div>
           <div className="friend-actions">
+            <ReportPlayer player={r.player_id} name={playerName(r)} />
             {r.relationship === "friends" && <button type="button" disabled={busy}
-              onClick={() => message({ id: r.friendship_id, peer: r.player_id, name: playerName(r) })}>Message</button>}
+              onClick={() => message({ id: r.friendship_id, peer: r.player_id, name: playerName(r) })}><Label>Message</Label></button>}
             {r.relationship === "friends" && <button type="button" data-primary="true"
-              disabled={busy} onClick={() => challenge({ id: r.friendship_id, name: playerName(r) })}>Challenge</button>}
+              disabled={busy} onClick={() => challenge({ id: r.friendship_id, name: playerName(r) })}><Label>Challenge</Label></button>}
             {controls[r.relationship]?.map(([action, text]) =>
               <button key={action} type="button" disabled={busy}
                 data-primary={action === "request" || action === "accept"}
@@ -157,8 +160,8 @@ function FriendPanel({ userId, thread }) {
 
   return <>
     <div className="friends-heading">
-      <h2>Friends</h2>
-      <button type="button" disabled={busy} onClick={() => refresh(v => v + 1)}>Refresh friends</button>
+      <h2><Label>Friends</Label></h2>
+      <button type="button" disabled={busy} onClick={() => refresh(v => v + 1)}><Label>Refresh friends</Label></button>
     </div>
     <form onSubmit={event => {
       event.preventDefault();
@@ -170,8 +173,8 @@ function FriendPanel({ userId, thread }) {
       <input type="search" aria-label="Find a player" placeholder="Username or display name"
         maxLength={40} disabled={busy} value={term}
         onChange={e => setTerm(e.target.value)} />
-      <button data-primary="true" disabled={busy || search.length < 2}>Search</button>
-      {query && <button disabled={busy} type="button" onClick={reset}>Back to friends</button>}
+      <button data-primary="true" disabled={busy || search.length < 2}><Label>Search</Label></button>
+      {query && <button disabled={busy} type="button" onClick={reset}><Label>Back to friends</Label></button>}
     </form>
     {term && search.length < 2 && <small>Enter at least two characters.</small>}
     {notice && <p role="status">{notice}</p>}
@@ -189,8 +192,8 @@ export default function Friends() {
   return <section className="community-friends" aria-label="Friends">
     {authReady && userId ? <FriendPanel key={userId + (target ? key : "")}
       userId={userId} thread={target?.thread} /> : <>
-      <h2>Friends</h2>
-      <p>{authReady ? "Sign in to find players and manage friend requests." : "Checking account…"}</p>
+      <h2><Label>Friends</Label></h2>
+      <p><Label>{authReady ? "Sign in to find players and manage friend requests." : "Checking account…"}</Label></p>
     </>}
   </section>;
 }

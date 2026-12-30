@@ -1,3 +1,4 @@
+import { Label } from "../context/Language";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Chess } from "chess.js";
@@ -49,7 +50,7 @@ export function LearnMenu({ view }) {
     {["Lessons", "Practice", "Articles"].map(label => {
       const id = label.toLowerCase();
       return <Link key={id} aria-current={view === id ? "page" : undefined}
-        to={id === "lessons" ? "/learn" : "/learn?view=" + id}>{label}</Link>;
+        to={id === "lessons" ? "/learn" : "/learn?view=" + id}><Label>{label}</Label></Link>;
     })}
   </nav>;
 }
@@ -169,14 +170,14 @@ function TrainingBoard({ drill }) {
       }}>Retry engine</button>}
       {promotion && <div>{promotion.map(m => <button key={m.lan} onClick={() => play(m)}>
         {{ q: "Queen", r: "Rook", b: "Bishop", n: "Knight" }[m.promotion]}
-      </button>)}<button onClick={() => promote(null)}>Cancel</button></div>}
+      </button>)}<button onClick={() => promote(null)}><Label>Cancel</Label></button></div>}
       {moves.length > 0 && <p>Last move · {moves.at(-1)}</p>}
       {tip && <p>{drill.tip}</p>}
       <button onClick={() => hint(!tip)}>{tip ? "Hide tip" : "Show tip"}</button>
       <button disabled={!moves.length || thinking} onClick={() => {
         setMoves(moves.slice(0, moves.length % 2 ? -1 : -2));
         select(null); promote(null);
-      }}>Undo</button>
+      }}><Label>Undo</Label></button>
     </article>
   </div>;
 }
@@ -186,18 +187,18 @@ function Practice() {
   const [round, reset] = useState(0);
   const drill = drills.find(d => d.id === params.get("drill")) || drills[0];
   return <>
-    <label>Endgame <select value={drill.id}
+    <label><Label>Endgame</Label> <select value={drill.id}
       onChange={e => setParams({ view: "practice", drill: e.target.value })}>
       {drills.map(d => <option key={d.id} value={d.id}>{d.title}</option>)}
     </select></label>
-    <button onClick={() => reset(round + 1)}>Restart</button>
+    <button onClick={() => reset(round + 1)}><Label>Restart</Label></button>
     <TrainingBoard key={drill.id + round} drill={drill} />
   </>;
 }
 
 export function LearnExtras({ view }) {
   return <section className="page-content learn-page">
-    <h1>Learn Chess</h1>
+    <h1><Label>Learn Chess</Label></h1>
     <LearnMenu view={view} />
     {view === "practice" ? <Practice /> : <div className="learn-reading">
       <details open>

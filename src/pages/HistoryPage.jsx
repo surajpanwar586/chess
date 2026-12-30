@@ -1,3 +1,4 @@
+import { Label } from "../context/Language";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import OpeningName from "../components/OpeningName";
@@ -36,7 +37,7 @@ function Replay({ game }) {
 
   return (
     <>
-      <h1>Game replay</h1>
+      <h1><Label>Game replay</Label></h1>
       {moves && <OpeningName moves={moves} ply={ply} />}
       <h2>{game.outcome} vs <bdi>{game.opponent}</bdi></h2>
       <p>{game.rated ? "Rated" : "Casual"} · {game.control} · You played {game.side} · {dates.format(new Date(game.created_at))}</p>
@@ -57,10 +58,10 @@ function Replay({ game }) {
             }} />
           </div>
           <div className="gh-tools">
-            <button disabled={!ply} onClick={() => setPly(0)}>First</button>
-            <button disabled={!ply} onClick={() => setPly(ply - 1)}>Previous</button>
-            <button disabled={ply === last} onClick={() => setPly(ply + 1)}>Next</button>
-            <button disabled={ply === last} onClick={() => setPly(last)}>Last</button>
+            <button disabled={!ply} onClick={() => setPly(0)}><Label>First</Label></button>
+            <button disabled={!ply} onClick={() => setPly(ply - 1)}><Label>Previous</Label></button>
+            <button disabled={ply === last} onClick={() => setPly(ply + 1)}><Label>Next</Label></button>
+            <button disabled={ply === last} onClick={() => setPly(last)}><Label>Last</Label></button>
           </div>
         </div>
         <div className="gh-detail">
@@ -78,8 +79,8 @@ function Replay({ game }) {
             ))}
           </div>
           <div className="gh-tools">
-            <button onClick={() => setFlipped(!flipped)}>Flip board</button>
-            {game.pgn?.trim() && <button onClick={() => downloadPGN(game.pgn)}>Download PGN</button>}
+            <button onClick={() => setFlipped(!flipped)}><Label>Flip board</Label></button>
+            {game.pgn?.trim() && <button onClick={() => downloadPGN(game.pgn)}><Label>Download PGN</Label></button>}
           </div>
         </div>
       </div>
@@ -99,11 +100,11 @@ function Results({ userId, gameId, mode, outcome, page, suffix, turnPage }) {
     return () => controller.abort();
   }, [userId, gameId, mode, outcome, page, retry]);
 
-  if (rows === null) return <p role="status">Loading games…</p>;
+  if (rows === null) return <p role="status"><Label>Loading games…</Label></p>;
   if (!rows) return <p role="alert">Unable to load games. <button onClick={() => {
     setRows(null);
     setRetry(retry + 1);
-  }}>Retry</button></p>;
+  }}><Label>Retry</Label></button></p>;
   if (gameId) return rows.length ? <Replay game={rows[0]} /> : <p>Game unavailable.</p>;
 
   return (
@@ -118,14 +119,14 @@ function Results({ userId, gameId, mode, outcome, page, suffix, turnPage }) {
           <span>{g.control} · {g.rated ? "Rated" : "Casual"}
             <small>{dates.format(new Date(g.created_at))}</small>
           </span>
-          <span className="gh-open">Replay →</span>
+          <span className="gh-open"><Label>Replay →</Label></span>
         </Link>
       ))}
       {(page > 1 || rows.length > pageSize) && (
         <div className="gh-tools">
-          <button disabled={page === 1} onClick={() => turnPage(page - 1)}>Newer</button>
+          <button disabled={page === 1} onClick={() => turnPage(page - 1)}><Label>Newer</Label></button>
           Page {page}
-          <button disabled={rows.length <= pageSize} onClick={() => turnPage(page + 1)}>Older</button>
+          <button disabled={rows.length <= pageSize} onClick={() => turnPage(page + 1)}><Label>Older</Label></button>
         </div>
       )}
     </>
@@ -152,21 +153,21 @@ export default function HistoryPage() {
   return (
     <section className="page-content gh-page">
       <Link to={gameId ? root + suffix : "/profile"}>{gameId ? "← Game history" : "← Profile"}</Link>
-      {!authReady ? <p>Checking account…</p> : !userId ? <p>Sign in to see your game history.</p> : (
+      {!authReady ? <p><Label>Checking account…</Label></p> : !userId ? <p><Label>Sign in to see your game history.</Label></p> : (
         <>
           {!gameId && (
             <>
-              <h1>Game history</h1>
+              <h1><Label>Game history</Label></h1>
               <div className="gh-tools">
                 <select aria-label="Game mode" value={mode} onChange={(e) => change("mode", e.target.value)}>
-                  <option value="">All modes</option>
+                  <option value=""><Label>All modes</Label></option>
                   {modes.map((v) => <option key={v}>{v}</option>)}
                 </select>
                 <select aria-label="Game result" value={outcome} onChange={(e) => change("result", e.target.value)}>
-                  <option value="">All results</option>
+                  <option value=""><Label>All results</Label></option>
                   {outcomes.map((v) => <option key={v}>{v}</option>)}
                 </select>
-                {(mode || outcome) && <button onClick={() => setParams({})}>Clear filters</button>}
+                {(mode || outcome) && <button onClick={() => setParams({})}><Label>Clear filters</Label></button>}
               </div>
             </>
           )}

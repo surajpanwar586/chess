@@ -1,3 +1,4 @@
+import { Label } from "../context/Language";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useSettings } from "../context/useSettings";
@@ -15,7 +16,7 @@ function stage(event) {
 function Directory({ rows, send, busy }) {
   const [rounds, select] = useState(3);
   return <>
-    <h1>Swiss tournaments</h1>
+    <h1><Label>Swiss tournaments</Label></h1>
     <p>Play a different opponent each round. Registration closes when the host starts.</p>
     <form onSubmit={event => {
       event.preventDefault();
@@ -55,7 +56,7 @@ function Results({ room, userId }) {
     <h2>{room.finished ? "Final standings" : room.round_no ? "Live standings" : "Registered players"}</h2>
     {room.finished && <p><b>{winners.length === 1 ? "Winner" : "Joint winners"} · {winners.map(w => w.name).join(", ")}</b></p>}
     <table aria-label="Swiss standings">
-      <thead><tr><th>#</th><th>Player</th><th>Pts</th><th>BH</th><th>Wins</th></tr></thead>
+      <thead><tr><th>#</th><th><Label>Player</Label></th><th>Pts</th><th>BH</th><th>Wins</th></tr></thead>
       <tbody>{room.standings.map(row => <tr key={row.player} className={row.player === userId ? "arena-me" : ""}>
         <td>{room.round_no ? row.place : "–"}</td><td>{row.name}{row.player === userId && " (you)"}</td>
         <td>{row.points}</td><td>{row.buchholz}</td><td>{row.wins}</td>
@@ -193,8 +194,8 @@ export default function SwissPage() {
   const { authReady, userId } = useSettings();
   const { eventId, gameId } = useParams();
   if (!authReady || !userId) return <section className="page-content arena66">
-    <Link to="/community">← Community</Link><h1>Swiss tournaments</h1>
-    <p>{authReady ? "Sign in to join a Swiss tournament." : "Checking account…"}</p>
+    <Link to="/community">← Community</Link><h1><Label>Swiss tournaments</Label></h1>
+    <p><Label>{authReady ? "Sign in to join a Swiss tournament." : "Checking account…"}</Label></p>
   </section>;
   return <Tournament key={userId + (eventId || "")} userId={userId} eventId={eventId} gameId={gameId} />;
 }

@@ -1,3 +1,5 @@
+import { Label } from "../context/Language";
+import { useLanguage } from "../context/useLanguage";
 import { LearnMenu, LearnExtras } from "./LearnExtras";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -35,6 +37,7 @@ async function loadLessons(drafts) {
 }
 
 function Exercise({ lesson, next }) {
+  const { t, language } = useLanguage();
   const { settings } = useSettings();
   const [selected, select] = useState(null);
   const [message, say] = useState("");
@@ -59,7 +62,7 @@ function Exercise({ lesson, next }) {
     choose([]);
     select(null);
     if (!move) return say("That move is illegal. Try another square.");
-    if (move.lan !== lesson.answer_uci) return say(move.san + " is legal. Try another move.");
+    if (move.lan !== lesson.answer_uci) return say({ san: move.san });
     finish(true);
   }
 
@@ -100,20 +103,24 @@ function Exercise({ lesson, next }) {
       <h2>{lesson.title}</h2>
       <p>{lesson.body}</p>
       <strong role="status">{done
-        ? "Lesson complete! " + lesson.san + (lesson.mate ? " is checkmate." : " is correct.")
-        : message || lesson.side + " to move"}</strong>
+        ? language === "hi"
+          ? "पाठ पूरा हुआ! " + lesson.san + (lesson.mate ? " से मात हुई।" : " सही चाल है।")
+          : "Lesson complete! " + lesson.san + (lesson.mate ? " is checkmate." : " is correct.")
+        : message?.san
+          ? message.san + (language === "hi" ? " वैध है। कोई और चाल आज़माएँ।" : " is legal. Try another move.")
+          : t(message || lesson.side + " to move")}</strong>
       {choices.length > 0 && <div>Promote to
         {choices.map(m => <button key={m.lan} onClick={() => check(m)}>
           {{ q: "Queen", r: "Rook", b: "Bishop", n: "Knight" }[m.promotion]}
         </button>)}
-        <button onClick={() => choose([])}>Cancel</button>
+        <button onClick={() => choose([])}><Label>Cancel</Label></button>
       </div>}
       {!done && lesson.hints.slice(0, count).map((hint, i) =>
-        <p key={hint}>Hint {i + 1} · {hint}</p>)}
+        <p key={hint}><Label>Hint</Label> {i + 1} · {hint}</p>)}
       {!done && count < lesson.hints.length &&
-        <button onClick={() => show(count + 1)}>{count ? "Next hint" : "Show hint"}</button>}
-      {done && <button onClick={() => { finish(false); show(0); say(""); }}>Try again</button>}
-      {done && next && <button onClick={next}>Next lesson</button>}
+        <button onClick={() => show(count + 1)}><Label>{count ? "Next hint" : "Show hint"}</Label></button>}
+      {done && <button onClick={() => { finish(false); show(0); say(""); }}><Label>Try again</Label></button>}
+      {done && next && <button onClick={next}><Label>Next lesson</Label></button>}
     </article>
   </div>;
 }
@@ -143,7 +150,7 @@ function AdminNavigation({ userId, drafts }) {
   }
   if (admin === null) return <p role="status">Checking lesson access…</p>;
   return <section className="page-content learn-page">
-    <h1>Learn Chess</h1>
+    <h1><Label>Learn Chess</Label></h1>
     <p>{admin === "error" ? "Could not verify lesson access." : "Only lesson admins can review drafts."}</p>
     <button onClick={() => navigate("/learn")}>Back to published lessons</button>
   </section>;
@@ -158,7 +165,7 @@ export default function LearnPage() {
     return <LearnExtras view={view} />;
   }
   if (authReady && userId) return <AdminNavigation key={userId} userId={userId} drafts={drafts} />;
-  if (drafts && !authReady) return <p>Checking account…</p>;
+  if (drafts && !authReady) return <p><Label>Checking account…</Label></p>;
   if (drafts) return <p>Sign in as a lesson admin to review drafts. <a href="/learn">Back to published lessons</a></p>;
   return <LessonList drafts={false} />;
 }
@@ -175,15 +182,15 @@ function LessonList({ drafts, navigation }) {
   }, [retry, drafts]);
 
   return <section className="page-content learn-page">
-    <h1>Learn Chess</h1>
+    <h1><Label>Learn Chess</Label></h1>
     {!drafts && <LearnMenu view="lessons" />}
     {navigation}
     {drafts && <p>Draft review · {rows?.length || 0} unpublished lessons</p>}
-    {rows === null && <p role="status">Loading lessons…</p>}
-    {rows === false && <p role="alert">Could not load lessons. <button
-      onClick={() => { setRows(null); reload(retry + 1); }}>Retry</button></p>}
+    {rows === null && <p role="status"><Label>Loading lessons…</Label></p>}
+    {rows === false && <p role="alert"><Label>Could not load lessons.</Label> <button
+      onClick={() => { setRows(null); reload(retry + 1); }}><Label>Retry</Label></button></p>}
     {rows?.length === 0 && <p>{drafts ? "No drafts available to this account." : "No lessons available yet."}</p>}
-    {rows?.length > 1 && <label>Lesson <select value={index} onChange={e => pick(Number(e.target.value))}>
+    {rows?.length > 1 && <label><Label>Lesson</Label> <select value={index} onChange={e => pick(Number(e.target.value))}>
       {rows.map((r, i) => <option key={r.id} value={i}>{i + 1}. {r.course} · {r.title}</option>)}
     </select></label>}
     {rows?.[index] && <Exercise key={rows[index].id} lesson={rows[index]}
