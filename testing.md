@@ -1,5 +1,15 @@
 # Chess Website — Automated Testing
 
+### Session 90 release checks · 1 January 2027
+
+- All four focused tablebase tests passed with controlled Lichess responses. They cover a queen win, legal checkmate, cached results, seven pieces, side to move, invalid suggestions, castling rights, network errors, rate limiting and stale responses.
+- To check the public service, open Analysis, paste `7k/8/5K2/6Q1/8/8/8/8 w - - 0 1` into PGN or FEN, choose Load and then Check tablebase. White wins. Qg7 is mate.
+- Full Chromium suite with three workers and an isolated Supabase URL passed 268 of 270 in 4.1 minutes. The two guest profile HTTP checks failed because no REST service was running there. The configured endpoint also failed DNS resolution from the test shell. These HTTP checks remain open.
+- A read-only Supabase permissions query confirmed anonymous SELECT, a public read policy and no anonymous UPDATE privilege on bio. The isolated PostgreSQL profile SQL passed.
+- Chess960 passed 960 starts and 3,840 castling checks. The PWA checks passed for 17 public routes, installability, offline fallback and reconnect. Collection permissions, sharing, replay, puzzles and revocation passed with isolated PostgreSQL and two browsers.
+- Puzzle Battle timed out clicking d2 during the concurrent run. An unchanged standalone rerun passed including private seats, shared clock, mobile, reconnect, three mistakes and timeout.
+- Production build and git diff whitespace checks passed. Oxlint exited successfully with 155 warnings.
+
 ### Session 85 release checks · 31 December 2026
 
 - Full Chromium suite with three workers and an isolated Supabase URL. 250 of 252 tests passed in 3.8 minutes, including all 17 tests for the puzzle review, trainers, position practice and coach.

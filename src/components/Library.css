@@ -1,0 +1,22 @@
+.library { width: 100%; max-width: 980px; margin: auto; box-sizing: border-box; text-align: left; }
+.library, .library-save { overflow-wrap: anywhere; min-width: 0; }
+.library a, .library-save a { color: #ffd178; }
+.lib-tools, .lib-row, .library-save, .library-save form {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-width: 0; max-width: 100%;
+}
+.lib-tools, .lib-row { margin: 14px 0; }
+.lib-row { justify-content: space-between; border: 1px solid #405879; border-radius: 12px; padding: 14px; background: #14233b; text-decoration: none; }
+.lib-open { background: none; border: 0; text-align: left; cursor: pointer; color: #fff; flex: 1 1 220px; min-width: 0; font: inherit; overflow-wrap: anywhere; }
+.lib-open small { display: block; color: #ffd178; margin-top: 6px; }
+.library-save { margin: 10px 0; }
+.library-save form { width: 100%; }
+.library-save small { width: 100%; }
+.library-save :is(select, input, button), .lib-button, .lib-tools input {
+  min-height: 44px; min-width: 0; max-width: 100%; font: inherit; padding: 9px 12px;
+  border-radius: 8px; background: #1e3552; color: #fff; border: 1px solid #526682; box-sizing: border-box;
+}
+.lib-tools input, .library-save :is(input,select) { flex: 1 1 220px; background: #0c182c; }
+.lib-button, .library-save button { cursor: pointer; }
+.lib-button.gold, .library-save > button { color: #14233b; background: #ffd178; font-weight: 600; }
+.library [role=alert], .library-save [role=alert] { color: #ffb6a7; }
+.library button:disabled, .library-save button:disabled { opacity: .55; cursor: default; }

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Chess } from "chess.js";
 import "./OpeningName.css";
 
-import { loadBook } from "../utils/openingBook";
+import { identifyOpening, loadBook } from "../utils/openingBook";
 
 function identify(book, moves, ply, fen, pgn) {
   if (!book || !ply) return null;
@@ -22,11 +22,7 @@ function identify(book, moves, ply, fen, pgn) {
     }
   }
   // Search only the displayed line, never future moves while reviewing.
-  for (let i = Math.min(ply, book.maxPly, history?.length ?? 0) - 1; i >= 0; i--) {
-    const match = lookup(history[i].after);
-    if (match) return match;
-  }
-  return null;
+  return identifyOpening(book, history || [], ply);
 }
 
 export default function OpeningName({ moves, ply, fen, pgn }) {

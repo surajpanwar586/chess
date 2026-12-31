@@ -15,7 +15,39 @@ const classics = [
   },
 ];
 
-export default function PracticeSources({ load }) {
+// Short main lines let players step through the opening as well as play it.
+const openings = [
+  { name: "Alekhine Defense", eco: "B02", moves: "1. e4 Nf6" },
+  { name: "Benko Gambit", eco: "A57", moves: "1. d4 Nf6 2. c4 c5 3. d5 b5" },
+  { name: "Bird Opening", eco: "A02", moves: "1. f4" },
+  { name: "Caro-Kann Defense", eco: "B10", moves: "1. e4 c6" },
+  { name: "Catalan Opening", eco: "E00", moves: "1. d4 Nf6 2. c4 e6 3. g3" },
+  { name: "Dutch Defense", eco: "A80", moves: "1. d4 f5" },
+  { name: "English Opening", eco: "A10", moves: "1. c4" },
+  { name: "French Defense", eco: "C00", moves: "1. e4 e6" },
+  { name: "Grünfeld Defense", eco: "D80", moves: "1. d4 Nf6 2. c4 g6 3. Nc3 d5" },
+  { name: "Italian Game", eco: "C50", moves: "1. e4 e5 2. Nf3 Nc6 3. Bc4" },
+  { name: "King's Gambit", eco: "C30", moves: "1. e4 e5 2. f4" },
+  { name: "King's Indian Defense", eco: "E61", moves: "1. d4 Nf6 2. c4 g6 3. Nc3" },
+  { name: "London System", eco: "A48", moves: "1. d4 Nf6 2. Nf3 g6 3. Bf4" },
+  { name: "Modern Defense", eco: "B06", moves: "1. e4 g6" },
+  { name: "Nimzo-Indian Defense", eco: "E20", moves: "1. d4 Nf6 2. c4 e6 3. Nc3 Bb4" },
+  { name: "Nimzo-Larsen Attack", eco: "A01", moves: "1. b3" },
+  { name: "Petrov's Defense", eco: "C42", moves: "1. e4 e5 2. Nf3 Nf6" },
+  { name: "Pirc Defense", eco: "B07", moves: "1. e4 d6 2. d4 Nf6 3. Nc3 g6" },
+  { name: "Queen's Gambit", eco: "D06", moves: "1. d4 d5 2. c4" },
+  { name: "Queen's Gambit Accepted", eco: "D20", moves: "1. d4 d5 2. c4 dxc4" },
+  { name: "Queen's Gambit Declined", eco: "D30", moves: "1. d4 d5 2. c4 e6" },
+  { name: "Réti Opening", eco: "A09", moves: "1. Nf3 d5 2. c4" },
+  { name: "Ruy Lopez", eco: "C60", moves: "1. e4 e5 2. Nf3 Nc6 3. Bb5" },
+  { name: "Scandinavian Defense", eco: "B01", moves: "1. e4 d5" },
+  { name: "Scotch Game", eco: "C44", moves: "1. e4 e5 2. Nf3 Nc6 3. d4" },
+  { name: "Sicilian Defense", eco: "B20", moves: "1. e4 c5" },
+  { name: "Slav Defense", eco: "D10", moves: "1. d4 d5 2. c4 c6" },
+  { name: "Vienna Game", eco: "C25", moves: "1. e4 e5 2. Nc3" },
+];
+
+export default function PracticeSources({ load, opening }) {
   const { t } = useLanguage();
   const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(30);
@@ -31,6 +63,14 @@ export default function PracticeSources({ load }) {
     }}>
       <option value="" disabled><Label>Choose a classic game</Label></option>
       {classics.map((game, index) => <option key={game.name} value={index}>{game.name}</option>)}
+    </select>
+    <select aria-label={t("Choose an opening")} value={opening ?? ""} onChange={event => {
+      const choice = openings.find(item => item.name === event.target.value);
+      load({ ...parseStudy(choice.moves), opening: choice.name });
+      setQuery("");
+    }}>
+      <option value="" disabled><Label>Choose an opening</Label></option>
+      {openings.map(item => <option key={item.name} value={item.name}>{item.name} · {item.eco}</option>)}
     </select>
     <input type="search" placeholder={t("Search openings by name or ECO")}
       aria-label={t("Search openings by name or ECO")} value={query}

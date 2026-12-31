@@ -1,8 +1,18 @@
 # PROJECT.md
 
-## Current checkpoint · Session 85 of 115 (73.91%)
+## Current checkpoint · Session 90 of 115 (78.26%)
 
-Sessions 81–85 cover puzzle battles, custom puzzles and archives, Vision, Solo chess, position practice, new bots and coach mode. Session 86 is the opening explorer. Continue with focused tests after each session. The next full regression, documentation and GitHub release checkpoint is Session 90.
+The Sessions 86–90 release includes eight Stockfish difficulty levels from Beginner (400) to Maximum. Next is Session 91, simple explanations of mistakes such as leaving a piece undefended. Run focused checks each session and the next full regression and GitHub release at Session 95.
+
+Session 90 adds an endgame tablebase to Analysis for seven or fewer pieces. Load a FEN or replay an ending, then choose Check tablebase. Only the displayed position goes to Lichess. Try the suggested move to explore it. Checkmate and drawn positions are handled locally. Positions with castling rights cannot be queried.
+
+Session 89 added Player insights under Profile and Game archive. Each view counts finished online games by opening family, colour, local creation time or estimated final phase. Expand a row for replay links. Eight focused tests passed with simulated account history.
+
+Session 86 added the opening explorer. The Analysis board shows outcomes from 159 selected master games and the signed-in player's latest 100 finished online games with moves. Pick a popular opening or search by name or ECO.
+
+Session 87 added Game archive under Profile and Analysis. Search selected master games or your completed online games by player, opening or ECO, result and date. Replay a game and open the displayed position in Analysis. All eight focused archive and explorer tests passed, including simulated account data.
+
+Session 88 added My library under Profile and Game archive. Signed-in players can save finished games, master games and untimed puzzles to private collections. Read-only links include future additions until revoked. The study_collections migration is installed on Supabase. Both internal tables deliberately deny direct access and have RLS enabled without policies. The isolated PostgreSQL and two-browser checks in scripts/check-study-collections.mjs passed, as did seven archive and puzzle tests. A valid shared link still needs a live owner and guest check.
 
 The chronological notes below include older progress counts and next steps. Use this checkpoint for the current plan.
 

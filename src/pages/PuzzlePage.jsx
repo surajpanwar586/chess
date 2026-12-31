@@ -10,6 +10,7 @@ import { useSettings } from "../context/useSettings";
 import "./PuzzlePage.css";
 import PuzzleBattle from "./PuzzleBattle";
 import PuzzleTrainers from "./PuzzleTrainers";
+import SaveToLibrary from "../components/SaveToLibrary";
 import { rememberMiss } from "../utils/guestPuzzleMisses";
 import { PuzzleReview, RatingRange } from "./PuzzleReview";
 import { useSearchParams } from "react-router-dom";
@@ -28,7 +29,7 @@ async function request(body) {
   return data;
 }
 
-function Practice({ puzzle, onSolve, account, setChecking, onTimed }) {
+export function Practice({ puzzle, onSolve, account, setChecking, onTimed, inLibrary = false }) {
   const [outcome, setOutcome] = useState(null);
   const { settings } = useSettings();
   const [fen, setFen] = useState(puzzle.fen);
@@ -166,6 +167,7 @@ function Practice({ puzzle, onSolve, account, setChecking, onTimed }) {
         )}
         <h2><Label>{done ? "Puzzle solved" : side === "white" ? "Play as White" : "Play as Black"}</Label></h2>
         <p role="status"><Label>{message}</Label></p>
+        {!inLibrary && !onTimed && !puzzle.timed && <SaveToLibrary kind="puzzle" source={puzzle.id} />}
         {promotion && <div className="pz-promote">
           {promotion.map(m => <button key={m.lan} onClick={() => submit(m.lan)}>
             {({ q:"Queen", r:"Rook", b:"Bishop", n:"Knight" })[m.promotion]}

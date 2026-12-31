@@ -18,7 +18,7 @@ test.describe("Google Authentication", () => {
   test("Guest users can access Computer mode", async ({ page }) => {
     await page.goto("/play/computer");
 
-    await expect(page.locator(".bot-card")).toHaveCount(6);
+    await expect(page.locator(".bot-card")).toHaveCount(8);
   });
 
   test("Google sign-in button is visible on mobile", async ({ page }) => {

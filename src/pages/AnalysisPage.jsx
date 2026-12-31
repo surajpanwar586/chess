@@ -11,6 +11,8 @@ import { checkPosition, draftFrom, editorFen, parseStudy, snapshot } from "../ut
 import EvaluationBar from "../components/EvaluationBar";
 import ChessBoard from "../components/ChessBoard";
 import PracticeSources from "../components/PracticeSources";
+import OpeningExplorer from "../components/OpeningExplorer";
+import Tablebase from "../components/Tablebase";
 import { bots } from "../utils/bots";
 import "./AnalysisPage.css";
 
@@ -89,7 +91,7 @@ function Editor({ fen, apply, cancel }) {
 export default function AnalysisPage() {
   const { t } = useLanguage();
   const { state } = useLocation();
-  const { settings } = useSettings();
+  const { settings, userId } = useSettings();
   const theme = boardThemes[settings?.boardTheme] || boardThemes.green;
   const [study, setStudy] = useState(() => {
     try {
@@ -101,8 +103,9 @@ export default function AnalysisPage() {
   const [ply, setPly] = useState(() => Number.isInteger(state?.ply) ?
     Math.max(0, Math.min(state.ply, study.moves.length)) : 0);
   const [editing, setEditing] = useState(false);
+  const [original, setOriginal] = useState(null);
   const [practice, setPractice] = useState(null);
-  const [bot, setBot] = useState(bots[2]);
+  const [bot, setBot] = useState(bots.find(item => item.id === "intermediate"));
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [flipped, setFlipped] = useState(false);
@@ -114,6 +117,7 @@ export default function AnalysisPage() {
   const orientation = flipped ? "black" : "white";
 
   function load(next, index = next.moves.length) {
+    setOriginal(null);
     setStudy(next);
     setPly(index);
     setEditing(false);
@@ -121,11 +125,25 @@ export default function AnalysisPage() {
     setSuggestion(null);
   }
 
+  function explore(san) {
+    if (moves[ply]?.san === san) {
+      setPly(ply + 1);
+      return;
+    }
+    const branch = new Chess(study.start);
+    for (const move of moves.slice(0, ply)) branch.move(move.san);
+    branch.move(san);
+    if (!original) setOriginal({ study, ply });
+    setStudy(snapshot(branch));
+    setPly(ply + 1);
+    setSuggestion(null);
+  }
+
   if (practice) return (
     <section className="page-content">
       <div className="computer-game-header">
         <span><Label>You:</Label> <Label>{practice === "w" ? "White" : "Black"}</Label>
-          {" · "}<Label>Opponent:</Label> <Label>{bot.name}</Label></span>
+          {" · "}<Label>Opponent:</Label> <Label>{bot.name}</Label> · <Label>{bot.strength}</Label></span>
         <button className="primary-button" onClick={() => setPractice(null)}>
           <Label>Return to analysis</Label>
         </button>
@@ -138,6 +156,7 @@ export default function AnalysisPage() {
     <section className="page-content study">
       <Link to="/play"><Label>← Back to Play</Label></Link>
       <h1><Label>Analysis board</Label></h1>
+      <Link className="history-entry" to="/archive"><Label>Game archive</Label></Link>
       {editing ? <Editor fen={fen} apply={load} cancel={() => setEditing(false)} /> :
         <div className="study-grid">
           <div>
@@ -160,11 +179,14 @@ export default function AnalysisPage() {
               gameOver={position.isGameOver()} onSuggestion={setSuggestion} />}
           </div>
           <div className="study-panel">
+            <Tablebase key={fen} position={position} play={explore} />
+            <OpeningExplorer key={userId || "guest"} userId={userId} fen={position.fen()} play={explore}
+              restore={original ? () => load(original.study, original.ply) : null} />
             <h2><Label>Practice from here</Label></h2>
-            <PracticeSources load={load} />
+            <PracticeSources load={load} opening={study.opening} />
             <select aria-label={t("Practice opponent")} value={bot.id}
               onChange={e => setBot(bots.find(item => item.id === e.target.value))}>
-              {bots.map(item => <option key={item.id} value={item.id}>{t(item.name)} · {t(item.difficulty)}</option>)}
+              {bots.map(item => <option key={item.id} value={item.id}>{t(item.name)} · {t(item.strength)}</option>)}
             </select>
             {position.isGameOver() ? <p><Label>Choose an earlier move to practice.</Label></p> :
               <div className="study-actions">

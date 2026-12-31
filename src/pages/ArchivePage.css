@@ -1,0 +1,20 @@
+.archive { width: 100%; max-width: 1100px; margin: auto; box-sizing: border-box; }
+.archive button[aria-pressed=true] { background: #ffd178; color: #10223e; font-weight: 700; }
+.archive .gh-game { width: 100%; text-align: left; grid-template-columns: 96px minmax(0,1fr) minmax(0,1fr) auto; }
+.archive .gh-result { color: #ffd178; background: #233958; font-variant-numeric: tabular-nums; }
+.archive .gh-open { color: #ffd178; font-weight: 600; }
+.archive-fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px;
+  align-items: end; background: #14233b; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+.archive-fields label { display: grid; gap: 6px; color: #ebf2ff; font-size: 14px; min-width: 0; }
+.archive-fields input, .archive-fields select { font: inherit; font-size: 16px; color-scheme: dark;
+  background: #0b172a; color: white; border: 1px solid #526682; border-radius: 8px;
+  width: 100%; min-width: 0; box-sizing: border-box; padding: 9px; min-height: 44px; }
+.archive :focus-visible { outline: 3px solid #ffd178; outline-offset: 2px; }
+@media (max-width: 900px) {
+  .archive-fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .archive .gh-game { grid-template-columns: 84px minmax(0,1fr); }
+}
+@media (max-width: 540px) {
+  .archive-fields { grid-template-columns: minmax(0,1fr); padding: 12px; gap: 8px; }
+  .archive .gh-game { grid-template-columns: 70px minmax(0,1fr); font-size: 14px; }
+}

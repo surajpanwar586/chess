@@ -1,5 +1,14 @@
 // Generated from the CC0 Lichess collection by scripts/build-openings.mjs.
 let pending;
+export function identifyOpening(book, moves, ply = moves.length) {
+  if (!book) return null;
+  for (let i = Math.min(ply, book.maxPly, moves.length) - 1; i >= 0; i--) {
+    const match = book.positions[moves[i].after.split(" ", 4).join(" ")];
+    if (match) return match;
+  }
+  return null;
+}
+
 export function loadBook() {
   if (!pending) {
     pending = fetch("/openings.json")

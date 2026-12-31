@@ -32,10 +32,10 @@ test("Local chess game loads", async ({ page }) => {
   ).toBeEnabled();
 });
 
-test("Six computer opponents are available", async ({ page }) => {
+test("Eight computer opponents are available", async ({ page }) => {
   await page.goto("/play/computer");
 
-  await expect(page.locator(".bot-card")).toHaveCount(6);
+  await expect(page.locator(".bot-card")).toHaveCount(8);
 
   await expect(
     page.getByRole("button", { name: "Start Game" })

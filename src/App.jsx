@@ -32,6 +32,9 @@ const ComputerPage = lazy(() => import("./pages/ComputerPage"));
 const OnlinePage = lazy(() => import("./pages/OnlinePage"));
 const WatchPage = lazy(() => import("./pages/WatchPage"));
 const HistoryPage = lazy(() => import("./pages/HistoryPage"));
+const ArchivePage = lazy(() => import("./pages/ArchivePage"));
+const LibraryPage = lazy(() => import("./pages/LibraryPage"));
+const InsightsPage = lazy(() => import("./pages/InsightsPage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const AnalysisPage = lazy(() => import("./pages/AnalysisPage"));
 const PuzzlePage = lazy(() => import("./pages/PuzzlePage"));
@@ -107,6 +110,9 @@ function Layout() {
             <Route path="/" element={<PageContent title="Home" />} />
             <Route path="/play" element={<PageContent title="Play" />} />
             <Route path="/analysis" element={<AnalysisPage />} />
+            <Route path="/archive" element={<ArchivePage />} />
+            <Route path="/library/:collectionId?" element={<LibraryPage />} />
+            <Route path="/profile/insights" element={<InsightsPage />} />
             <Route path="/play/computer" element={<ComputerPage />} />
             <Route path="/play/daily" element={<DailyPage />} />
             <Route path="/play/960" element={<Chess960Page />} />
@@ -120,6 +126,9 @@ function Layout() {
             <Route path="/admin" element={<AdminPage />} />
             <Route path="/beta" element={<BetaPage />} />
             <Route path="/profile" element={<>
+              <Link className="history-entry" to="/archive"><Label>Game archive</Label></Link>{" "}
+              <Link className="history-entry" to="/library">My library</Link>{" "}
+              <Link className="history-entry" to="/profile/insights"><Label>Player insights</Label></Link>{" "}
               {userId && <Link className="history-entry" to="/profile/history"><Label>Game history →</Label></Link>}
               <ProfilePage />
               {userId && <Link className="history-entry" to="/delete-account"><Label>Delete My Account</Label></Link>}

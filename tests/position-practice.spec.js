@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { Chess } from "chess.js";
+import { readFileSync } from "node:fs";
 
 const click = (page, name) => page.getByRole("button", { name, exact: true }).click();
 const square = (page, name) => page.locator('[data-square="' + name + '"]');
@@ -60,6 +61,32 @@ test("both classics support move selection and exclude checkmate starts", async 
     await expect(page.locator(".chess-game-layout")).toBeVisible();
     await click(page, "Return to analysis");
   }
+});
+
+test("choose any listed opening without typing and practice the displayed position", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  const book = JSON.parse(readFileSync("public/openings.json", "utf8")).positions;
+  const picker = page.getByLabel("Choose an opening", { exact: true });
+  const choices = await picker.locator("option:enabled").allTextContents();
+  expect(choices).toHaveLength(28);
+  for (const label of choices) {
+    const [name, eco] = label.split(" · ");
+    await picker.selectOption(name);
+    await expect(picker).toHaveValue(name);
+    const fen = await page.locator(".study-panel code").innerText();
+    expect(book[fen.split(" ", 4).join(" ")], name).toEqual([eco, name]);
+  }
+  await picker.selectOption("Italian Game");
+  await expect(page.locator(".study-moves button")).toHaveCount(5);
+  await click(page, "Previous");
+  await click(page, "Next");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await click(page, "Play Black");
+  await expect(square(page, "c4").locator("img")).toHaveCount(1);
+  await click(page, "Return to analysis");
+  await expect(picker).toHaveValue("Italian Game");
+  await page.getByLabel("Choose a classic game").selectOption("0");
+  await expect(picker).toHaveValue("");
 });
 
 test("opening search and position editor work at phone width", async ({ page }) => {

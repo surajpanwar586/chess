@@ -76,6 +76,18 @@ export class StockfishEngine {
     return true;
   }
 
+  playOpponent(fen, search) {
+    if (!this.ready || this.busy) return false;
+    this.send("setoption name UCI_LimitStrength value " + Boolean(search.elo));
+    if (search.elo) this.send("setoption name UCI_Elo value " + search.elo);
+    else this.setSkillLevel(20);
+    this.send("setoption name MultiPV value " + (search.lines || 1));
+    this.busy = true;
+    this.send("position fen " + fen);
+    this.send(search.lines ? "go depth " + search.depth : "go movetime " + search.time);
+    return true;
+  }
+
   calculateBestMove(fen, depth = 15) {
     if (!this.ready || this.busy) return false;
 

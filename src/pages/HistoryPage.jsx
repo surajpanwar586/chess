@@ -9,13 +9,14 @@ import { boardThemes } from "../utils/boardThemes";
 import { createCustomPieces } from "../utils/pieceThemes";
 import { pageSize, readHistory, replayMoves } from "../utils/gameHistory";
 import { downloadPGN } from "../utils/pgnExport";
+import SaveToLibrary from "../components/SaveToLibrary";
 
 const root = "/profile/history";
 const modes = ["Rated", "Casual"];
 const outcomes = ["Win", "Loss", "Draw"];
 const dates = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 
-function Replay({ game }) {
+export function Replay({ game, inLibrary = false }) {
   const { settings } = useSettings();
   const moves = useMemo(() => replayMoves(game), [game]);
   const [ply, setPly] = useState(0);
@@ -39,8 +40,13 @@ function Replay({ game }) {
     <>
       <h1><Label>Game replay</Label></h1>
       {moves && <OpeningName moves={moves} ply={ply} />}
-      <h2>{game.outcome} vs <bdi>{game.opponent}</bdi></h2>
-      <p>{game.rated ? "Rated" : "Casual"} · {game.control} · You played {game.side} · {dates.format(new Date(game.created_at))}</p>
+      {game.white ? <>
+        <h2><bdi>{game.white}</bdi> vs <bdi>{game.black}</bdi></h2>
+        <p>{game.date.split("-?")[0]} · {game.opening || "Unclassified"}</p>
+      </> : <>
+        <h2>{game.outcome} vs <bdi>{game.opponent}</bdi></h2>
+        <p>{game.rated ? "Rated" : "Casual"} · {game.control} · You played {game.side} · {dates.format(new Date(game.created_at))}</p>
+      </>}
       <div className="gh-replay">
         <div>
           <div inert={true} className="gh-board">
@@ -65,7 +71,7 @@ function Replay({ game }) {
           </div>
         </div>
         <div className="gh-detail">
-          <strong>{game.result} · {game.end_reason?.replaceAll("_", " ")}</strong>
+          <strong>{game.result}{game.end_reason && " · " + game.end_reason.replaceAll("_", " ")}</strong>
           <p role="status">{!moves ? "Move history unavailable. Showing the saved final position."
             : !last ? "Game ended before the first move."
             : move ? `${ply} / ${last} · ${move.san}` : "Starting position"}</p>
@@ -80,7 +86,10 @@ function Replay({ game }) {
           </div>
           <div className="gh-tools">
             <button onClick={() => setFlipped(!flipped)}><Label>Flip board</Label></button>
+            {last > 0 && <Link className="history-entry" to="/analysis" state={{ pgn: game.pgn, ply }}><Label>Analysis board</Label></Link>}
             {game.pgn?.trim() && <button onClick={() => downloadPGN(game.pgn)}><Label>Download PGN</Label></button>}
+            {!inLibrary && last > 0 && <SaveToLibrary source={String(game.id)}
+              kind={String(game.id).startsWith("master-") ? "master" : "game"} />}
           </div>
         </div>
       </div>
@@ -158,6 +167,7 @@ export default function HistoryPage() {
           {!gameId && (
             <>
               <h1><Label>Game history</Label></h1>
+              <Link className="history-entry" to="/archive?mine=1"><Label>Search game archive</Label></Link>
               <div className="gh-tools">
                 <select aria-label="Game mode" value={mode} onChange={(e) => change("mode", e.target.value)}>
                   <option value=""><Label>All modes</Label></option>

@@ -3,11 +3,15 @@ import { test, expect } from "@playwright/test";
 test("Each bot has a name, portrait and visible level on a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/play/computer");
-  await expect(page.locator(".bot-card h3")).toHaveText(["Pip", "Bindi", "Neel", "Kesar", "Tej", "Vajra"]);
-  await expect(page.locator(".bot-card svg.bot-avatar")).toHaveCount(6);
-  await expect(page.locator(".bot-difficulty").last()).toContainText("Master");
+  await expect(page.locator(".bot-card h3")).toHaveText([
+    "Beginner", "Novice", "Intermediate", "Hard", "Expert", "Master", "Grandmaster", "Stockfish",
+  ]);
+  await expect(page.locator(".bot-difficulty")).toHaveText([
+    "400", "800", "1200", "1600", "2000", "2400", "2800", "Maximum",
+  ]);
+  await expect(page.locator(".bot-card svg.bot-avatar")).toHaveCount(8);
   await page.locator(".bot-card").last().click();
-  await expect(page.locator(".selected-bot-info")).toContainText("Vajra");
+  await expect(page.locator(".selected-bot-info")).toContainText("Stockfish · Maximum");
   await expect(page.locator(".bot-card").last()).toHaveAttribute("aria-pressed", "true");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
@@ -165,7 +169,7 @@ test("Player can change computer opponent", async ({ page }) => {
 
   await expect(
     page.locator(".bot-card")
-  ).toHaveCount(6);
+  ).toHaveCount(8);
 
   await expect(
     page.getByRole("button", {

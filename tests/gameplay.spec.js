@@ -277,7 +277,7 @@ test("PGN includes computer opponent name", async ({ page }) => {
 
   expect(pgn).toContain('[Event "Computer Game"]');
   expect(pgn).toContain('[White "Player"]');
-  expect(pgn).toContain('[Black "Pip"]');
+  expect(pgn).toContain('[Black "Beginner (400)"]');
 });
 
 test.describe("Mobile PGN export", () => {

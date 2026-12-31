@@ -1,6 +1,6 @@
 import { Label } from "../context/Language";
 import { useLanguage } from "../context/useLanguage";
-import { choosePracticeMove } from "../utils/practiceMoves";
+import { choosePracticeMove, practiceSearch, recordVariation } from "../utils/practiceMoves";
 import { coachWarning } from "../utils/coach";
 import CoachWarning from "./CoachWarning";
 import OpeningName from "./OpeningName";
@@ -60,8 +60,7 @@ function ScopedChessBoard({
   const computerMode = mode === "computer";
   const [coach, setCoach] = useState(false);
   const [warning, setWarning] = useState(null);
-  const botSkill = bot?.skill ?? 20;
-  const botDepth = bot?.depth ?? 15;
+  const botRating = bot?.rating ?? 3200;
   const botName = bot?.name ?? "Stockfish";
   const [engineError, setEngineError] = useState("");
   const [gameVersion, setGameVersion] = useState(0);
@@ -400,39 +399,20 @@ useEffect(() => {
   setEngineError("");
   try {
     cancelSearch.current = cleanup;
-    const practiceMove = choosePracticeMove(game.current, botId);
-    if (practiceMove) {
-      timeout = setTimeout(() => {
-        if (!active || game.current.fen() !== fen) {
-          cleanup();
-          return;
-        }
-        const { from, to, promotion: piece } = practiceMove;
-        if (!makeMove(from, to, piece)) {
-          fail("Computer could not play. Restart to retry.");
-          return;
-        }
-        cleanup();
-      }, 650);
-      return cleanup;
-    }
-
+    const search = practiceSearch(botRating);
+    const variations = { depth: 0, moves: new Map() };
     engine = new StockfishEngine();
     timeout = setTimeout(() => fail("Engine timed out. Restart to retry."), 30000);
     unsubscribe = engine.subscribe((message) => {
       if (!active) return;
-      if (message === "readyok") {
-  if (!engine.setSkillLevel(botSkill)) {
-    fail("Engine could not set difficulty.");
-    return;
-  }
-
-  if (!engine.calculateBestMove(fen, botDepth)) {
-    fail("Engine could not start search.");
-  }
-}
+      if (message === "readyok" && !engine.playOpponent(fen, search)) {
+        fail("Engine could not start search.");
+        return;
+      }
+      if (search.lines && message.startsWith("info depth")) recordVariation(variations, message);
       if (message.startsWith("bestmove")) {
-        const uci = message.split(/\s+/)[1] || "";
+        const best = message.split(/\s+/)[1] || "";
+        const uci = choosePracticeMove(search, variations, best);
         if (game.current.fen() !== fen) { cleanup(); return; }
         if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci) ||
             !makeMove(uci.slice(0, 2), uci.slice(2, 4), uci[4])) {
@@ -454,8 +434,7 @@ useEffect(() => {
   gameVersion,
   playerColor,
   botId,
-  botSkill,
-  botDepth
+  botRating
 ]);
 function clearHint() {
   cancelHint.current?.();
@@ -619,7 +598,7 @@ function exportPGN() {
     game: game.current,
     computerMode,
     playerColor,
-    botName,
+    botName: bot ? `${bot.name} (${bot.strength})` : botName,
     resignedColor,
   });
 

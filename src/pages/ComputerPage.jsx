@@ -2,7 +2,7 @@ import { Label } from "../context/Language";
 import { Link } from "react-router-dom";
 import { useRef, useState } from "react";
 import ChessBoard from "../components/ChessBoard";
-import { bots } from "../utils/bots";
+import { bots, savedOpponent } from "../utils/bots";
 import BotPortrait from "../components/BotPortrait";
 import { Chess } from "chess.js";
 import { useSettings } from "../context/useSettings";
@@ -24,12 +24,11 @@ function ScopedComputerPage({ storageKey }) {
   const page = useRef(null);
   const [resume] = useState(() => {
     const saved = readSavedGame(storageKey, "computer");
-    const bot = saved && bots.find((item) => item.id === saved.botId);
+    const bot = saved && savedOpponent(saved.botId);
     return bot ? { ...saved, bot } : null;
   });
   const [playerColor, setPlayerColor] = useState(resume?.playerColor ?? null);
   const [selectedBot, setSelectedBot] = useState(resume?.bot ?? bots[0]);
-  const [expanded, setExpanded] = useState(!!resume?.bot.base);
   const [chosenColor, setChosenColor] = useState(resume?.playerColor ?? "w");
   const [initialGame, setInitialGame] = useState(resume?.game ?? null);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -69,15 +68,16 @@ function ScopedComputerPage({ storageKey }) {
 
       {!playerColor ? (
         <div className="computer-setup">
-          <Link to="/analysis"><Label>Practice from a position</Label></Link>
+          <Link to="/analysis"><Label>Opening explorer</Label> · <Label>Practice from a position</Label></Link>
           {saveFailed && (
             <p role="alert">Unable to clear the previous game from this browser.</p>
           )}
 
           <h2><Label>Choose your opponent</Label></h2>
+          <p><Label>Ratings are estimates. Stockfish plays at full strength on the highest level.</Label></p>
 
           <div className="bot-grid">
-            {(expanded ? bots : bots.slice(0, 6)).map((bot) => (
+            {bots.map((bot) => (
               <button
                 key={bot.id}
                 className={`bot-card ${
@@ -90,21 +90,16 @@ function ScopedComputerPage({ storageKey }) {
 
                 <h3><Label>{bot.name}</Label></h3>
 
-                <span className="bot-difficulty">
-                  <Label>{bot.level}</Label> · <Label>{bot.difficulty}</Label>
+                <span className="bot-difficulty"><Label>{bot.strength}</Label></span>
+                <span className="bot-strength" aria-hidden="true">
+                  <span style={{ width: (bot.level / bots.length * 100) + "%" }} />
                 </span>
-
-                <p><Label>{bot.description}</Label></p>
               </button>
             ))}
           </div>
 
-          <button className="primary-button" aria-expanded={expanded}
-            onClick={() => setExpanded(!expanded)}>
-            <Label>{expanded ? "Fewer bots" : "More bots"}</Label> {expanded ? "−" : "+12"}
-          </button>
           <div className="selected-bot-info">
-            <Label>Selected opponent:</Label> <Label>{selectedBot.name}</Label>
+            <Label>Selected opponent:</Label> <Label>{selectedBot.name}</Label> · <Label>{selectedBot.strength}</Label>
           </div>
 
           <h2><Label>Choose your colour</Label></h2>
@@ -154,7 +149,7 @@ function ScopedComputerPage({ storageKey }) {
               {" | "}
               <Label>Opponent:</Label> <Label>{selectedBot.name}</Label>
               {" — "}
-              <Label>{selectedBot.difficulty}</Label>
+              <Label>{selectedBot.strength}</Label>
             </span>
 
             <button

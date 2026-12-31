@@ -144,7 +144,7 @@ test("Home Play Computer button opens bot selection", async ({ page }) => {
 
   await expect(
     page.locator(".bot-card")
-  ).toHaveCount(6);
+  ).toHaveCount(8);
 
   await expect(
     page.getByRole("button", {

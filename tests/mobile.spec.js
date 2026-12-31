@@ -215,7 +215,7 @@ test("Computer game works on mobile", async ({ page }) => {
 
   await expect(
     page.locator(".bot-card")
-  ).toHaveCount(6);
+  ).toHaveCount(8);
 
   await page.locator(".bot-card").first().tap();
 

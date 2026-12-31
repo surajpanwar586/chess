@@ -94,3 +94,15 @@ npm run build-single-lite
 
 The source archive includes the engine source,
 build scripts, author credits and GPL v3 licence.
+
+## Opening explorer and game archive
+
+The Masters sample uses the move records and results from two CC0 1.0 files in
+[Brian Erdelyi's ChessPGN collection](https://github.com/brianerdelyi/ChessPGN/tree/d5931a52bb673bcf2f0bd22f1933f6a1fa773dc9).
+The files are “Life and Games of Mikhail Tal.pgn” and “My Memorable 60.pgn”.
+The index excludes annotations and combines duplicate move sequences. These
+159 selected games describe this sample only. They do not represent all master play.
+The archive includes factual game tags and main-line moves from the same sample.
+Opening names and ECO codes come from the site's opening book.
+
+Rebuild with `node scripts/build-master-explorer.mjs "Life and Games of Mikhail Tal.pgn" "My Memorable 60.pgn"`.
