@@ -1,5 +1,16 @@
 # Chess Website — Automated Testing
 
+### Session 85 release checks · 31 December 2026
+
+- Full Chromium suite with three workers and an isolated Supabase URL. 250 of 252 tests passed in 3.8 minutes, including all 17 tests for the puzzle review, trainers, position practice and coach.
+- The two guest REST checks in tests/profiles.spec.js need a reachable Supabase endpoint. The isolated browser run has no REST service. A separate read-only request using the configured project endpoint failed DNS resolution (ENOTFOUND). The REST response and permission error code remain unverified.
+- A separate disposable PostgreSQL 17 cluster passed scripts/verify-profile-save.sql with fictitious users. This verifies profile permissions at the database level. Rerun the HTTP checks against a reachable test project.
+- scripts/check-puzzle-battle.mjs passed for two clients, shared clock, private seats, stale moves, reconnect, mobile layout, three mistakes and timeout. The puzzle library checks passed for ranges, themes, history, pagination and private retries.
+- All 12 Solo chess positions were solvable. Vision and Solo chess passed score, account separation, reload, blocked storage and Hindi phone layout checks. All 3,865 opening positions passed position validation. The position practice checks covered both classic games, Black starting at move 19, Stockfish, restart, return to analysis, mobile editing and saved-game isolation.
+- tests/coach.spec.js covers 18 opponents, playing styles, resuming a new opponent, queen loss, a legal checking escape, an even queen trade, mate in one, cancel, hint and explicit override.
+- Production build passed. PWA checks passed for 17 routes, installation, icons, offline fallback and reconnect. Chess960 passed 960 unique layouts and 3,840 castling checks. Project lint reported 155 warnings and zero errors. Focused lint for the new coach, bots and picker passed.
+- After publication, verify Cloudflare deployment, the live guest experience and two signed-in players in a battle. Keep the launch review items open until independently confirmed.
+
 ## Testing Framework
 
 - Playwright
@@ -1094,7 +1105,7 @@ Next scheduled full regression and production build are in Session 53.
 - **56.** The Supabase access test passed and rolled back its temporary data. Admin writes succeeded. Player writes and self-promotion were blocked. Guests could read published content only. Lesson admin membership was verified separately. All 210 Playwright tests passed in 7.5 minutes. The production build passed with a bundle size warning.
 - **57.** Supabase returned the published Back-rank mate lesson. The local site showed completion after Ra8#. The user confirmed the corrected apostrophes. Isolated browser tests at widths of 375 and 1250 pixels used a simulated Supabase connection to check hints, Ra4 feedback, Ra8# and replay. The Session 56 regression run predates this lesson.
 
-Full regression tests, production builds and documentation updates now run together every five sessions.
+Run only tests specific to each session's changes. At Session 85 and every five sessions thereafter, also run full regression, build, update documentation, push to GitHub and verify Cloudflare.
 
 ## Sessions 58-62 - Regression and feature checks
 
@@ -1154,3 +1165,27 @@ Repeat the browser suite with npm run test:e2e, build with npm run build, and ru
 - The owner confirmed live email delivery and successful sign-in. Mocked browser checks covered expiry, retry, credential clearing, reload and logout. Production build, 17 route documents, PWA checks, 960 starts and 3,840 castling cases passed.
 - PostgreSQL 17 with two synthetic accounts verified request ownership, guest denial, direct write denial, duplicate rejection, confirmation, withdrawal and account preservation. Live grants and the owner policy were verified after the support migration.
 - Supabase reported 31 tables with RLS and no policy, two anonymous and 29 authenticated privileged function warnings and a leaked password protection warning. The anonymous entries are chess_leaderboard and rls_auto_enable. Keep the function authorization review open. No grants were broadly removed.
+
+### Session 81 — 31 December 2026
+
+- Run node scripts/check-puzzle-battle.mjs with PostgreSQL 17 tools on PATH and Playwright Chromium available. The script uses a disposable local database, synthetic accounts and puzzles, and two browser contexts. Browser requests for the battle RPC run the migration's SQL locally through a test adapter.
+- Passed on desktop and 360px mobile. Both players scored, saw the other score and finished with the same 2–1 result. Checks covered invitation expiry, restricted accounts, countdown, a third player, duplicate moves, reloading mid-puzzle, three mistakes and a simulated clock expiry. Build and targeted lint passed.
+- Verified live RLS, no direct table permissions for guests or players, no guest RPC access and authenticated RPC access. The two additional advisor findings reflect the private table without policies and the authenticated security-definer function. Two real accounts have not played on production.
+
+### Session 82 checkpoint - 31 December 2026
+
+- Chromium, two workers, isolated Supabase address, 4.0 minutes. 234 passed out of 236. The two failing tests in tests/profiles.spec.js require a reachable Supabase REST endpoint. DNS lookup for the project returned ENOTFOUND. A separate read-only live SQL check as anon confirmed public profile reads and no bio UPDATE privilege. HTTP status and error codes remain unverified.
+- All three puzzle review tests passed with mocked network responses. Coverage included device persistence after a miss, retry and restart, 320px layout, validation, theme and rating combinations, empty results, and unrated archive and account retries.
+- Run node scripts/check-puzzle-battle.mjs with PostgreSQL tools on PATH. It also runs scripts/verify-puzzle-library.sql against synthetic data and rolls back those fixtures. Archive cutoff, pagination, theme boundaries, account isolation, guest restrictions, rating eligibility and battle tests passed.
+- After installing puzzle_library, a live guest query returned a fork within the requested range without solution moves. The archive returned one previous date. The advisor lists 32 tables with RLS but no policy, three anonymous and 31 authenticated privileged function findings and a password protection warning. The new function is read-only and exposes guest custom selection and archive access. Its missed mode requires an authenticated identity.
+- Production build, 17 route documents, PWA checks, all 960 starts and 3,840 castling checks passed. Project lint reported 155 warnings and no errors. Targeted Session 82 lint was clean.
+
+### Pre-83 roadmap audit — 31 December 2026
+
+- Follow-up review covered permissions for 45 public tables and 70 functions. Removed guest and authenticated execution of the RLS maintenance helper. The event trigger remains enabled and service access remains available. Supabase now reports two guest and 30 authenticated privileged-function warnings. These counts do not replace role-specific tests.
+- The private backup verification script decrypted the application snapshot and verified its SHA-256 and per-dataset counts in a disposable PostgreSQL 17 cluster. The source archive passed integrity checks and the 10,000 puzzle rows matched the hosted table. The test did not restore a complete Supabase instance.
+
+- GitHub main still points to f45edb8. Local Git cannot resolve github.com. The five deployed function bundles matched the local source after line-ending normalization, including the shared rate limiter. All 45 public tables had RLS. The latest game cleanup, daily deadlines and rate-limit cleanup jobs succeeded. These are configuration and deployment checks, not a completed authorization audit.
+- Supabase reported 32 informational entries for RLS tables without policies, three guest and 31 signed-in privileged-function warnings, and the leaked-password setting warning. Review intended access before changing grants. The two performance findings about multiple permissive policies are separate.
+- Run scripts/verify-profile-save.sql with psql -X -v ON_ERROR_STOP=1 against a new disposable PostgreSQL cluster from the repository root only. Local checks passed for automatic profile creation, guest reads and denied edits, avatar-only saves, detail saves requiring usernames, duplicate rejection and cross-account isolation. The live trigger is enabled and the counts of total and unnamed profiles were unchanged. The live avatar policies restrict writes to the current account folder.
+- Targeted Chromium run passed 70/71 during the change. The old empty-username test expected an optional username. The revised profile suite passed 37/37, including an explicit blank username rejection test. Computer, mobile portrait, PGN, language and support checks passed. Production build passed. The two separate profile REST failures from Session 82 remain open.

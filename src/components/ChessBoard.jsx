@@ -1,6 +1,8 @@
 import { Label } from "../context/Language";
 import { useLanguage } from "../context/useLanguage";
 import { choosePracticeMove } from "../utils/practiceMoves";
+import { coachWarning } from "../utils/coach";
+import CoachWarning from "./CoachWarning";
 import OpeningName from "./OpeningName";
 import GameReview from "./GameReview";
 import { Link } from "react-router-dom";
@@ -51,10 +53,13 @@ function ScopedChessBoard({
   bot = null,
   storageKey,
   initialGame,
+  practiceFen,
   initialSaveFailed = false,
 }) {
   const { t, language } = useLanguage();
   const computerMode = mode === "computer";
+  const [coach, setCoach] = useState(false);
+  const [warning, setWarning] = useState(null);
   const botSkill = bot?.skill ?? 20;
   const botDepth = bot?.depth ?? 15;
   const botName = bot?.name ?? "Stockfish";
@@ -67,6 +72,7 @@ function ScopedChessBoard({
  const [hintError, setHintError] = useState("");
   const botId = bot?.id ?? null;
   const [startingGame] = useState(() => {
+    if (practiceFen) return new Chess(practiceFen);
     if (initialGame !== undefined) return initialGame ?? new Chess();
     const saved = readSavedGame(storageKey, mode);
     if (saved && (!computerMode || (
@@ -84,6 +90,7 @@ function ScopedChessBoard({
   }, []);
 
   function persistGame(chess) {
+    if (practiceFen) return;
     const saved = saveUnfinishedGame(storageKey, chess, {
       mode, playerColor, botId,
     });
@@ -645,7 +652,7 @@ function resignGame() {
   clearSelection();
 
   setEngineError("");
-  setSaveFailed(!clearSavedGame(storageKey));
+  if (!practiceFen) setSaveFailed(!clearSavedGame(storageKey));
   setResignedColor(color);
   setShowGameResult(true);
 }
@@ -658,7 +665,8 @@ function restartGame() {
   setShowGameResult(false);
   exitAnalysis();
   setViewIndex(null);
-  game.current.reset();
+  if (practiceFen) game.current.load(practiceFen);
+  else game.current.reset();
   persistGame(game.current);
   setPosition(game.current.fen());
   setPromotion(null);
@@ -793,14 +801,27 @@ function attemptMove(from, to) {
     return false;
   }
 
-  return makeMove(from, to);
+  return playCandidate(from, to);
+}
+
+function playCandidate(from, to, promotionPiece) {
+  if (computerMode && coach && !analysisMode) {
+    const risk = coachWarning(game.current.fen(), { from, to, promotion: promotionPiece });
+    if (risk) {
+      clearSelection();
+      clearHint();
+      setWarning(risk);
+      return false;
+    }
+  }
+  return makeMove(from, to, promotionPiece);
 }
 
 
   function choosePromotion(piece) {
     if (!promotion) return;
 
-    makeMove(promotion.from, promotion.to, piece);
+    playCandidate(promotion.from, promotion.to, piece);
     setPromotion(null);
   }
 
@@ -987,6 +1008,18 @@ if (
 
 
     <div className="chess-board-container">
+      {computerMode && !analysisMode && <div className="coach-switch">
+        <label><input type="checkbox" checked={coach} onChange={e => setCoach(e.target.checked)} />
+          <Label>Coach mode</Label></label>
+        {coach && <small><Label>Use Hint for a suggestion. The coach checks for immediate material losses.</Label></small>}
+      </div>}
+      {warning && <CoachWarning warning={warning} cancel={() => setWarning(null)}
+        hint={() => { setWarning(null); requestHint(); }}
+        accept={() => {
+          const { from, to, promotion } = warning.played;
+          setWarning(null);
+          makeMove(from, to, promotion);
+        }} />}
       <OpeningName moves={moveHistory}
         ply={analysisMode ? moveHistory.length : currentViewIndex} />
       <div className={`game-status ${isGameOver ? "game-over" : ""}`}>
@@ -1196,6 +1229,7 @@ if (
 </div>
 
   <MoveHistory
+  startFen={practiceFen}
   moves={game.current.history()}
   currentIndex={currentViewIndex}
   onNavigate={navigateHistory}

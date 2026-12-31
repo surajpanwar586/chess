@@ -154,9 +154,17 @@ test.describe("Profile Validation", () => {
     });
   });
 
+  test("requires a username to save profile details", async ({ page }) => {
+    for (const username of ["", "   ", null]) {
+      const result = await validate(page, { username });
+      expect(result.valid).toBe(false);
+      expect(result.errors.username).toContain("Choose a username");
+    }
+  });
+
   test("accepts empty optional profile fields", async ({ page }) => {
     const result = await validate(page, {
-      username: "",
+      username: "chess_player",
       display_name: "",
       country: "",
       bio: ""
@@ -165,7 +173,7 @@ test.describe("Profile Validation", () => {
     expect(result.valid).toBe(true);
 
     expect(result.values).toEqual({
-      username: null,
+      username: "chess_player",
       display_name: null,
       country: null,
       bio: null

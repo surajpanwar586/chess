@@ -3,7 +3,8 @@
 .study-grid > * { min-width: 0; }
 .study-panel { display: grid; gap: 12px; grid-template-columns: minmax(0,1fr); color: #edf3ff; background: #14233b; padding: 18px; border-radius: 14px; text-align: left; }
 .study-panel h2, .study-panel p { color: inherit; margin: 0; }
-.study-panel textarea, .study-panel select, .study-panel code {
+.study-panel input[type=search], .study-panel textarea, .study-panel select, .study-panel code {
+  min-width: 0;
   background: #0b172a; color: #f1f5fc; border: 1px solid #526682; border-radius: 7px;
   padding: 10px; overflow-wrap: anywhere; box-sizing: border-box; line-height: 1.5;
 }

@@ -8,6 +8,11 @@ import { createCustomPieces } from "../utils/pieceThemes";
 import { boardThemes } from "../utils/boardThemes";
 import { useSettings } from "../context/useSettings";
 import "./PuzzlePage.css";
+import PuzzleBattle from "./PuzzleBattle";
+import PuzzleTrainers from "./PuzzleTrainers";
+import { rememberMiss } from "../utils/guestPuzzleMisses";
+import { PuzzleReview, RatingRange } from "./PuzzleReview";
+import { useSearchParams } from "react-router-dom";
 
 const bands = ["Beginner", "Easy", "Intermediate", "Advanced", "Expert"];
 const themes = {
@@ -65,7 +70,11 @@ function Practice({ puzzle, onSolve, account, setChecking, onTimed }) {
     promote(null);
     say("Checking…");
     try {
-      if (onTimed) { await onTimed(move); return; }
+      if (onTimed) {
+        await onTimed(move);
+        if (active.current) say("Find the best move.");
+        return;
+      }
       const result = await request({
         action: puzzle.day ? "dailyMove" : "move", day: puzzle.day,
         id: puzzle.id, history, move, account,
@@ -77,6 +86,7 @@ function Practice({ puzzle, onSolve, account, setChecking, onTimed }) {
       }
       if (result.outcome) setOutcome(first => first ?? result.outcome);
       if (!result.correct) {
+        if (!account && !puzzle.day && !puzzle.review) rememberMiss(puzzle);
         say("Try another move.");
         return;
       }
@@ -167,7 +177,7 @@ function Practice({ puzzle, onSolve, account, setChecking, onTimed }) {
   );
 }
 
-function Round({ band, theme, account, recent, remember, onSolve, next, checking, setChecking }) {
+function Round({ band, range, theme, account, recent, remember, onSolve, next, checking, setChecking }) {
   const [empty, setEmpty] = useState(false);
   const [puzzle, setPuzzle] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -175,7 +185,13 @@ function Round({ band, theme, account, recent, remember, onSolve, next, checking
   useEffect(() => {
     let active = true;
     const timer = setTimeout(() => {
-      request({ action: "next", band, theme, account, recent }).then(row => {
+      const load = range ? supabase.rpc("puzzle_library", {
+        p_mode: "custom", p_min: range[0], p_max: range[1], p_theme: theme, p_recent: recent,
+      }).then(({ data, error }) => {
+        if (error) throw error;
+        return data;
+      }) : request({ action: "next", band, theme, account, recent });
+      load.then(row => {
         if (!active) return;
         if (row.empty) return setEmpty(true);
         if (account && !Number.isInteger(row.playerRating)) throw new Error("Missing rating");
@@ -185,7 +201,7 @@ function Round({ band, theme, account, recent, remember, onSolve, next, checking
       }).catch(() => { if (active) setFailed(true); });
     }, 0);
     return () => { active = false; clearTimeout(timer); };
-  }, [account, band, theme, recent]);
+  }, [account, band, theme, recent, range]);
   if (empty) return <p role="status"><Label>No matching puzzles. Change the theme or difficulty.</Label></p>;
   if (failed) return <p role="alert"><Label>Could not load puzzle.</Label> <button onClick={next}><Label>Retry</Label></button></p>;
   if (!puzzle) return <p role="status"><Label>Loading puzzle…</Label></p>;
@@ -341,8 +357,19 @@ export default function PuzzlePage() {
 
 function Session({ account }) {
   const { t } = useLanguage();
-  const [mode, setMode] = useState("Practice");
+  const [params, setParams] = useSearchParams();
+  const [otherMode, setOtherMode] = useState("Practice");
+  const mode = params.has("battle") ? "Battle" : otherMode;
+  function setMode(name) {
+    if (name === mode) return;
+    if (name === "Battle") setParams({ battle: "" });
+    else {
+      setOtherMode(name);
+      if (params.has("battle")) setParams({});
+    }
+  }
   const [band, setBand] = useState(account ? -1 : 0);
+  const [range, setRange] = useState([1000,1500]);
   const [theme, setTheme] = useState("");
   const [checking, setChecking] = useState(false);
   const [round, setRound] = useState(0);
@@ -351,12 +378,17 @@ function Session({ account }) {
   return (
     <>
       <div className="pz-modes">
-        {["Practice", "Daily puzzle", "Timed"].map(name => (
+        {["Practice", "Daily puzzle", "Timed", "Battle", "Missed", "Archive", "Vision", "Solo chess"].map(name => (
           <button key={name} disabled={checking} aria-pressed={mode === name}
             onClick={() => setMode(name)}><Label>{name}</Label></button>
         ))}
       </div>
-      {mode === "Timed" ? (account ?
+      {mode === "Vision" || mode === "Solo chess" ?
+        <PuzzleTrainers mode={mode} account={account} /> :
+        mode === "Missed" || mode === "Archive" ?
+        <PuzzleReview key={mode} mode={mode} account={account} Board={Practice}
+          checking={checking} setChecking={setChecking} /> :
+        mode === "Battle" ? <PuzzleBattle key={params.get("battle")} account={account} Board={Practice} /> : mode === "Timed" ? (account ?
         <Timed account={account} checking={checking} setChecking={setChecking} /> :
         <p><Label>Sign in to start a timed round and save your personal bests.</Label></p>
       ) : mode === "Daily puzzle" ? <Daily account={account} setChecking={setChecking} /> : <>
@@ -365,6 +397,7 @@ function Session({ account }) {
         <label><Label>Difficulty</Label> <select disabled={checking} value={band} onChange={e => setBand(Number(e.target.value))}>
           {account && <option value={-1}>{t("Auto · My rating")}</option>}
           {bands.map((name, i) => <option key={name} value={i}>{t(name)}</option>)}
+          <option value={5}>{t("Custom rating")}</option>
         </select></label>
         <label><Label>Theme</Label> <select disabled={checking} value={theme} onChange={e => setTheme(e.target.value)}>
           <option value="">{t("All themes")}</option>
@@ -372,7 +405,10 @@ function Session({ account }) {
         </select></label>
         <strong><Label>Solved this visit ·</Label> {count}</strong>
       </div>
+      {band === 5 && <RatingRange range={range} disabled={checking}
+        apply={value => { setRange(value); setRound(n => n + 1); }} />}
       <Round key={[band, theme, round].join("-")} band={band === -1 ? null : band}
+        range={band === 5 ? range : null}
         account={account} theme={theme || null} recent={recent}
         checking={checking} setChecking={setChecking}
         remember={id => setRecent(old => [...old.slice(-19), id])}

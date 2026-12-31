@@ -65,3 +65,28 @@
 .pz-timer strong { color: #ffd178; font-size: 1.75rem; }
 .pz-timer .pz-low { color: #ff9789; }
 .pz-verdict { padding: 10px 0; font-weight: 600; }
+
+.pz .pz-range, .pz .pz-review {
+  justify-content: flex-start;
+  gap: 12px;
+}
+.pz .pz-range {
+  padding: 14px;
+  border-radius: 12px;
+  background: #14233b;
+  color: #fff;
+}
+.pz-range input {
+  display: block;
+  padding: 9px;
+  border: 1px solid #95aac0;
+  border-radius: 7px;
+  font: inherit;
+  width: 7em;
+  margin-top: 5px;
+  color: #14233b;
+  background: #fff;
+}
+.pz .pz-review .pz-next { margin: 0; }
+.pz .pz-review select { max-width: 100%; }
+.pz-range [role=alert] { color: #ffdb93; }

@@ -1,9 +1,9 @@
 // Public pages get HTML metadata at build time and on client navigation.
 // IDs, sign-in callbacks and query strings never become part of a title.
 export const pages = {
-  "/": ["Play Chess Online, Solve Puzzles and Learn", "Play a friend, practise against six computer opponents, solve daily puzzles and learn chess with interactive lessons.", "ऑनलाइन शतरंज खेलें, पहेलियाँ हल करें और सीखें", "दोस्त से खेलें, छह कंप्यूटर खिलाड़ियों के साथ अभ्यास करें, रोज़ की पहेलियाँ सुलझाएँ और शतरंज सीखें।"],
+  "/": ["Play Chess Online, Solve Puzzles and Learn", "Play a friend, practise against 18 computer opponents, solve daily puzzles and learn chess with interactive lessons.", "ऑनलाइन शतरंज खेलें, पहेलियाँ हल करें और सीखें", "दोस्त से खेलें, 18 कंप्यूटर खिलाड़ियों के साथ अभ्यास करें, रोज़ की पहेलियाँ सुलझाएँ और शतरंज सीखें।"],
   "/play": ["Play Chess", "Play on one board, invite a friend or choose Daily Chess or Chess960.", "शतरंज खेलें", "एक बोर्ड पर खेलें, दोस्त को बुलाएँ या दैनिक शतरंज और चेस960 में से चुनें।"],
-  "/play/computer": ["Play Chess Against the Computer", "Choose from six chess bots, pick your colour and practise with hints and move review.", "कंप्यूटर से शतरंज खेलें", "छह कंप्यूटर खिलाड़ियों में से चुनें, रंग तय करें और संकेतों के साथ अभ्यास करें।"],
+  "/play/computer": ["Play Chess Against the Computer", "Choose from 18 chess bots, pick your colour and practise with hints and move review.", "कंप्यूटर से शतरंज खेलें", "18 कंप्यूटर खिलाड़ियों में से चुनें, रंग तय करें और संकेतों के साथ अभ्यास करें।"],
   "/play/online": ["Play Online", "Find a chess opponent or create a casual invitation to play a friend online.", "ऑनलाइन खेलें", "प्रतिद्वंद्वी खोजें या दोस्त को ऑनलाइन शतरंज खेलने के लिए आमंत्रित करें।"],
   "/play/daily": ["Daily Chess", "Play correspondence chess with one, three or seven days per move.", "दैनिक शतरंज", "हर चाल के लिए एक, तीन या सात दिन चुनकर खेलें।"],
   "/play/960": ["Play Chess960", "Explore 960 starting positions and practise castling on a shared board.", "चेस960 खेलें", "960 शुरुआती स्थितियों से खेलें और कैसलिंग का अभ्यास करें।"],

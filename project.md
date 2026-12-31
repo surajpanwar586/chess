@@ -1,5 +1,11 @@
 # PROJECT.md
 
+## Current checkpoint · Session 85 of 115 (73.91%)
+
+Sessions 81–85 cover puzzle battles, custom puzzles and archives, Vision, Solo chess, position practice, new bots and coach mode. Session 86 is the opening explorer. Continue with focused tests after each session. The next full regression, documentation and GitHub release checkpoint is Session 90.
+
+The chronological notes below include older progress counts and next steps. Use this checkpoint for the current plan.
+
 **Site name:** Chess
 
 **Branding:**
@@ -1050,6 +1056,54 @@ These changes are local. Phase 13 covers Sessions 70–73. Phase 14 covers Sessi
 - **79.** The /beta checklist saves results for the current tab. External feedback and physical phone installation remain unverified.
 - **80.** LAUNCH.md covers weekly checks and recovery limits. Only the support_requests migration was applied after isolated testing. Player requests require manual review and never delete accounts automatically. Keep the Session 72 function review open.
 - Review draft rules and retention wording. Configure VITE_SUPPORT_EMAIL with the approved public address in the Cloudflare build environment. The local setting stays in ignored .env.local.
-- Keep phase-wise GitHub pushes and the five-session testing and documentation schedule. Check the live installation and route handling after deployment.
+- Use five-session release batches. This supersedes earlier phase-wise release notes. Run only feature-specific tests after each session. At the end of each batch, also run full regression, build, update documentation, push to GitHub and verify Cloudflare.
 
-The next five-session checkpoint is Session 82.
+The last push covered Session 80. The current batch covers Sessions 81–85. Checkpoints are 85, 90, 95, 100, 105, 110 and 115. The earlier Session 82 regression does not restart the count.
+
+### Session 81 — Puzzle Battles
+
+Phases 13 and 14 were published on GitHub through f45edb8. The local Git history still points at 6d727b4. Preserve the working files when syncing.
+
+- Signed-in players can choose Puzzles → Battle, create a private link and share it with one opponent. Invitations last ten minutes. Reopen the link after signing in or to resume a match.
+- Both players have the same ordered set of up to 120 puzzles. After a four-second countdown, the clock runs for three minutes. Each solved line earns a point. A wrong move advances to the next puzzle. The first third mistake ends the match for both sides. Highest score wins, with draws allowed.
+- Scores refresh about once per second. The database owns the clock, checks moves against stored lines and rejects duplicate scoring. Battles are unrated. Creating a room removes rooms older than one day.
+- The battle migration is installed on Supabase. The UI awaits the Session 85 release.
+
+### Session 82 — Custom puzzles and daily archive
+
+- In Puzzles, choose Practice, Custom rating, a theme and an inclusive range from 1 to 5000. Apply the range to start. The normal first-attempt rating rules still apply.
+- Missed lists rated first-attempt mistakes for the current account. Guests can revisit their last 100 distinct practice misses in the same browser when storage is available. Solving a retry leaves the original result intact.
+- Archive lists actual past daily selections, newest first, in India time. Dates without a published puzzle are omitted. Both review modes use the existing move checker without awarding rating points or daily streak credit.
+- The read-only puzzle_library function is installed on Supabase. No solution moves are returned. The frontend is local for the Session 85 release.
+
+### Review before Session 83 — 31 December 2026
+
+Session 82 is the implementation milestone. Acceptance testing and release work are tracked separately. This review supersedes older pending notes where later checkpoints verified the same feature.
+
+| Sessions | Evidence and remaining work |
+| --- | --- |
+| 1–18 | Local and published app, board, settings and computer play have regression coverage. The original private-repository note is historical. The approved GitHub repository is now public. |
+| 19–20 | Six original bot portraits and names added locally. Difficulty, saved bot IDs and move logic are unchanged. Confirm the easiest and strongest opponents with real players. |
+| 21–26 | Profile details now require a username on save. Sign-in and avatar updates remain independent. Check Google access for a new external account, real phone settings sync and the two profile REST tests. |
+| 27–40 | Matchmaking, reconnect and spectator tests are recorded. Still verify both tabs closed at timeout, an action at expiry and live increments. Simulated move-rejection tests do not establish every live result. The material helper covers common cases only. |
+| 41–50 | Keep 100 as the starting rating, confirmed by the owner. Live bullet results were recorded. Confirm rated blitz and rapid results and the queen-blunder example. |
+| 51–65 | Published puzzles and lessons, social features and practice are implemented. Verify ten consecutive real puzzles, the same daily for two players, endgame practice with the real engine and live notification clearing. |
+| 66–71 | Four-player Arena and three Swiss rounds were simulated. Repeat with four live accounts. Verify engine-match flagging in an approved test game. Daily deadlines, Chess960 and moderation have recorded checks. |
+| 72–73 | Security review remains open. Review each function's authorization and rate limits, outstanding advisor findings, draft rules and retention language. The public guest support email was missing at the last deployment check. Set VITE_SUPPORT_EMAIL in the production build environment. |
+| 74–80 | Confirm a full phone game, home screen installation, mobile data speed and a fresh email signup. Gather feedback from 10–20 testers and retest serious issues. The free workers.dev address is intentional. Recovery tested source and published content only. A complete private data and Storage backup and restore drill is outstanding. |
+| 81–82 | Both database migrations are installed. The screens and subsequent local fixes await the Session 85 release. Verify two live players and retries after publication. |
+
+GitHub main was verified at f45edb8. Local HEAD is still 6d727b4. Preserve unpublished files and ignored secrets. Do not overwrite the working tree to synchronize it.
+
+The pre-83 backup now covers public application records and verified puzzle content. The full restore drill, Auth backup, avatar files and portable key recovery remain open. The RLS maintenance permission fix is live. See LAUNCH.md and testing.md for limits.
+
+Session 83 is complete locally. Puzzles now includes 30-second Vision rounds and 12 Solo chess puzzles. Scores stay in this browser, separated by account and guest. All 6 focused tests passed in tests/puzzle-trainers.spec.js.
+
+Session 84 is complete locally. Practice from the Analysis board with either color using the opening book, two classic games, a PGN move, FEN or the editor. Opening book positions start with reset move counters. Practice is temporary and leaves saved games intact. All 4 focused tests passed in tests/position-practice.spec.js. Session 85 is the next full regression and release checkpoint.
+
+### Session 85 – More bots and a coach
+
+- In Play Computer, choose More bots to expand the original six to 18. Four new bots prefer knights, pawns, central squares or checks. Eight use different Stockfish skill and search depth settings. The Analysis board offers all 18.
+- Turn on Coach mode during a computer game or position practice. It previews legal replies on a copy of the board. It warns about mate in one and immediate losses of at least two material points after a direct recapture. Use the hint, reconsider or confirm the move. The coach does not search for longer combinations or evaluate positional compensation.
+- The release includes the local username, help and bot portrait fixes. New accounts can still sign in without choosing a username. Saving profile details requires one. Starting rating stays at 100.
+- The release uses GitHub main at f45edb8 as its parent. The local Git checkout still points at 6d727b4. Compare against GitHub before publishing future batches. Keep private configuration and backups outside version control.

@@ -9,7 +9,9 @@ export function validateProfile(form) {
   const country = (form.country || "").trim();
   const bio = (form.bio || "").trim();
 
-  if (username) {
+  if (!username) {
+    errors.username = "Choose a username before saving your profile.";
+  } else {
     if (username.length < 3 || username.length > 30) {
       errors.username =
         "Username must be between 3 and 30 characters.";

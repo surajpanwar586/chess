@@ -156,7 +156,9 @@ export default function HelpPage({ path, title }) {
       </>}
       {!authReady ? <p><Label>Checking sign-in…</Label></p> : userId
         ? <RequestForm key={userId} userId={userId} deletion={deletion} />
-        : <p><Label>Sign in with Google above to send or check a request.</Label></p>}
+        : <p><Link to="/profile">{language === "hi" ? "साइन इन करें" : "Sign in"}</Link>{" "}
+          {language === "hi" ? "और अनुरोध भेजने या देखने के लिए इस पेज पर वापस आएँ।" :
+            "and return here to send or check a request."}</p>}
     </>}
   </article>;
 }

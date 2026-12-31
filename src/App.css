@@ -2210,3 +2210,12 @@ html:lang(hi) .game-status > span { flex: 1 1 78px; }
   html:lang(hi) .game-action-buttons button { line-height: 1.45; }
 }
 .home-play-card, .home-feature-card { text-decoration: none; color: inherit; }
+.coach-switch { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 8px 0; }
+.coach-switch label { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; font-weight: 700; }
+.coach-switch input { width: 18px; height: 18px; accent-color: #d99c2b; }
+.coach-warning { background: #14233b; color: white; width: min(410px, 92vw); padding: 22px; box-sizing: border-box; border: 1px solid #536782; border-radius: 16px; margin: auto; }
+.coach-warning::backdrop { background: #050c19ad; }
+.coach-warning h2 { color: #ffd178; margin: 0; }
+.coach-warning p { color: white; line-height: 1.55; margin: 14px 0; }
+.coach-warning button { border: 1px solid #526682; border-radius: 8px; cursor: pointer; padding: 10px; margin: 4px; background: #243d5c; color: white; }
+.coach-warning .primary-button { background: #ffd178; color: #14233b; }

@@ -467,7 +467,7 @@ async function handleSave(event) {
 
     <form className="profile-form" onSubmit={handleSave}>
       <div className="profile-form-group">
-        <label htmlFor="username"><Label>Username</Label></label>
+        <label htmlFor="username"><Label>Username</Label> *</label>
 
         <input
           id="username"
@@ -476,9 +476,13 @@ async function handleSave(event) {
           value={form.username}
           onChange={handleChange}
           placeholder="Choose a username"
+          required
+          minLength={3}
+          aria-describedby="username-help"
           maxLength={30}
           disabled={saving}
         />
+        <small id="username-help"><Label>Required to save. Use 3–30 letters (a–z), numbers or underscores.</Label></small>
       </div>
 
       <div className="profile-form-group">
@@ -530,7 +534,7 @@ async function handleSave(event) {
 
       {saveError && (
         <p className="profile-save-error" role="alert">
-          {saveError}
+          <Label>{saveError}</Label>
         </p>
       )}
 

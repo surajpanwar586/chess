@@ -10,6 +10,10 @@
 
 ## Recovery
 
+The 31 December 2026 checkpoint in the ignored backups directory holds source files, verified puzzle content and an encrypted snapshot of the other 44 public tables with Storage metadata. The local README and verification script describe the process. The key depends on the original Windows user and computer. Verify a portable encrypted copy separately before relying on recovery elsewhere.
+
+The staging check confirmed decryption, integrity and row counts. A full restore still requires the Auth identities, actual Storage files, hosted configuration and schema recreation. Never upload the private checkpoint or its key to GitHub.
+
 The 30 December 2026 local archive under `backups/` contains the working source, migrations, published lessons and puzzle data. All 348 entries passed checksum verification. An isolated PostgreSQL 17 restore recovered 10,000 puzzles, 3 courses and 11 lessons. The test used empty stand-ins for authentication.
 
 This archive excludes user accounts, games, messages, avatars, credentials and hosted settings. Before irreversible changes, obtain approval and verify a separate private database backup and Storage copy. Test recovery in isolation. Never overwrite production or delete real accounts during testing.
@@ -18,5 +22,6 @@ This archive excludes user accounts, games, messages, avatars, credentials and h
 
 - The owner confirmed the live email return. Recheck both sign-in options after deployment. Set VITE_EMAIL_SIGN_IN=false and rebuild to hide email login.
 - Support request privacy passed isolated tests. The live migration and grants were checked on 31 December 2026. Verify the guest contact address after deployment.
-- Run the full suite and update project and testing notes at Session 82. Resolve or document the two network-dependent profile checks. Push by phase.
+- Run only targeted tests for each session. At Session 85 and every fifth session thereafter, also run full regression and a production build, update documentation, push the batch to GitHub and verify Cloudflare.
+- Session 82 recorded 234/236 passes. Rerun the two profile REST checks against a reachable test project. Reconcile local and remote Git history without overwriting unpublished work.
 - After deployment, repeat the browser checks. If a release breaks play or login, check database compatibility before reverting to a known working frontend build. A frontend rollback does not undo database changes.

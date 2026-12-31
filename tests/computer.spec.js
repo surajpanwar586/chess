@@ -1,5 +1,17 @@
 import { test, expect } from "@playwright/test";
 
+test("Each bot has a name, portrait and visible level on a small phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/play/computer");
+  await expect(page.locator(".bot-card h3")).toHaveText(["Pip", "Bindi", "Neel", "Kesar", "Tej", "Vajra"]);
+  await expect(page.locator(".bot-card svg.bot-avatar")).toHaveCount(6);
+  await expect(page.locator(".bot-difficulty").last()).toContainText("Master");
+  await page.locator(".bot-card").last().click();
+  await expect(page.locator(".selected-bot-info")).toContainText("Vajra");
+  await expect(page.locator(".bot-card").last()).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
 async function move(page, from, to) {
   await page.locator(`[data-square="${from}"]`).click();
   await page.locator(`[data-square="${to}"]`).click();

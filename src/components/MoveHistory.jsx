@@ -7,15 +7,19 @@ export default function MoveHistory({
   moves,
   currentIndex,
   onNavigate,
+  startFen,
 }) {
   const { t, language } = useLanguage();
   const activeMoveRef = useRef(null);
 
   const rows = [];
 
-  for (let i = 0; i < moves.length; i += 2) {
+  const fields = startFen?.split(" ");
+  const offset = fields?.[1] === "b" ? 1 : 0;
+  const firstMove = Number(fields?.[5] ?? 1);
+  for (let i = moves.length ? -offset : 0; i < moves.length; i += 2) {
     rows.push({
-      number: Math.floor(i / 2) + 1,
+      number: firstMove + rows.length,
       white: moves[i],
       black: moves[i + 1],
       whiteIndex: i + 1,

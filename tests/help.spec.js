@@ -45,7 +45,8 @@ for (const width of [360, 1440]) {
       await expect(page.locator("article form")).toHaveCount(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
-    await expect(page.locator("article")).toContainText("Sign in with Google above");
+    await expect(page.locator("article").getByRole("link", { name: "Sign in", exact: true }))
+      .toHaveAttribute("href", "/profile");
   });
 }
 

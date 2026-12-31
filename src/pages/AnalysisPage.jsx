@@ -1,4 +1,5 @@
 import { Label } from "../context/Language";
+import { useLanguage } from "../context/useLanguage";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Chess } from "chess.js";
@@ -8,6 +9,9 @@ import { boardThemes } from "../utils/boardThemes";
 import { createCustomPieces } from "../utils/pieceThemes";
 import { checkPosition, draftFrom, editorFen, parseStudy, snapshot } from "../utils/positionTools";
 import EvaluationBar from "../components/EvaluationBar";
+import ChessBoard from "../components/ChessBoard";
+import PracticeSources from "../components/PracticeSources";
+import { bots } from "../utils/bots";
 import "./AnalysisPage.css";
 
 const initial = new Chess().fen();
@@ -83,6 +87,7 @@ function Editor({ fen, apply, cancel }) {
 }
 
 export default function AnalysisPage() {
+  const { t } = useLanguage();
   const { state } = useLocation();
   const { settings } = useSettings();
   const theme = boardThemes[settings?.boardTheme] || boardThemes.green;
@@ -96,6 +101,8 @@ export default function AnalysisPage() {
   const [ply, setPly] = useState(() => Number.isInteger(state?.ply) ?
     Math.max(0, Math.min(state.ply, study.moves.length)) : 0);
   const [editing, setEditing] = useState(false);
+  const [practice, setPractice] = useState(null);
+  const [bot, setBot] = useState(bots[2]);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [flipped, setFlipped] = useState(false);
@@ -106,13 +113,26 @@ export default function AnalysisPage() {
   const position = new Chess(fen);
   const orientation = flipped ? "black" : "white";
 
-  function load(next) {
+  function load(next, index = next.moves.length) {
     setStudy(next);
-    setPly(next.moves.length);
+    setPly(index);
     setEditing(false);
     setError("");
     setSuggestion(null);
   }
+
+  if (practice) return (
+    <section className="page-content">
+      <div className="computer-game-header">
+        <span><Label>You:</Label> <Label>{practice === "w" ? "White" : "Black"}</Label>
+          {" · "}<Label>Opponent:</Label> <Label>{bot.name}</Label></span>
+        <button className="primary-button" onClick={() => setPractice(null)}>
+          <Label>Return to analysis</Label>
+        </button>
+      </div>
+      <ChessBoard mode="computer" playerColor={practice} bot={bot} practiceFen={fen} />
+    </section>
+  );
 
   return (
     <section className="page-content study">
@@ -140,6 +160,20 @@ export default function AnalysisPage() {
               gameOver={position.isGameOver()} onSuggestion={setSuggestion} />}
           </div>
           <div className="study-panel">
+            <h2><Label>Practice from here</Label></h2>
+            <PracticeSources load={load} />
+            <select aria-label={t("Practice opponent")} value={bot.id}
+              onChange={e => setBot(bots.find(item => item.id === e.target.value))}>
+              {bots.map(item => <option key={item.id} value={item.id}>{t(item.name)} · {t(item.difficulty)}</option>)}
+            </select>
+            {position.isGameOver() ? <p><Label>Choose an earlier move to practice.</Label></p> :
+              <div className="study-actions">
+                {["w", "b"].map(color => <button key={color}
+                  className={color === position.turn() ? "study-primary" : ""}
+                  onClick={() => { setEngine(false); setSuggestion(null); setPractice(color); }}>
+                  <Label>{color === "w" ? "Play White" : "Play Black"}</Label>
+                </button>)}
+              </div>}
             <h2><Label>Import a game or position</Label></h2>
             <label htmlFor="study-input"><Label>PGN or FEN</Label></label>
             <textarea id="study-input" rows={5} maxLength={100000} spellCheck={false}
