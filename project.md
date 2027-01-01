@@ -1,8 +1,18 @@
 # PROJECT.md
 
-## Current checkpoint - Session 105 of 115 (91.30%)
+## Current checkpoint - Session 110 of 115 (95.65%)
 
-Next is Session 106, Vote chess. The Session 105 production build and Wrangler dry run passed. The full regression was interrupted. See testing.md before releasing Sessions 101–105.
+Next is Session 111, Coaches and classroom. Sessions 101–110 are prepared in the separate release checkout at C:/workspace/chess-release105 on top of GitHub commit 7c486ed. Session 105 full regression was interrupted by automatic review. See testing.md for the release status.
+
+Session 110 added Watch > Events & Streamers. The event directory displays up to 60 active public Arena, Swiss and Daily tournament boards using the existing spectator feed. Club events are excluded from the directory. News admins can list a YouTube stream after confirming permission and live status, for 1, 2, 4 or 8 hours. The player loads only on request. Admins can end listings early. Supabase has the event_broadcasts migration.
+
+Session 109 added Community > Chess News, Community > Players & Ratings and Learn > Glossary. News publishing and withdrawal require both lesson admin and platform moderator roles and no play ban. Profiles use a username and show site ratings after 10 rated games per category. The searchable glossary contains 27 terms. Supabase has the chess_news_player_cards migration. The frontend remains local.
+
+Session 108 added Learn > Videos at /learn?view=videos. Three original silent endgame lessons cover queen, rook and pawn play. Each has a 20-second WebM video, four timestamped explanations and a link to the same starting position in Practice. Source artwork and rendering are in scripts/build-video-lessons.mjs. The videos are self-hosted. Frontend changes remain local.
+
+Session 107 added Open chat inside online game chat. Typed messages require both players to self-confirm 18+ per game. No birth dates are stored. Both players retain quick phrases and emotes without opting in. Text has a 160-character cap, server-side filters and a shared five-second cooldown. Reports use the existing moderation queue. Message blocks apply across games and private messages. Supabase has the open_chat migration. The frontend remains local.
+
+Session 106 added Community > Vote Chess. Private rooms last 24 hours and support three single-use seats per team. A seat keeps its latest legal vote. The server plays the most popular move at the deadline, breaks ties by notation and awards the other team a win if no one votes. Cloudflare uses room alarms. Local Vite rooms resolve elapsed turns on the next request and expire when Vite restarts.
 
 Session 105 added Community > Clubs > Open club > Club events. Owners can start members-only tournaments or choose an opposing club. Players in both clubs represent the host. Team totals use the existing arena rules of two points per win and one per draw before time expires. Supabase has the club_events migration.
 

@@ -47,7 +47,8 @@ function Rankings({ category }) {
           <tr key={index} className={row.position_no <= 3 ? "lb-top" : ""}>
             <td><span>{row.position_no}</span></td>
             <th scope="row">
-              <bdi>{row.player_name}</bdi>
+              {row.username ? <Link to={"/community/players/"+encodeURIComponent(row.username)}>
+                <bdi>{row.player_name}</bdi></Link> : <bdi>{row.player_name}</bdi>}
               {row.username && row.username !== row.player_name &&
                 <small><bdi>@{row.username}</bdi></small>}
             </th>

@@ -8,11 +8,13 @@ import { useSettings } from "../context/useSettings";
 import { boardThemes } from "../utils/boardThemes";
 import { createCustomPieces } from "../utils/pieceThemes";
 import "./LearnExtras.css";
+import VideoLessons from "./VideoLessons";
+import {videoLessons} from "../utils/videoLessons";
 
 const drills = [
   {
     id: "queen", title: "King and queen vs king",
-    fen: "6k1/8/8/8/8/5K2/8/3Q4 w - - 0 1",
+    fen: videoLessons.find(l=>l.id==="queen").fen,
     goal: "Drive the king to an edge and deliver checkmate.",
     tip: "Use your queen to fence off a rank or file. Leave Black a legal move while your king approaches.",
     article: "Make a smaller box",
@@ -23,7 +25,7 @@ const drills = [
   },
   {
     id: "rook", title: "King and rook vs king",
-    fen: "8/8/5k2/8/4K3/8/8/R7 w - - 0 1",
+    fen: videoLessons.find(l=>l.id==="rook").fen,
     goal: "Use your king and rook together to give mate.",
     tip: "Try Ra5 to cut off the fifth rank. Keep the rook out of reach, then bring your king closer.",
     article: "Use the rook as a fence",
@@ -34,7 +36,7 @@ const drills = [
   },
   {
     id: "pawn", title: "King and pawn vs king",
-    fen: "8/2P2k2/1K6/8/8/8/8/8 w - - 0 1",
+    fen: videoLessons.find(l=>l.id==="pawn").fen,
     goal: "Promote your pawn, then finish with checkmate.",
     tip: "Push c7 to c8 and choose a queen. Promotion is only the first step.",
     article: "Look beyond promotion",
@@ -47,11 +49,12 @@ const drills = [
 
 export function LearnMenu({ view }) {
   return <nav className="learn-menu" aria-label="Learning sections">
-    {["Lessons", "Practice", "Articles"].map(label => {
+    {["Lessons", "Videos", "Practice", "Articles"].map(label => {
       const id = label.toLowerCase();
       return <Link key={id} aria-current={view === id ? "page" : undefined}
         to={id === "lessons" ? "/learn" : "/learn?view=" + id}><Label>{label}</Label></Link>;
     })}
+      <Link to="/learn/glossary">Glossary</Link>
   </nav>;
 }
 
@@ -200,7 +203,7 @@ export function LearnExtras({ view }) {
   return <section className="page-content learn-page">
     <h1><Label>Learn Chess</Label></h1>
     <LearnMenu view={view} />
-    {view === "practice" ? <Practice /> : <div className="learn-reading">
+    {view === "videos" ? <VideoLessons/> : view === "practice" ? <Practice /> : <div className="learn-reading">
       <details open>
         <summary>Opening choices after 1.e4</summary>
         <p>White has taken space and opened a diagonal for the bishop on f1. Black can choose which part of the center to challenge.</p>

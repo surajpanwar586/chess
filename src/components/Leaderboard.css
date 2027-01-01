@@ -49,3 +49,4 @@
   .chess-lb tr > :nth-child(3) { width: 62px; }
   .chess-lb tr > :last-child { width: 46px; }
 }
+.chess-lb table a { display:inline; padding:0; border:0; background:none; color:#ffda81; font-size:inherit; text-decoration:underline; text-underline-offset:3px; }

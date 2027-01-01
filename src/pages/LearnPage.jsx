@@ -161,7 +161,7 @@ export default function LearnPage() {
   const { authReady, userId } = useSettings();
   const drafts = params.get("drafts") === "1";
   const view = params.get("view");
-  if (!drafts && (view === "practice" || view === "articles")) {
+  if (!drafts && ["practice","articles","videos"].includes(view)) {
     return <LearnExtras view={view} />;
   }
   if (authReady && userId) return <AdminNavigation key={userId} userId={userId} drafts={drafts} />;

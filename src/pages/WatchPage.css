@@ -38,3 +38,4 @@
 .watch-side time { font: 700 1.25rem monospace; }
 .watch-side.on-turn { border-color: #f5c969; }
 .watch-side.on-turn time { color: #f5c969; }
+.watch-page .watch-events { display:inline-block; margin:8px; padding:12px 16px; background:#ffd17a; color:#122238; border-radius:9px; font-weight:700; text-decoration:none; }

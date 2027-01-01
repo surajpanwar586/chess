@@ -31,7 +31,7 @@
 .arena66 summary { padding: 12px 0; font-weight: bold; cursor: pointer; }
 .arena66 table { border-collapse: collapse; width: 100%; text-align: left; font-variant-numeric: tabular-nums; }
 .arena66 :is(td,th) { border-top: 1px solid #354967; padding: 10px 5px; }
-.arena66 :is(td,th):not(:nth-child(2)) { white-space: nowrap; width: 1%; padding-right: 10px; }
+.arena66 :is(td,th):not(:nth-child(2)):not(.chess-lb *) { white-space: nowrap; width: 1%; padding-right: 10px; }
 .arena66 .arena-me { color: #ffd477; background: #203653; }
 .arena66 :focus-visible { outline: 2px solid #ffd477; outline-offset: 3px; }
 @media (max-width: 480px) {

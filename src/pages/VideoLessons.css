@@ -1,0 +1,25 @@
+.lesson-films {
+  max-width: 760px; margin: 0 auto; text-align: left; color: #f3f7ff;
+  background: #14243c; border: 1px solid #354c6b; border-radius: 16px;
+  padding: clamp(10px, 2.5vw, 24px);
+}
+.lesson-films nav { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+.lesson-films nav a {
+  text-transform: capitalize; padding: 12px 2px; background: #0c192c; border-radius: 8px;
+  text-align: center; border: 1px solid transparent; color: #edf4ff; text-decoration: none;
+  font-size: clamp(.85rem,3.3vw,1rem); font-weight: 700;
+}
+.lesson-films nav span { color: #a8bad4; margin-right: 4px; }
+.lesson-films nav a[aria-current], .lesson-films nav a:hover { border-color: #ffd17a; color: #ffd17a; }
+.lesson-films h2 { color: inherit; font-size: clamp(1.15rem,3vw,1.55rem); margin: 18px 0 12px; }
+.lesson-films video { width: 100%; display: block; aspect-ratio: 3/2; background: #0c192c; border-radius: 10px; }
+.film-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; margin: 14px 0; color: #c4d2e6; }
+.film-actions a { font-weight: bold; padding: 12px; border-radius: 9px; background: #ffd17a; color: #132338; text-decoration: none; }
+.lesson-films article button {
+  display: grid; grid-template-columns: auto 1fr; gap: 12px; width: 100%; margin: 6px 0 0; text-align: left;
+  background: #0c192c; color: #edf4ff; font-weight: 400; line-height: 1.5; padding: 12px;
+}
+.lesson-films article button:is([aria-current],:hover) { background: #223d60; box-shadow: inset 3px 0 #ffcf75; }
+.lesson-films button span:first-child { font-variant-numeric: tabular-nums; color: #ffd17a; }
+.lesson-films :focus-visible { outline: 2px solid #ffda81; outline-offset: 2px; }
+@media(max-width:420px) { .lesson-films nav span { display: none; } .film-actions a { width:100%; text-align:center; } }

@@ -1,7 +1,7 @@
 import { Label } from "../context/Language";
 import { useLanguage } from "../context/useLanguage";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Chessboard } from "react-chessboard";
 import { useSettings } from "../context/useSettings";
 import { useSpectatorFeed } from "../utils/useSpectatorFeed";
@@ -24,6 +24,7 @@ function Directory() {
   return (
     <>
       <h1><Label>Watch live games</Label></h1>
+      <Link className="watch-events" to="/watch/events">Events &amp; Streamers →</Link>
       <p role="status">{connection === "Updated"
         ? t("Choose a game to follow both players. The list refreshes every 10 seconds.")
         : t(connection) + "…"}</p>
@@ -118,11 +119,13 @@ function Spectate({ id }) {
 
 export default function WatchPage() {
   const { gameId } = useParams();
+  const [params]=useSearchParams();
   return (
     <section className="page-content watch-page">
       {!gameId ? <Directory /> : (
         <>
           <Link className="watch-back" to="/watch"><Label>← All live games</Label></Link>
+          {params.get("from")==="events" && <Link className="watch-events" to="/watch/events">← Event boards</Link>}
           {uuid.test(gameId)
             ? <Spectate key={gameId} id={gameId.toLowerCase()} />
             : <p>Invalid game link.</p>}

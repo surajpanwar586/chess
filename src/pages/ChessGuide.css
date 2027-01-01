@@ -1,0 +1,11 @@
+.chess-guide nav { display:flex; flex-wrap:wrap; gap:4px 20px; }
+.chess-guide nav a { padding:10px 0; font-weight:700; }
+.chess-guide details form { display:grid; grid-template-columns:minmax(0,1fr); }
+.chess-guide textarea { display:block; resize:vertical; width:100%; background:#14243c; border:1px solid #536989; border-radius:9px; margin-top:6px; color:white; font:inherit; padding:12px; }
+.chess-guide article p { white-space:pre-wrap; color:#edf3ff; line-height:1.65; }
+.chess-guide dt { font-weight:700; color:#ffda81; font-size:1.1rem; }
+.chess-guide dd { margin:6px 0 0; line-height:1.5; }
+.chess-guide .chess-lb { padding:0; border:0; }
+.player-pools { margin-top:16px; display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:8px; }
+.player-pools div { padding:12px; background:#192c46; border-radius:10px; }
+.player-pools b { display:block; margin-top:5px; font-size:1.25rem; }

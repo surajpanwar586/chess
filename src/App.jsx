@@ -32,6 +32,7 @@ import "./App.css";
 const ComputerPage = lazy(() => import("./pages/ComputerPage"));
 const OnlinePage = lazy(() => import("./pages/OnlinePage"));
 const WatchPage = lazy(() => import("./pages/WatchPage"));
+const EventPage = lazy(() => import("./pages/EventPage"));
 const HistoryPage = lazy(() => import("./pages/HistoryPage"));
 const ArchivePage = lazy(() => import("./pages/ArchivePage"));
 const LibraryPage = lazy(() => import("./pages/LibraryPage"));
@@ -41,9 +42,11 @@ const AchievementsPage = lazy(() => import("./pages/AchievementsPage"));
 const AnalysisPage = lazy(() => import("./pages/AnalysisPage"));
 const PuzzlePage = lazy(() => import("./pages/PuzzlePage"));
 const LearnPage = lazy(() => import("./pages/LearnPage"));
+const ChessGuide = lazy(() => import("./pages/ChessGuide"));
 const ArenaPage = lazy(() => import("./pages/ArenaPage"));
 const SwissPage = lazy(() => import("./pages/SwissPage"));
 const SimulPage = lazy(() => import("./pages/SimulPage"));
+const VotePage = lazy(() => import("./pages/VotePage"));
 const LeaguePage = lazy(() => import("./pages/LeaguePage"));
 const ForumPage = lazy(() => import("./pages/ForumPage"));
 const BlogPage = lazy(() => import("./pages/BlogPage"));
@@ -129,11 +132,16 @@ function Layout() {
             <Route path="/play/online/:gameId?" element={<OnlinePage />} />
             <Route path="/puzzles" element={<PuzzlePage />} />
             <Route path="/learn" element={<LearnPage />} />
+            <Route path="/learn/glossary" element={<ChessGuide view="glossary" />} />
+            <Route path="/community/news" element={<ChessGuide view="news" />} />
+            <Route path="/community/players/:username?" element={<ChessGuide view="players" />} />
+            <Route path="/watch/events" element={<EventPage />} />
             <Route path="/watch/:gameId?" element={<WatchPage />} />
             <Route path="/community" element={<PageContent title="Community" />} />
             <Route path="/community/arena/:arenaId?/:gameId?" element={<ArenaPage />} />
             <Route path="/community/swiss/:eventId?/:gameId?" element={<SwissPage />} />
             <Route path="/community/simul" element={<SimulPage />} />
+            <Route path="/community/vote" element={<VotePage />} />
             <Route path="/community/leagues" element={<LeaguePage />} />
             <Route path="/community/forums" element={<ForumPage />} />
             <Route path="/community/blogs" element={<BlogPage />} />

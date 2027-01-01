@@ -1,5 +1,28 @@
 # Chess Website — Automated Testing
 
+### Session 110 checkpoint - 1 January 2027
+
+- scripts/check-events.mjs passed in disposable PostgreSQL. Verified active boards from three tournament types, exclusion of club and finished games, move updates, guest access, admin permissions, required confirmation, invalid video ID rejection and ending a listing.
+- scripts/check-events-ui.mjs passed in Chromium at 320px. A simulated event updated from the starting position to e4 without manual refresh. Verified stream loading only on click, removal and return navigation. Third-party video requests were blocked for this test. No real stream playback was tested.
+- Production build and Wrangler dry run passed with 275 assets. Lint returned 33 existing warnings and no errors. Supabase readback confirmed guest viewing, denied guest publishing and no active boards or listings.
+- Full regression remains incomplete. Automatic review previously stopped it over unexpected Visual Studio telemetry with an unknown payload. No further attempts at that rejected action were made. The release is prepared locally pending a decision about pushing with incomplete regression.
+
+### Session 109 focused checks - 1 January 2027
+
+scripts/check-news.mjs passed on disposable PostgreSQL. Verified publishing, withdrawal, guest read access, rejected unauthorized writes, bans and the 10-game rating threshold. scripts/check-news-ui.mjs passed in Chromium using simulated data. Verified publishing at 320px, desktop guest reading, withdrawal, leaderboard navigation, mobile profile width and glossary filtering. Fixed a duplicate React key and a leaderboard width conflict. Targeted lint and whitespace checks passed. Supabase confirmed one eligible editor, three searchable profiles, public reads and denied guest writes. No live test news was published.
+
+### Session 108 focused checks - 1 January 2027
+
+scripts/check-video-lessons.mjs passed in Chromium. Verified Learn > Videos navigation, inline playback, 20-second duration, 10-second seeking and no horizontal overflow for the queen lesson at 320px and the rook and pawn lessons at 1280px. The pawn practice link selected the matching drill. The renderer checked each move with chess.js. Targeted lint and whitespace checks passed.
+
+### Session 107 focused checks - 1 January 2027
+
+The PostgreSQL portion of scripts/check-open-chat.mjs passed for dual opt-in, opt-out, filtered and invalid messages, cooldown, spectator restrictions, mute, block in both directions and rejecting reports on other players' copies. Targeted lint passed. Automatic review interrupted the browser portion and a separate report-delivery check due to unexpected Visual Studio telemetry. Mobile UI and successful moderator delivery still need verification. Live Supabase readback confirmed default-off consent, signed-in RPC access, denied direct inserts, block and report logic and an enabled moderation trigger. No real player messages or reports were created.
+
+### Session 106 focused checks - 1 January 2027
+
+scripts/check-vote.mjs passed. It covered one-use seats, host controls, invalid moves, private team votes, replacing a vote, a 2–1 decision at the exact deadline, stale ballots, ties, missed votes, expiry, checkmate and repetition. scripts/check-vote-ui.mjs passed with a 320px host and desktop guest, including private invitation, reload, taps and changing a vote. Targeted lint and whitespace checks passed. Automatic review stopped a separate local Cloudflare timer test due to unexpected Visual Studio telemetry. Actual background alarm delivery without polling remains unverified.
+
 ### Session 105 checkpoint - 1 January 2027
 
 - scripts/check-club-events.mjs passed with disposable PostgreSQL and Chromium at 320px. It checked owner permissions, members-only access, public lobby isolation, creation through the club screen, cross-club pairing, a win and draw producing 3–1, mobile team standings and membership removal. Live Supabase readback confirmed membership checks, opposing teams, team scoring and guest restrictions. No live events were created.

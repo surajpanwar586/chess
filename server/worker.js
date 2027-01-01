@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { create, opened, respond, reply } from "./rooms.js";
+import { advanceVote } from "./vote.js";
 
 export class VariantRoom extends DurableObject {
   async open(input) {
@@ -12,12 +13,25 @@ export class VariantRoom extends DurableObject {
   async update(input) {
     return this.ctx.storage.transaction(async storage => {
       const room = await storage.get("room");
+      const previous=room?.deadline;
       const result = respond(room, input);
-      if (result && (result.token || input.action)) await storage.put("room", room);
+      if (result && (result.token || input.action || previous!==room.deadline)) {
+        await storage.put("room", room);
+        if (previous!==room.deadline) await storage.setAlarm(Math.min(room.deadline||room.until,room.until));
+      }
       return result;
     });
   }
-  async alarm() { await this.ctx.storage.deleteAll(); }
+  async alarm() {
+    const storage=this.ctx.storage;
+    const room=await storage.get("room");
+    if (!room || Date.now()>=room.until) return storage.deleteAll();
+    if (room.mode==="vote") {
+      advanceVote(room,Date.now());
+      await storage.put("room",room);
+    }
+    await storage.setAlarm(Math.min(room.deadline||room.until,room.until));
+  }
 }
 
 export default {

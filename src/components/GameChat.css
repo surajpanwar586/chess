@@ -20,6 +20,12 @@
 .emote-bar { display:grid; grid-template-columns:repeat(auto-fit,minmax(44px,1fr)); gap:5px }
 .friend-panel .game-chat .emote-bar button { padding:4px; min-height:44px }
 .game-chat .emote-bar button:disabled { opacity:.5 }
+.game-chat, .game-chat > * { min-width:0; }
+.friend-panel .game-chat .typed-chat { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; }
+.game-chat .typed-chat input { width:100%; min-width:0; box-sizing:border-box; border:1px solid #6485ac; background:#09172e; color:white; border-radius:9px; padding:9px; font-size:16px; }
+.game-chat .typed-chat input::placeholder { color:#b5c6df; }
+.game-chat summary { cursor:pointer; color:#ffda81; padding:10px 0; }
+.friend-panel .game-chat .report-line { margin-left:6px; padding:4px 8px; color:#ffd5ce; min-height:36px; width:auto; }
 .game-chat-phrases { display: grid; grid-template-columns: repeat(auto-fit,minmax(102px,1fr)); gap: 6px; }
 .friend-panel .game-chat button {
   background: #203957;

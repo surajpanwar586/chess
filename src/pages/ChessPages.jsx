@@ -109,7 +109,10 @@ export function PageContent({ title }) {
       {title === "Play" && <ChessBoard />}
 
       {title === "Community" && (
-        <nav className="tournament-links" aria-label="Tournaments">
+          <nav className="tournament-links" aria-label="Community and tournaments">
+          <Link to="/community/news">Chess News</Link>
+          <Link to="/community/players">Players &amp; Ratings</Link>
+          <Link to="/community/vote">Vote Chess</Link>
           <Link to="/community/forums">Forums →</Link>
           <Link to="/community/blogs">Blogs →</Link>
             <Link to="/community/simul">Simultaneous Chess →</Link>

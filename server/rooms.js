@@ -1,10 +1,13 @@
 import { start, play, view } from "./capture.js";
 import { teamRoom, teamResponse } from "./teams.js";
 import { customStart, customPlay } from "./custom.js";
+import { voteRoom, voteResponse } from "./vote.js";
 
 export const lifetime = 24 * 60 * 60 * 1000;
 export function respond(room, input) {
   if (!room || room.until <= Date.now()) return null;
+  if (input.mode==="vote" && room.mode!=="vote") return null;
+  if (room.mode==="vote") return voteResponse(room,input,Date.now());
   if (room.seats) return teamResponse(room, input);
   const { game } = room;
   if (game.mode === "custom") {
@@ -30,6 +33,7 @@ export function respond(room, input) {
 }
 
 export function create(input) {
+  if (input.mode==="vote") return voteRoom(input.seconds,Date.now()+lifetime);
   if (input.mode === "four" || input.mode === "bughouse") return teamRoom(input.mode, Date.now() + lifetime);
   if (!["duck","fog","custom"].includes(input.mode)) return null;
   const game = input.mode==="custom" ? customStart(input) : start(input.mode);
