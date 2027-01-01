@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Team Chess | Chess Master</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./teams.css">
+<main>
+  <header><a href="./index.html">← Variants</a><span>Four players · Two teams</span></header>
+  <section>
+    <h1 id="name"></h1>
+    <div id="start">
+      <p>Invite three friends. Each player needs a separate browser session. Keep your tab open to resume within 24 hours.</p>
+      <button id="create">Create game</button>
+    </div>
+    <div id="room" hidden>
+      <div id="seat"></div>
+      <strong id="status" role="status"></strong>
+      <div id="links"></div>
+      <div id="board"></div>
+      <div id="pocket"></div>
+    </div>
+    <p id="message" role="alert"></p>
+    <a id="again" hidden>New game</a>
+  </section>
+  <aside>
+    <div id="partner" hidden><h2>Partner’s board</h2><p id="turn"></p><div id="mini"></div></div>
+    <h2>How to play</h2>
+    <p id="rule"></p>
+    <div id="players"></div>
+  </aside>
+</main>
+<dialog><h2>Promote to</h2><div id="choices"></div></dialog>
+<script type="module" src="./teams.js"></script>
+</html>

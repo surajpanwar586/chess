@@ -127,6 +127,14 @@
   max-width: 1100px;
 }
 
+.variants-link {
+  float: right;
+  color: #ffda86;
+  font-weight: 700;
+  padding: 6px 8px;
+  text-underline-offset: 4px;
+}
+
 .page-label {
   color: #b9e769;
   font-size: 14px;

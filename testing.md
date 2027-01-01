@@ -1,5 +1,31 @@
 # Chess Website — Automated Testing
 
+### Session 100 release checks - 1 January 2027
+
+- Full Playwright regression for Sessions 96–100 ran 316 cases in 6.5 minutes. 314 passed. Two guest REST cases in profiles.spec.js failed on the isolated server with no REST backend. Chromium denied network access to the configured endpoint. Separate SQL checks as anon read a profile ID and returned 42501 for a zero-row bio update. The HTTP responses remain unverified.
+- scripts/check-forums.mjs passed on disposable PostgreSQL and Chromium at 320px. Checks include moderator-only actions, guest permissions, bans, reports, dismissal, removal and hidden replies. Supabase readback confirmed RLS, member write access through the RPC, no guest write access and no direct member access to reports. No live posts were created.
+- Weekly leagues, daily vacation, study collections, Puzzle Battle, PWA and all 960 Chess960 starts with 3,840 castling checks passed. Production build and Wrangler dry run passed. Oxlint on the application, server, scripts, tests and variant JS returned 33 warnings and no errors.
+
+### Session 99 focused checks - 1 January 2027
+
+All 32 tests passed in custom.spec.js, capture.spec.js, variants.spec.js and position-practice.spec.js. Coverage includes eight rule sets, invalid and finished setups, transfer from the Analysis editor, 320px mobile layout, a Black-first win and reload, and Crazyhouse mate by drop. Local Wrangler verified invitation redemption, rejection of reuse and wrong-side moves, and the same result for both seats. Targeted lint passed. No production deployment this session.
+
+### Session 98 focused checks - 1 January 2027
+
+All 19 cases in teams.spec.js, capture.spec.js and variants.spec.js passed. Four isolated Chromium sessions completed a king capture in Four-player Chess and a Bughouse pawn transfer, drop and checkmate. Both games rejected premature, illegal, stale and out-of-turn moves. The host used a 360px viewport.
+
+Local Wrangler also finished both games via the Worker API, rejected reused invitations and returned the same result to all four seats. These were automated players, without production traffic. No full regression or push this session.
+
+### Session 97 focused checks - 1 January 2027
+
+All 15 tests in capture.spec.js and variants.spec.js passed. Coverage includes king captures, duck blocking and placement after a phone refresh, rejected stale moves and reused invitations, and two isolated browser sessions inspecting Fog visibility. Wrangler dry-run passed. Local Wrangler verified room creation, joining, invitation reuse rejection, a move and the filtered response from the second seat. No production deployment or full regression this session.
+
+### Session 96 focused checks - 1 January 2027
+
+All 12 tests in variants.spec.js and phone.spec.js passed in Chromium with an isolated local server. Six winning positions were checked directly in the engine. The browser tests covered No Castling and checkmate, a King of the Hill win at 320 x 568 without board movement, flip, undo, Crazyhouse drops and the existing phone flows.
+
+The live Session 95 site showed Daily Chess and Simul guest prompts, Bronze standings and an enabled Start odds game button after selecting Queen d8. The terminal still returned ENOTFOUND for Supabase, so the two guest REST assertions below remain open.
+
 ### Session 95 release checks · 1 January 2027
 
 - The full three-worker Chromium run passed 280 of 284 tests in 6 minutes. Two failures exposed the new Play menu covering the last rank on a 320 × 568 phone. After returning the four options to one row, both failed tests and six related mobile cases passed on focused reruns. Combined coverage was 282 of 284. This includes the new analysis, board settings, odds and three-board simul scenarios.

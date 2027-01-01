@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Capture the King | Chess Master</title>
+<link rel="stylesheet" href="./style.css">
+<main>
+ <header><a href="./index.html">← Variants</a><span id="seat"></span></header>
+ <section>
+  <h1 id="name"></h1>
+  <div id="setup">
+   <p id="intro"></p>
+   <nav><button id="private">Invite a friend</button><button id="shared">Same device</button></nav>
+   <p>Games expire after 24 hours. Keep this tab open to resume.</p>
+  </div>
+  <strong role="status" id="status"></strong>
+  <div id="board" hidden></div>
+  <nav id="actions" hidden><button id="flip">Flip</button><button id="new">New game</button></nav>
+  <p id="message"></p>
+  <div id="invite" hidden>
+   <label>Send this one-use link to Black<input id="share" readonly></label>
+   <button id="copy">Copy link</button>
+  </div>
+ </section>
+ <aside><h2>How to win</h2>
+  <p>Capture the opposing king. There is no check or checkmate. A player without a move draws.</p>
+  <p id="rule"></p>
+ </aside>
+</main>
+<dialog><h2>Promote to</h2><div id="choices"></div></dialog>
+<script type="module" src="./capture.js"></script>
+</html>

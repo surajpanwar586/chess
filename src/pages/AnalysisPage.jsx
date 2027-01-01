@@ -82,6 +82,9 @@ function Editor({ fen, apply, cancel }) {
             try { apply(snapshot(checkPosition(editorFen(draft)))); }
             catch (err) { setError(err.message); }
           }}><Label>Apply position</Label></button>
+          <button onClick={() => window.location.assign("/variants/custom.html?fen=" + encodeURIComponent(editorFen(draft)))}>
+            Custom game
+          </button>
           <button onClick={cancel}><Label>Cancel</Label></button>
         </div>
       </div>

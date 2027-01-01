@@ -43,6 +43,7 @@ const ArenaPage = lazy(() => import("./pages/ArenaPage"));
 const SwissPage = lazy(() => import("./pages/SwissPage"));
 const SimulPage = lazy(() => import("./pages/SimulPage"));
 const LeaguePage = lazy(() => import("./pages/LeaguePage"));
+const ForumPage = lazy(() => import("./pages/ForumPage"));
 const DailyPage = lazy(() => import("./pages/DailyPage"));
 const Chess960Page = lazy(() => import("./pages/Chess960Page"));
 const OddsPage = lazy(() => import("./pages/OddsPage"));
@@ -129,6 +130,7 @@ function Layout() {
             <Route path="/community/swiss/:eventId?/:gameId?" element={<SwissPage />} />
             <Route path="/community/simul" element={<SimulPage />} />
             <Route path="/community/leagues" element={<LeaguePage />} />
+            <Route path="/community/forums" element={<ForumPage />} />
             <Route path="/admin" element={<AdminPage />} />
             <Route path="/beta" element={<BetaPage />} />
             <Route path="/profile" element={<>

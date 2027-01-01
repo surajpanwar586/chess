@@ -1,0 +1,26 @@
+#create { background:#ffd17a; color:#121b2d; width:100% }
+#board.cross { grid-template-columns:repeat(14,1fr) }
+#board .corner { background:#10121b }
+#board.cross img { inset:9%; width:82%; height:82% }
+#board.cross button[data-owner]::before {
+  content:""; position:absolute; inset:1%; border-radius:50%;
+  background:var(--seat); box-shadow:inset 0 0 0 1px #192039;
+}
+[data-owner="0"] { --seat:#ff8377 }
+[data-owner="1"] { --seat:#75bcff }
+[data-owner="2"] { --seat:#ffdc49 }
+[data-owner="3"] { --seat:#61e3af }
+#players div { padding:6px 0; color:var(--seat,#eef3ff) }
+#links label { display:block; margin:12px 0 }
+#links input { min-width:0; width:100%; border-radius:6px; padding:10px; font-size:16px }
+#links div { display:flex; gap:6px; margin-top:4px }
+#links button { white-space:nowrap }
+#mini { display:grid; grid-template-columns:repeat(8,1fr); aspect-ratio:1; max-width:270px; margin:10px auto 20px }
+#mini span { position:relative; background:#f1ebd2 }
+#mini span.dark { background:#789556 }
+#board .target:has(img)::after { z-index:1; border-color:#fc7026 }
+#board.cross [aria-pressed=true] { outline:3px solid #ff8e13; outline-offset:-3px }
+#pocket { margin-top:8px }
+#seat { font-size:14px }
+#status { line-height:1.35; padding:8px 0 }
+#room:has(#links label) #board { display:none }

@@ -1,8 +1,21 @@
 # PROJECT.md
 
-## Current checkpoint · Session 95 of 115 (82.61%)
+## Current checkpoint - Session 100 of 115 (86.96%)
 
-Next is Session 96, rule variants. Start with King of the Hill, then add 3-Check, Atomic, Crazyhouse, Giveaway, Horde and No Castling one at a time. Run focused checks per session. The next full regression and GitHub checkpoint is Session 100.
+Next is Session 101, Blogs with chess diagrams. Run focused checks through Session 104. The next full regression and GitHub checkpoint are due after Session 105.
+
+Session 100 added Community > Forums. Guests can read public discussions. Signed-in players with usernames can post topics, reply and report posts. Platform moderators review reports, dismiss them or hide a reply or an entire discussion. Removal retains a private record. The community_forums migration is installed on Supabase. The Sessions 96–100 release includes the responsive Variants page and the VariantRoom Worker.
+
+Session 99 added Play > Variants > Custom game and a Custom game button in the Analysis position editor. Set up pieces or load FEN, choose the side to move and select standard chess or one of the seven Session 96 variants. The host plays White and invites Black using a single-use link. Games expire after 24 hours.
+
+Session 98 added Play > Variants > Four players. The host shares three separate one-use links. Play starts after all four seats join. Rooms last up to 24 hours, with seat access saved in the current tab.
+
+- Four-player Chess uses a 14 by 14 cross. Red and Yellow face Blue and Green. Capture either enemy king to win. Pawns promote to queens on their eighth rank. No check, castling or en passant. No legal move draws.
+- Bughouse uses two independent boards. A White partners B Black. Captured pieces transfer to the partner's reserve, with promoted pieces reverting to pawns. The first checkmate wins both boards. Stalemate draws.
+
+Session 97 added Duck Chess and Fog of War under Play > Variants. Invite Black with a single-use link. Keep the game tab open for the session. Duck Chess also supports shared devices. Fog responses omit hidden pieces and move history. Vite holds rooms in memory. Cloudflare uses a new VariantRoom Durable Object with 24-hour expiry. The Worker configuration has only been tested locally.
+
+Session 96 added Play > Variants for two players sharing a device. Choose King of the Hill, 3-Check, Atomic, Crazyhouse, Giveaway, Horde or No Castling. Changing variants starts a fresh local game. The standalone page includes the chessops source, licenses and build instructions in public/variants/source. This work remains local until the checkpoint.
 
 Session 95 added vacation to Play → Daily Chess. Signed-in players can reserve up to seven 24-hour days per UTC calendar year. A booking starts immediately, freezes the player's current unexpired turns and gives new turns their full allowance after the break. Moving during vacation is allowed. The other player's clock follows their own vacation status. Days are charged at booking and cannot be refunded. The daily_vacation migration is installed on Supabase. Its private ledger denies direct client access. The existing timeout worker uses the adjusted deadline.
 

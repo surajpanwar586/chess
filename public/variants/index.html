@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chess Variants | Chess Master</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./variants.css">
+<main>
+  <header>
+    <a class="back" href="/play"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Play</a>
+    <h1>Variants</h1>
+    <a class="custom" href="./custom.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Custom game</a>
+  </header>
+  <div class="picker">
+    <label for="variant">Same device</label>
+    <select id="variant" aria-label="Chess variant"></select>
+  </div>
+  <section class="game" aria-label="Local game">
+    <div class="turn"><strong id="status" role="status"></strong><span id="detail"></span></div>
+    <div id="board" aria-label="Chessboard"></div>
+    <div id="pocket"></div>
+    <nav aria-label="Board controls">
+      <button id="undo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 5 4 11l6 6M4 11h10a6 6 0 0 1 6 6v2"/></svg>Undo</button>
+      <button id="flip"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16l-4-4m4 14H4l4 4"/></svg>Flip</button>
+      <button id="restart"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg>Restart</button>
+    </nav>
+  </section>
+  <section class="info">
+    <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3v2q0 4 4 4m10-6h4v2q0 4-4 4m-5 3v5m-4 0h8"/></svg>How to win</h2>
+    <p id="rules"></p>
+  </section>
+  <section class="history">
+    <h2>Move history</h2>
+    <div id="moves" tabindex="0" aria-label="Moves"></div>
+  </section>
+  <section class="more">
+    <h2>More ways to play</h2>
+    <nav aria-label="More variants">
+      <a href="./capture.html?mode=duck">Duck Chess</a>
+      <a href="./capture.html?mode=fog">Fog of War</a>
+    </nav>
+    <h3>Four players</h3>
+    <nav aria-label="Four players">
+      <a href="./teams.html?mode=four">Four-player Chess</a>
+      <a href="./teams.html?mode=bughouse">Bughouse</a>
+    </nav>
+  </section>
+  <footer><a href="source/about.txt">Rules engine, source and licenses</a></footer>
+</main>
+<dialog><h2>Promote to</h2><div id="choices"></div></dialog>
+<script type="module" src="./game.js"></script>
+</html>

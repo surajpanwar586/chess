@@ -2,9 +2,14 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "chess",
+  "main": "./server/worker.js",
+  "durable_objects": { "bindings": [{ "name": "VARIANT_ROOMS", "class_name": "VariantRoom" }] },
+  "migrations": [{ "tag": "variant-v1", "new_sqlite_classes": ["VariantRoom"] }],
   "compatibility_date": "2026-12-13",
   "workers_dev": true,
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/variant"],
     "directory": "./dist",
     "not_found_handling": "single-page-application"
   }

@@ -1,0 +1,16 @@
+Chess variants • 1 January 2027
+This standalone game is distributed under GPL v3 or later. See LICENSE.txt.
+Game source is served directly at ../index.html, ../style.css and ../game.js.
+The board uses the site's existing Cburnett pieces (Colin M.L. Burnett).
+
+Chessops v0.15.2 by Niklas Fiekas and contributors, GPL v3 or later
+https://github.com/niklasf/chessops/tree/v0.15.2
+Sources in this directory (relative to this document)
+attacks.ts board.ts chess.ts fen.ts san.ts setup.ts squareSet.ts types.ts util.ts variant.ts
+Modified 1 January 2027 to use a local import for @badrap/result and mark Context as a TypeScript type.
+result.ts from https://github.com/badrap/result/tree/v0.3.1 (MIT.txt).
+
+The bundle ../engine.js is built from engine.ts and the files above.
+With Node 22.18 and Vite 8 installed, from the project root run
+node public/variants/source/build.mjs
+The build script is supplied here as build.mjs.

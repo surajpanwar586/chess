@@ -50,6 +50,7 @@ export function PageContent({ title }) {
   return (
     <section className="page-content">
       <div className="page-label"><Label>{page.subtitle}</Label></div>
+      {title === "Play" && <a className="variants-link" href="/variants/index.html">Variants →</a>}
       <h1><Label>{page.heading}</Label></h1>
       <p><Label>{page.description}</Label></p>
 
@@ -109,6 +110,7 @@ export function PageContent({ title }) {
 
       {title === "Community" && (
         <nav className="tournament-links" aria-label="Tournaments">
+          <Link to="/community/forums">Forums →</Link>
             <Link to="/community/simul">Simultaneous Chess →</Link>
           <Link to="/community/leagues">Weekly leagues →</Link>
           <Link to="/community/arena"><Label>Arena tournaments →</Label></Link>

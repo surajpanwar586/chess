@@ -22,6 +22,7 @@ export const pages = {
 };
 
 const privatePages = {
+  "/community/forums": ["Chess Forums", "शतरंज चर्चा"],
   "/community/simul": ["Simultaneous Chess", "एक साथ कई बाज़ियाँ"],
   "/play/odds": ["Odds Chess", "कम मोहरों वाली शतरंज"],
   "/profile/insights": ["Player Insights", "खेल के आँकड़े"],

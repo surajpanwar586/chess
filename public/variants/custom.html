@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Custom game | Chess Master</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./custom.css">
+<main>
+  <header><a href="./index.html">← Variants</a><span id="seat">Custom game</span></header>
+  <section>
+    <select id="rule" aria-label="Game rules"></select>
+    <strong id="status" role="status">Choose a piece, then tap a square</strong>
+    <div id="board"></div>
+    <div id="pocket"></div>
+    <div id="tools">
+      <div id="pieces"></div>
+      <nav><button id="erase">Erase</button><button id="clear">Clear</button><button id="reset">Reset</button></nav>
+    </div>
+    <nav id="play" hidden><button id="flip">Flip</button><a href="./custom.html">New game</a></nav>
+    <p id="detail"></p>
+  </section>
+  <aside>
+    <div id="setup">
+      <label>Side to move<select id="turn"><option value="white">White</option><option value="black">Black</option></select></label>
+      <label>Starting position (FEN)<textarea id="fen" maxlength="512" rows="3" spellcheck="false"></textarea></label>
+      <nav><button id="load">Load FEN</button><button id="invite">Invite a friend</button></nav>
+      <p>You play White. Your friend plays Black. Editing pieces clears castling and en passant rights. Reset restores the selected variant’s starting position.</p>
+    </div>
+    <div id="share" hidden>
+      <label>Send this one-use link to Black<input id="link" readonly></label>
+      <button id="copy">Copy link</button>
+      <p>Keep this tab open. Games expire after 24 hours.</p>
+    </div>
+    <p id="error" role="alert"></p>
+    <h2>How to win</h2>
+    <p id="rules"></p>
+  </aside>
+</main>
+<dialog><h2>Promote to</h2><div id="choices"></div></dialog>
+<script type="module" src="./custom.js"></script>
+</html>
