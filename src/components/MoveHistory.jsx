@@ -11,6 +11,7 @@ export default function MoveHistory({
 }) {
   const { t, language } = useLanguage();
   const activeMoveRef = useRef(null);
+  const listRef = useRef(null);
 
   const rows = [];
 
@@ -28,9 +29,16 @@ export default function MoveHistory({
   }
 
   useEffect(() => {
-    activeMoveRef.current?.scrollIntoView({
-      block: "nearest",
-    });
+    const list = listRef.current;
+    const active = activeMoveRef.current;
+    if (!list || !active) return;
+
+    // Keep the move visible inside the list without scrolling the board away.
+    const top = list.getBoundingClientRect().top + list.clientTop;
+    const bottom = top + list.clientHeight;
+    const move = active.getBoundingClientRect();
+    if (move.top < top) list.scrollTop += move.top - top;
+    else if (move.bottom > bottom) list.scrollTop += move.bottom - bottom;
   }, [currentIndex]);
 
   function renderMove(move, index) {
@@ -57,7 +65,7 @@ export default function MoveHistory({
     <div className="move-history">
       <h3><Label>Move History</Label></h3>
 
-      <div className="move-history-scroll">
+      <div className="move-history-scroll" ref={listRef}>
         <table>
           <thead>
             <tr>

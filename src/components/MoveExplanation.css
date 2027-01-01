@@ -1,0 +1,12 @@
+.move-explanation {
+  padding: 12px 14px;
+  margin: 10px 0;
+  border-left: 3px solid #ffd17b;
+  border-radius: 6px;
+  background: #192c47;
+  color: #edf3ff;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.move-explanation strong { display: block; color: #ffd17b; }

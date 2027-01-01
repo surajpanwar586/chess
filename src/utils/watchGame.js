@@ -10,6 +10,7 @@ const fields = [
   "pgn",
   "daily_days",
   "move_deadline",
+  "daily_paused_until",
   "move_number",
   "result",
   "end_reason",

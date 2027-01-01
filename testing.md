@@ -1,5 +1,14 @@
 # Chess Website — Automated Testing
 
+### Session 95 release checks · 1 January 2027
+
+- The full three-worker Chromium run passed 280 of 284 tests in 6 minutes. Two failures exposed the new Play menu covering the last rank on a 320 × 568 phone. After returning the four options to one row, both failed tests and six related mobile cases passed on focused reruns. Combined coverage was 282 of 284. This includes the new analysis, board settings, odds and three-board simul scenarios.
+- The two guest profile REST cases in tests/profiles.spec.js still need a reachable test endpoint. The isolated server has no REST backend. The configured endpoint returned ENOTFOUND from the shell. The isolated profile SQL passed and a read-only Supabase check verified anonymous SELECT, a public read policy and no anonymous bio UPDATE grant. HTTP status and error codes remain unverified.
+- scripts/check-vacation.mjs passed against disposable PostgreSQL with the original clock trigger and timeout worker. Tests cover account isolation, expiry, booking limits, annual reset, current and future turns, invitations, unchanged live clocks, cancellation, confirmation and reload at 360px. No real vacation days were booked.
+- scripts/check-leagues.mjs passed two simulated weekly resets, promotion, relegation, ties, guest visibility and mobile display. The private league and vacation tables have RLS enabled with no direct client policies by design. Production checks verified function grants, the active vacation trigger, weekly schedule and daily timeout job.
+- The study collection and Puzzle Battle checks passed. Chess960 passed 960 starts and 3,840 castling checks. PWA checks passed for 18 routes, installation, offline fallback and reconnect. Production build and whitespace checks passed. Oxlint exited successfully with 155 warnings.
+- Live multiplayer and vacation bookings with real accounts were not part of these tests. The simul test used four isolated browser sessions with simulated Supabase events.
+
 ### Session 90 release checks · 1 January 2027
 
 - All four focused tablebase tests passed with controlled Lichess responses. They cover a queen win, legal checkmate, cached results, seven pieces, side to move, invalid suggestions, castling rights, network errors, rate limiting and stale responses.

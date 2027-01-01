@@ -146,7 +146,8 @@ function gameEndMessage(game) {
   return result + " · " + game.end_reason.replaceAll("_", " ");
 }
 
-function Room({ gameId, userId }) {
+export function Room({ gameId, userId, onBoardUpdate, visible = true }) {
+  const simul = Boolean(onBoardUpdate);
   const matchmaking = useMatchmaking();
   const queenKey = "chess-online-auto-queen:" + userId;
   const [autoQueen, setAutoQueen] = useState(() => {
@@ -205,10 +206,14 @@ useGameHeartbeat(
     if (rematchId === undefined) return;
     const wasUnlinked = previousRematch.current === null;
     previousRematch.current = rematchId;
-    if (wasUnlinked && rematchId && rematchId !== gameId) {
+    if (!simul && wasUnlinked && rematchId && rematchId !== gameId) {
       navigate("/play/online/" + rematchId, { replace: true });
     }
-  }, [gameId, rematchId, navigate]);
+  }, [gameId, rematchId, navigate, simul]);
+
+  useEffect(() => {
+    onBoardUpdate?.(gameId, { game, connection, error, busy, sending, serverOffset });
+  }, [gameId, game, connection, error, busy, sending, serverOffset, onBoardUpdate]);
 
   function accept(next) {
     // Offers and replies change state_version even when no piece moves.
@@ -338,7 +343,8 @@ useGameHeartbeat(
       joining = true;
       setConnection("syncing");
       try {
-        await joinGameInvite(gameId);
+        // A simul host already owns these invitations. Restoring a board must never claim a seat.
+        if (!simul) await joinGameInvite(gameId);
         if (!active) return;
         watcher.current = watchGame(gameId, userId, accept, setConnection, setError);
       } catch (err) {
@@ -357,7 +363,7 @@ useGameHeartbeat(
       watcher.current?.stop();
       watcher.current = null;
     };
-  }, [gameId, userId, attempt]);
+  }, [gameId, userId, attempt, simul]);
 
   async function copy() {
     try {
@@ -368,6 +374,9 @@ useGameHeartbeat(
     }
   }
 
+  if (!visible) return game?.status === "active" && connection === "live" && !error
+    ? <div hidden><OpponentPresence gameId={game.id} color={game.white_id === userId ? "white" : "black"} /></div>
+    : null;
   if (error) return (
     <div className="friend-panel">
       <p role="alert">{error}</p>
@@ -527,7 +536,7 @@ useGameHeartbeat(
             Auto-queen on my turn
           </label>
         )}
-        {!promotion && (matchmaking.search ? (
+        {!promotion && !(simul && ended) && (matchmaking.search ? (
           <MatchSearch search={matchmaking.search} onCancel={matchmaking.cancel} />
         ) : (
           <>

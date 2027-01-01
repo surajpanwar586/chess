@@ -15,7 +15,7 @@ export function gradeMove(move, before, after) {
   const label = move.lan === before.best ? "Best" :
     loss >= 20 ? "Blunder" : loss >= 10 ? "Mistake" :
     loss >= 5 ? "Inaccuracy" : "Good";
-  return { label, loss, color: move.color, initialChance: before.chance, chance: after.chance, san: move.san };
+  return { label, loss, color: move.color, initialChance: before.chance, chance: after.chance, san: move.san, best: before.best };
 }
 
 // One worker per review. Reuse each evaluation for the following move.

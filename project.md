@@ -1,8 +1,22 @@
 # PROJECT.md
 
-## Current checkpoint · Session 90 of 115 (78.26%)
+## Current checkpoint · Session 95 of 115 (82.61%)
 
-The Sessions 86–90 release includes eight Stockfish difficulty levels from Beginner (400) to Maximum. Next is Session 91, simple explanations of mistakes such as leaving a piece undefended. Run focused checks each session and the next full regression and GitHub release at Session 95.
+Next is Session 96, rule variants. Start with King of the Hill, then add 3-Check, Atomic, Crazyhouse, Giveaway, Horde and No Castling one at a time. Run focused checks per session. The next full regression and GitHub checkpoint is Session 100.
+
+Session 95 added vacation to Play → Daily Chess. Signed-in players can reserve up to seven 24-hour days per UTC calendar year. A booking starts immediately, freezes the player's current unexpired turns and gives new turns their full allowance after the break. Moving during vacation is allowed. The other player's clock follows their own vacation status. Days are charged at booking and cannot be refunded. The daily_vacation migration is installed on Supabase. Its private ledger denies direct client access. The existing timeout worker uses the adjusted deadline.
+
+Session 94 added Community → Weekly leagues. Bronze, Silver and Gold use confirmed rated results, with 3 points for wins and 1 for draws. Weeks start Monday at 00:00 UTC. The scheduler closes outstanding weeks at minute 1 of each hour. Equal scores move together. The weekly_leagues migration is installed on Supabase.
+
+Session 93 added Community → Simultaneous Chess. Create up to three casual games, share each invitation with a different person and use Next turn to switch between boards. The host plays White. Board IDs persist per account in this browser. The test uses four isolated browser sessions and simulated online events.
+
+Session 92 added Play → Odds Chess. Choose pieces to remove from the stronger side for an unrated local or computer game. Restart restores the chosen position. Leaving the page ends practice without overwriting regular saves.
+
+Session 91 added explanations in Analysis and Game Review for hanging pieces, material losses, immediate mate threats and recommended knight forks. Board Settings opens one design gallery at a time. Move History scrolls internally to keep the board in view. The PGN and FEN import link is a full-width gold button.
+
+### Session 90 checkpoint
+
+The Sessions 86–90 release at decbf9b includes eight Stockfish difficulty levels from Beginner (400) to Maximum.
 
 Session 90 adds an endgame tablebase to Analysis for seven or fewer pieces. Load a FEN or replay an ending, then choose Check tablebase. Only the displayed position goes to Lichess. Try the suggested move to explore it. Checkmate and drawn positions are handled locally. Positions with castling rights cannot be queried.
 

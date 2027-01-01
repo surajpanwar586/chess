@@ -1,4 +1,5 @@
 import ReviewChart from "./ReviewChart";
+import MoveExplanation from "./MoveExplanation";
 import { useEffect, useRef, useState } from "react";
 import { reviewGame } from "../utils/reviewGame";
 import "./GameReview.css";
@@ -42,6 +43,8 @@ export default function GameReview({ moves, ply, onSelect }) {
       {rows.length > 0 && (
         <>
           <p>Estimated winning chance lost in percentage points. Select a move to replay it.</p>
+          {rows[ply - 1]?.loss >= 5 && rows[ply - 1].label !== "Best" &&
+            <MoveExplanation move={moves[ply - 1]} best={rows[ply - 1].best} />}
           <div className="review-grades">
             {rows.map((row, i) => (
               <button type="button" key={i} aria-current={ply === i + 1 ? "step" : undefined}

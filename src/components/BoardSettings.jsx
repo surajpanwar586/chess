@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Label } from "../context/Language";
 
 import { pieceThemes } from "../utils/pieceThemes";
@@ -23,9 +24,21 @@ export default function BoardSettings({
   retrySettingsSave,
   onReset,
 }) {
+  const [open, setOpen] = useState(false);
+  const [picker, setPicker] = useState(null);
+  function togglePicker(name) {
+    setPicker(current => current === name ? null : name);
+  }
+
   return (
     <div className="board-settings">
-      <h3><Label>Board Settings</Label></h3>
+      <h3>
+        <button className="settings-heading" type="button" aria-expanded={open}
+          onClick={() => { setOpen(!open); setPicker(null); }}>
+          <Label>Board Settings</Label>
+        </button>
+      </h3>
+      <div hidden={!open}>
 
       {/* Settings synchronization feedback */}
       <div className="settings-sync">
@@ -91,9 +104,18 @@ export default function BoardSettings({
         )}
       </div>
 
-      <label><Label>Board Theme</Label></label>
+      <div className="settings-pickers">
+        <button type="button" aria-expanded={picker === "board"} onClick={() => togglePicker("board")}>
+          <Label>Board Theme</Label>
+          <small aria-hidden="true"><Label>{boardThemes[boardTheme]?.name}</Label></small>
+        </button>
+        <button type="button" aria-expanded={picker === "piece"} onClick={() => togglePicker("piece")}>
+          <Label>Piece Design</Label>
+          <small aria-hidden="true">{pieceThemes[pieceTheme]}</small>
+        </button>
+      </div>
 
-      <div className="board-theme-grid">
+      <div className="board-theme-grid" hidden={picker !== "board"}>
         {Object.entries(boardThemes).map(([key, theme]) => (
           <button
             key={key}
@@ -124,9 +146,7 @@ export default function BoardSettings({
         ))}
       </div>
 
-      <h4><Label>Piece Design</Label></h4>
-
-      <div className="piece-theme-grid">
+      <div className="piece-theme-grid" hidden={picker !== "piece"}>
         {Object.entries(pieceThemes).map(([key, name]) => (
           <button
             key={key}
@@ -141,12 +161,12 @@ export default function BoardSettings({
             <div className="piece-theme-preview">
               <img
                 src={`/pieces/${key}/wK.svg`}
-                alt="White king"
+                alt=""
               />
 
               <img
                 src={`/pieces/${key}/bN.svg`}
-                alt="Black knight"
+                alt=""
               />
             </div>
 
@@ -189,6 +209,7 @@ export default function BoardSettings({
       >
         <Label>Reset to default</Label>
       </button>
+      </div>
     </div>
   );
 }

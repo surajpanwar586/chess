@@ -41,8 +41,11 @@ const PuzzlePage = lazy(() => import("./pages/PuzzlePage"));
 const LearnPage = lazy(() => import("./pages/LearnPage"));
 const ArenaPage = lazy(() => import("./pages/ArenaPage"));
 const SwissPage = lazy(() => import("./pages/SwissPage"));
+const SimulPage = lazy(() => import("./pages/SimulPage"));
+const LeaguePage = lazy(() => import("./pages/LeaguePage"));
 const DailyPage = lazy(() => import("./pages/DailyPage"));
 const Chess960Page = lazy(() => import("./pages/Chess960Page"));
+const OddsPage = lazy(() => import("./pages/OddsPage"));
 const AdminPage = lazy(() => import("./pages/AdminPage"));
 const BetaPage = lazy(() => import("./pages/BetaPage"));
 const HelpPage = lazy(() => import("./pages/HelpPage"));
@@ -116,6 +119,7 @@ function Layout() {
             <Route path="/play/computer" element={<ComputerPage />} />
             <Route path="/play/daily" element={<DailyPage />} />
             <Route path="/play/960" element={<Chess960Page />} />
+            <Route path="/play/odds" element={<OddsPage />} />
             <Route path="/play/online/:gameId?" element={<OnlinePage />} />
             <Route path="/puzzles" element={<PuzzlePage />} />
             <Route path="/learn" element={<LearnPage />} />
@@ -123,6 +127,8 @@ function Layout() {
             <Route path="/community" element={<PageContent title="Community" />} />
             <Route path="/community/arena/:arenaId?/:gameId?" element={<ArenaPage />} />
             <Route path="/community/swiss/:eventId?/:gameId?" element={<SwissPage />} />
+            <Route path="/community/simul" element={<SimulPage />} />
+            <Route path="/community/leagues" element={<LeaguePage />} />
             <Route path="/admin" element={<AdminPage />} />
             <Route path="/beta" element={<BetaPage />} />
             <Route path="/profile" element={<>

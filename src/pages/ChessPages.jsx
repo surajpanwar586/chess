@@ -99,6 +99,7 @@ export function PageContent({ title }) {
 
       {title === "Play" && (
         <nav className="play-modes" aria-label="Game modes">
+            <Link className="friend-link" to="/play/odds">Odds Chess →</Link>
           <Link className="friend-link" to="/play/online"><Label>Play a Friend →</Label></Link>
           <Link className="friend-link" to="/play/daily"><Label>Daily Chess →</Label></Link>
           <Link className="friend-link" to="/play/960"><Label>Play Chess960 →</Label></Link>
@@ -108,6 +109,8 @@ export function PageContent({ title }) {
 
       {title === "Community" && (
         <nav className="tournament-links" aria-label="Tournaments">
+            <Link to="/community/simul">Simultaneous Chess →</Link>
+          <Link to="/community/leagues">Weekly leagues →</Link>
           <Link to="/community/arena"><Label>Arena tournaments →</Label></Link>
           <Link to="/community/swiss"><Label>Swiss tournaments →</Label></Link>
         </nav>

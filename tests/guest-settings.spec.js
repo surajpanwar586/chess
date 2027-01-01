@@ -1,3 +1,4 @@
+import { openSetting } from "./fixtures/settingsPicker";
 
 import { test, expect } from "@playwright/test";
 
@@ -19,6 +20,7 @@ async function readStoredSettings(page) {
 
 function boardTheme(page, name) {
   return page.getByRole("button", {
+    includeHidden: true,
     name,
     exact: true,
   });
@@ -52,6 +54,7 @@ async function move(page, from, to) {
 test.describe("Session 25 - Guest Settings Integration", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/play");
+    await openSetting(page);
 
     await expect(
       page.getByText(
@@ -79,7 +82,9 @@ test.describe("Session 25 - Guest Settings Integration", () => {
       }
     });
 
+    await openSetting(page, "Board Theme");
     await boardTheme(page, "Gold").click();
+    await openSetting(page, "Piece Design");
     await pieceTheme(page, "Merida").click();
     await soundCheckbox(page).uncheck();
     await dotsCheckbox(page).uncheck();
@@ -122,6 +127,7 @@ test.describe("Session 25 - Guest Settings Integration", () => {
       });
 
     await page.reload();
+    await openSetting(page);
 
     await expect(
       page.getByText(
@@ -150,6 +156,7 @@ test.describe("Session 25 - Guest Settings Integration", () => {
       });
 
     await page.reload();
+    await openSetting(page);
 
     await expect(soundCheckbox(page)).toBeChecked();
     await expect(dotsCheckbox(page)).toBeChecked();
@@ -159,7 +166,9 @@ test.describe("Session 25 - Guest Settings Integration", () => {
   test("reset restores all four preferences without resetting the game or orientation", async ({
     page,
   }) => {
+    await openSetting(page, "Board Theme");
     await boardTheme(page, "Midnight").click();
+    await openSetting(page, "Piece Design");
     await pieceTheme(page, "Fantasy").click();
     await soundCheckbox(page).uncheck();
     await dotsCheckbox(page).uncheck();

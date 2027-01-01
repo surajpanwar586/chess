@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useSettings } from "../context/useSettings";
 import { supabase } from "../utils/supabase";
 import { dailyLabel, dailyTurn } from "../utils/dailyChess";
+import DailyVacation from "../components/DailyVacation";
 import "./ArenaPage.css";
 
 function MyGames({ userId }) {
@@ -23,14 +24,15 @@ function MyGames({ userId }) {
       pending = true;
       try {
         const { data, error } = await supabase.from("games")
-          .select("id,white_id,black_id,status,move_number,daily_days,move_deadline,created_at")
+          .select("id,white_id,black_id,status,move_number,daily_days,move_deadline,daily_paused_until,created_at")
           .or("white_id.eq." + userId + ",black_id.eq." + userId)
           .in("status", ["active", "waiting"]).not("daily_days", "is", null)
           .order("move_deadline", { ascending: true, nullsFirst: false })
           .order("created_at", { ascending: false });
         if (error) throw error;
         if (active) {
-          setRows(data);
+          const now = Date.now();
+          setRows(data.map(game => ({ ...game, paused: Date.parse(game.daily_paused_until) > now })));
           setFailed(false);
         }
       } catch {
@@ -80,6 +82,7 @@ function MyGames({ userId }) {
     <p>When your friend joins, your first turn starts. Each move gives the other player the full time allowance.
       You can close the site between moves. Missing a deadline loses the game.</p>
     {error && <p role="alert">{error}</p>}
+    <DailyVacation onBooked={() => reload.current?.()} />
     <div className="arena-row"><h2><Label>My daily games</Label></h2>
       <button onClick={() => reload.current?.()}><Label>Refresh games</Label></button></div>
     {failed && <p role="alert">Could not refresh games. Check your connection.</p>}
@@ -91,6 +94,8 @@ function MyGames({ userId }) {
       return <Link className="arena-row arena-card" key={game.id} to={"/play/online/" + game.id}>
         <span><strong>{waiting ? "Waiting for Black" : dailyTurn(game, userId)}</strong>
           <small>{dailyLabel(game.daily_days)} · Game {game.id.slice(0, 8)}</small>
+          {game.paused &&
+            <small>Clock paused until {new Date(game.daily_paused_until).toLocaleString()}</small>}
           <small>{waiting ? "Invite expires " : "Move due "}{new Date(due).toLocaleString()}</small>
         </span><b>{waiting ? "Open invite →" : "Resume →"}</b>
       </Link>;

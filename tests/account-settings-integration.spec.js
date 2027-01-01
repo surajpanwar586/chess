@@ -1,3 +1,4 @@
+import { openSetting } from "./fixtures/settingsPicker";
 
 import { test, expect } from "@playwright/test";
 
@@ -40,6 +41,7 @@ async function mock(page, method, ...args) {
 
 function boardTheme(page, name) {
   return page.getByRole("button", {
+    includeHidden: true,
     name,
     exact: true,
   });
@@ -76,6 +78,8 @@ async function guestStorage(page) {
 
 async function signIn(page, userId) {
   await mock(page, "emit", userId);
+  await page.getByText("Settings are saved to your account.", { exact: true }).waitFor({ state: "attached" });
+  await openSetting(page);
 
   await expect(
     page.getByText(
@@ -108,6 +112,7 @@ test.describe(
       );
 
       await page.goto("/play");
+      await openSetting(page);
 
       await expect(
         page.getByText(
@@ -172,8 +177,10 @@ test.describe(
       page,
     }) => {
       // Establish independent guest preferences.
+      await openSetting(page, "Board Theme");
       await boardTheme(page, "Classic Brown").click();
 
+      await openSetting(page, "Piece Design");
       await pieceTheme(page, "Chessnut").click();
 
       const originalGuestSettings =
@@ -182,8 +189,10 @@ test.describe(
       await signIn(page, USER_A);
 
       // Update all four account preferences.
+      await openSetting(page, "Board Theme");
       await boardTheme(page, "Midnight").click();
 
+      await openSetting(page, "Piece Design");
       await pieceTheme(page, "Fantasy").click();
 
       await soundCheckbox(page).check();
@@ -216,6 +225,8 @@ test.describe(
         name: "Logout",
         exact: true,
       }).click();
+      await page.getByText("Settings are saved in this browser.", { exact: true }).waitFor({ state: "attached" });
+      await openSetting(page);
 
       await expect(
         page.getByText(
@@ -338,6 +349,7 @@ test.describe(
       await expect
         .poll(() => mock(page, "isBlocked"))
         .toBe(true);
+      await openSetting(page);
 
       await expect(
         page.getByText("Loading settings...", {
@@ -437,6 +449,7 @@ test.describe(
         "Unable to save preferences"
       );
 
+      await openSetting(page, "Board Theme");
       await boardTheme(page, "Midnight").click();
 
       await expect
@@ -509,6 +522,7 @@ test.describe(
         };
       });
 
+      await openSetting(page, "Board Theme");
       await boardTheme(page, "Midnight").click();
 
       await expect(
@@ -554,7 +568,9 @@ test.describe(
       page,
     }) => {
       // Configure preferences in local play.
+      await openSetting(page, "Board Theme");
       await boardTheme(page, "Gold").click();
+      await openSetting(page, "Piece Design");
       await pieceTheme(page, "Merida").click();
       await soundCheckbox(page).uncheck();
       await dotsCheckbox(page).uncheck();
@@ -577,6 +593,7 @@ test.describe(
         name: "Start Game",
         exact: true,
       }).click();
+      await openSetting(page);
 
       await expect(
         boardTheme(page, "Gold")
@@ -602,7 +619,9 @@ test.describe(
       );
 
       // Change preferences in computer mode.
+      await openSetting(page, "Board Theme");
       await boardTheme(page, "Midnight").click();
+      await openSetting(page, "Piece Design");
       await pieceTheme(page, "Fantasy").click();
       await soundCheckbox(page).check();
       await dotsCheckbox(page).check();
@@ -618,6 +637,7 @@ test.describe(
 
       // Return to local play.
       await page.goto("/play");
+      await openSetting(page);
 
       await expect(
         boardTheme(page, "Midnight")
@@ -658,6 +678,7 @@ test.describe(
       await signIn(page, USER_A);
 
       // Change account settings in local play.
+      await openSetting(page, "Board Theme");
       await boardTheme(page, "Midnight").click();
 
       await expect(
@@ -686,6 +707,7 @@ test.describe(
         name: "Start Game",
         exact: true,
       }).click();
+      await openSetting(page);
 
       await expect(
         page.getByText(
@@ -727,7 +749,9 @@ test.describe(
       );
 
       // Modify preferences during the game.
+      await openSetting(page, "Board Theme");
       await boardTheme(page, "Ocean Blue").click();
+      await openSetting(page, "Piece Design");
       await pieceTheme(page, "Fantasy").click();
 
       await expect

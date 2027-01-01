@@ -1,0 +1,25 @@
+.leagues { max-width: 800px; margin-inline: auto; width: 100%; box-sizing: border-box; }
+.leagues > a { color: #ffda86; }
+.league-tabs, .league-tools { display: flex; align-items: center; gap: 6px; margin: 14px 0; }
+.league-tools { justify-content: space-between; text-align: left; font-size: 14px; }
+.leagues button, .leagues .league-play {
+  background: #182b49; color: #edf3ff; border: 1px solid #526682; border-radius: 9px;
+  padding: 9px 12px; font: inherit; font-weight: 650; min-height: 44px; cursor: pointer;
+}
+.league-tabs button { flex: 1; padding-inline: 4px; }
+.leagues [aria-pressed=true], .leagues .league-play { background: #ffd477; color: #10213a; }
+.leagues table { width: 100%; border-spacing: 0; background: #14233b; border-radius: 10px; color: white; }
+.leagues td, .leagues th { padding: 12px 6px; border-bottom: 1px solid #324767; text-align: center; }
+.leagues th:nth-child(2) { text-align: left; overflow-wrap: anywhere; }
+.leagues thead, .leagues .league-summary { color: #ffda86; }
+.league-me { background: #284671; }
+.leagues [data-direction="1"] { color: #8af2bf; }
+.leagues [data-direction="-1"] { color: #ffb6b6; }
+.leagues details { text-align: left; margin: 18px 0; line-height: 1.5; }
+.leagues summary { cursor: pointer; padding-block: 10px; font-weight: 700; }
+.leagues .league-play { display: inline-flex; align-items: center; text-decoration: none; box-sizing: border-box; }
+@media (max-width: 480px) {
+  .leagues table { font-size: 13px; }
+  .leagues td, .leagues th { padding: 10px 3px; }
+  .league-tabs button { font-size: 15px; }
+}

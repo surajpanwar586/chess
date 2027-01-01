@@ -1167,7 +1167,13 @@ if (
 
 <div className="analysis-panel">
   <h3><Label>Game Analysis</Label></h3>
-  <Link to="/analysis" state={{ fen: analysisMode ? analysisPosition : displayedPosition, pgn: currentGame.pgn(), ply: analysisMode ? moveHistory.length : currentViewIndex }}><Label>Import PGN / FEN or edit position</Label></Link>
+  <Link className="analysis-import" to="/analysis" state={{
+    fen: analysisMode ? analysisPosition : displayedPosition,
+    pgn: currentGame.pgn(),
+    ply: analysisMode ? moveHistory.length : currentViewIndex,
+  }}>
+    <Label>Import PGN / FEN or edit position</Label>
+  </Link>
   {isGameOver && !analysisMode && totalMoves > 0 && (
     <GameReview moves={replayHistory} ply={currentViewIndex} onSelect={navigateHistory} />
   )}

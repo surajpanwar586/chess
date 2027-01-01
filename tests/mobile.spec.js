@@ -146,6 +146,26 @@ test("Chess moves work using mobile touch controls", async ({ page }) => {
   ).toContainText("White to move");
 });
 
+test("Analysis import is readable on narrow phones and opens the current position", async ({ page }) => {
+  await page.goto("/play");
+  await move(page, "e2", "e4");
+  const link = page.getByRole("link", { name: "Import PGN / FEN or edit position" });
+  for (const width of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveCSS("color", "rgb(16, 33, 58)");
+    await expect(link).toHaveCSS("background-color", "rgb(255, 212, 119)");
+    const box = await link.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(48);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    expect(await link.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+  await link.tap();
+  await expect(page).toHaveURL(/\/analysis$/);
+  await expect(page.locator(".study-panel code")).toContainText("4P3/8/PPPP1PPP/RNBQKBNR b");
+});
+
 test("Undo works on mobile", async ({ page }) => {
   await page.goto("/play");
 
@@ -210,6 +230,34 @@ test("Chess side panel appears below board on mobile", async ({ page }) => {
   ).toBeVisible();
 });
 
+async function positionBoard(page) {
+  const top = page.locator('[data-square="a8"]');
+  await top.evaluate(square => window.scrollBy(0, square.getBoundingClientRect().top - 60));
+  return page.evaluate(() => window.scrollY);
+}
+
+test("Mobile moves scroll only the history list and keep the board in place", async ({ page }) => {
+  await page.goto("/play");
+  const start = await positionBoard(page);
+  const moves = ["e2e4", "e7e5", "g1f3", "b8c6", "f1b5", "a7a6", "b5a4", "g8f6",
+    "d2d3", "b7b5", "a4b3", "f8e7", "c2c3", "d7d6", "h2h3", "h7h6"];
+  for (const [index, pair] of moves.entries()) {
+    await move(page, pair.slice(0, 2), pair.slice(2));
+    await expect(page.locator(".history-move")).toHaveCount(index + 1);
+    expect(await page.evaluate(() => window.scrollY)).toBe(start);
+  }
+  await expect(page.locator(".history-move.active")).toHaveText("h6");
+  const list = page.locator(".move-history-scroll");
+  await expect.poll(() => list.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+  await page.getByTitle("First move", { exact: true }).tap();
+  await page.getByTitle("Next move", { exact: true }).tap();
+  await expect(page.locator(".history-move.active")).toHaveText("e4");
+  await expect.poll(() => list.evaluate(el => {
+    const move = el.querySelector(".active").getBoundingClientRect();
+    return move.top >= el.getBoundingClientRect().top - 1;
+  })).toBe(true);
+});
+
 test("Computer game works on mobile", async ({ page }) => {
   await page.goto("/play/computer");
 
@@ -228,7 +276,10 @@ test("Computer game works on mobile", async ({ page }) => {
     exact: true,
   }).tap();
 
+  const start = await positionBoard(page);
   await move(page, "e2", "e4");
+  await expect(page.locator(".history-move")).toHaveCount(2, { timeout: 40000 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(start);
 
   await expect(
     page.locator(".game-status")

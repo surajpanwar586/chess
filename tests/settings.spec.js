@@ -1,3 +1,4 @@
+import { openSetting } from "./fixtures/settingsPicker";
 import { test, expect } from "@playwright/test";
 
 function pieceButton(page, name) {
@@ -22,9 +23,11 @@ async function move(page, from, to) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/play");
+  await openSetting(page);
 });
 
 test("All six board themes are available", async ({ page }) => {
+  await openSetting(page, "Board Theme");
   const themes = [
     "Classic Green",
     "Classic Brown",
@@ -42,6 +45,7 @@ test("All six board themes are available", async ({ page }) => {
 });
 
 test("All six piece designs are available", async ({ page }) => {
+  await openSetting(page, "Piece Design");
   const themes = [
     "Classic",
     "Chessnut",
@@ -63,6 +67,7 @@ test("All six piece designs are available", async ({ page }) => {
 });
 
 test("Board theme can be changed", async ({ page }) => {
+  await openSetting(page, "Board Theme");
   await page.getByRole("button", {
     name: "Ocean Blue",
     exact: true,
@@ -76,6 +81,7 @@ test("Board theme can be changed", async ({ page }) => {
 });
 
 test("Piece design changes correctly", async ({ page }) => {
+  await openSetting(page, "Piece Design");
   await pieceButton(page, "Merida").click();
 
   await expect(
@@ -88,11 +94,13 @@ test("Piece design changes correctly", async ({ page }) => {
 });
 
 test("Board and piece settings survive page reload", async ({ page }) => {
+  await openSetting(page, "Board Theme");
   await page.getByRole("button", {
     name: "Ocean Blue",
     exact: true,
   }).click();
 
+  await openSetting(page, "Piece Design");
   await pieceButton(page, "Merida").click();
 
   await expect.poll(async () => {
@@ -108,6 +116,7 @@ test("Board and piece settings survive page reload", async ({ page }) => {
   }).toBe("blue");
 
   await page.reload();
+  await openSetting(page);
 
   await expect(
     page.locator('[data-square="e2"] img')
@@ -170,6 +179,7 @@ test("Sound can be disabled and enabled", async ({ page }) => {
 });
 
 test("Captured pieces follow selected piece design", async ({ page }) => {
+  await openSetting(page, "Piece Design");
   await pieceButton(page, "Merida").click();
 
   await expect(pieceButton(page, "Merida")).toHaveAttribute("aria-pressed", "true");

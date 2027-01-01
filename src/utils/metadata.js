@@ -1,6 +1,7 @@
 // Public pages get HTML metadata at build time and on client navigation.
 // IDs, sign-in callbacks and query strings never become part of a title.
 export const pages = {
+  "/community/leagues": ["Weekly Chess Leagues", "Follow weekly rated game points, division standings and promotions.", "साप्ताहिक लीग", "साप्ताहिक अंक और लीग तालिका देखें।"],
   "/": ["Play Chess Online, Solve Puzzles and Learn", "Play a friend, practise against eight computer opponents, solve daily puzzles and learn chess with interactive lessons.", "ऑनलाइन शतरंज खेलें, पहेलियाँ हल करें और सीखें", "दोस्त से खेलें, आठ कंप्यूटर खिलाड़ियों के साथ अभ्यास करें, रोज़ की पहेलियाँ सुलझाएँ और शतरंज सीखें।"],
   "/play": ["Play Chess", "Play on one board, invite a friend or choose Daily Chess or Chess960.", "शतरंज खेलें", "एक बोर्ड पर खेलें, दोस्त को बुलाएँ या दैनिक शतरंज और चेस960 में से चुनें।"],
   "/play/computer": ["Play Chess Against the Computer", "Choose from eight Stockfish levels, pick your colour and practise with hints and move review.", "कंप्यूटर से शतरंज खेलें", "आठ कंप्यूटर खिलाड़ियों में से चुनें, रंग तय करें और संकेतों के साथ अभ्यास करें।"],
@@ -21,6 +22,8 @@ export const pages = {
 };
 
 const privatePages = {
+  "/community/simul": ["Simultaneous Chess", "एक साथ कई बाज़ियाँ"],
+  "/play/odds": ["Odds Chess", "कम मोहरों वाली शतरंज"],
   "/profile/insights": ["Player Insights", "खेल के आँकड़े"],
   "/library": ["My Library", "मेरा संग्रह"],
   "/archive": ["Game Archive", "खेल संग्रह"],

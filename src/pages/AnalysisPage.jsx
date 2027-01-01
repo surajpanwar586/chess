@@ -13,6 +13,7 @@ import ChessBoard from "../components/ChessBoard";
 import PracticeSources from "../components/PracticeSources";
 import OpeningExplorer from "../components/OpeningExplorer";
 import Tablebase from "../components/Tablebase";
+import MoveExplanation from "../components/MoveExplanation";
 import { bots } from "../utils/bots";
 import "./AnalysisPage.css";
 
@@ -175,6 +176,7 @@ export default function AnalysisPage() {
               <button onClick={() => setFlipped(!flipped)}><Label>Flip</Label></button>
             </div>
             <p role="status">{ply} / {moves.length} · {position.isCheckmate() ? "Checkmate" : position.isDraw() ? "Draw" : position.turn() === "w" ? "White to move" : "Black to move"}</p>
+            <MoveExplanation move={moves[ply - 1]} />
             {engine && <EvaluationBar key={fen} fen={fen} orientation={orientation}
               gameOver={position.isGameOver()} onSuggestion={setSuggestion} />}
           </div>

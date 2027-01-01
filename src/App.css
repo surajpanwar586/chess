@@ -769,8 +769,52 @@
 
 .board-settings h3 {
   color: #d4af37;
-  margin: 0 0 16px;
+  margin: 0;
 }
+
+.board-settings [hidden] { display: none; }
+.settings-heading, .settings-pickers button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  min-height: 44px;
+}
+.settings-heading {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.settings-heading::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.settings-heading[aria-expanded=true]::after { transform: rotate(225deg); }
+.settings-pickers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.settings-pickers button {
+  background: #233554;
+  border: 1px solid #466086;
+  border-radius: 8px;
+  padding: 10px 4px;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.settings-pickers small { display: block; color: #c7d5ec; margin-top: 4px; }
+.settings-pickers button[aria-expanded=true] { color: #ffd17b; border-color: currentColor; }
 
 .board-theme-grid {
   display: grid;
@@ -942,6 +986,30 @@
   color: #d4af37;
   margin: 0 0 12px;
 }
+
+.analysis-import,
+.analysis-import:visited {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #ffd477;
+  color: #10213a;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  text-decoration: none;
+}
+
+.analysis-import:hover { background: #ffe29e; }
+.analysis-import:active { background: #efbd53; }
+.analysis-import:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.analysis-import + .analysis-indicator { margin-top: 8px; }
 
 .analysis-panel button {
   width: 100%;
@@ -2125,7 +2193,7 @@
   .page-content:has(.chess-game-layout) > h1 { margin: 5px 0; font-size: 21px; }
   .play-modes {
     display: grid;
-    grid-template-columns: 1fr .92fr 1.1fr;
+    grid-template-columns: 1fr 1fr 1fr 1.1fr;
     gap: 4px;
     max-width: 560px;
     margin-inline: auto;
@@ -2133,6 +2201,9 @@
   .play-modes .friend-link {
     display: grid;
     place-items: center;
+    min-width: 0;
+    text-align: center;
+    text-wrap: balance;
     padding: 4px 1px;
     margin: 0;
     min-height: 44px;
