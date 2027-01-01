@@ -1,0 +1,20 @@
+.page-content.blogs { width:100%; max-width:780px; margin-inline:auto; text-align:left; overflow-wrap:anywhere }
+.blogs a { color:#ffda86; text-underline-offset:4px }
+.blogs nav,.blogs figcaption { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin:12px 0 }
+.blogs figcaption { justify-content:space-between; font-size:14px }
+.blogs article,.blogs form { border:1px solid #374b68; border-radius:16px; background:#172640; padding:clamp(12px,3vw,28px); margin:16px 0 }
+.blogs article p,.blogs form p { font-size:16px; line-height:1.7; color:#e2eafa; white-space:pre-wrap; margin:14px 0 }
+.blogs article h2 { margin:0 0 6px; font-size:clamp(21px,3vw,29px) }
+.blogs small,.blogs legend { color:#c1d0e6 }
+.blogs fieldset { min-inline-size:0; padding:12px 0; margin:0; border:0; border-top:1px solid #415674 }
+.blogs label { display:block; font-weight:600 }
+.blogs button,.blogs input,.blogs textarea { min-height:44px; background:#223754; color:white; border:1px solid #526988; border-radius:9px; padding:10px 13px; font:inherit }
+.blogs input,.blogs textarea { display:block; box-sizing:border-box; width:100%; margin:6px 0 15px; background:#0f192c; font-size:16px; font-weight:400; resize:vertical }
+.blogs button { cursor:pointer; font-weight:700 }
+.blogs .primary { background:#ffd17a; color:#101b2d }
+.blogs button:disabled { opacity:.6 }
+.blogs [role=alert] { color:#ffb5a9 }
+.blogs figure { margin:20px auto; width:min(100%,460px) }
+.blog-board { display:grid; grid-template-columns:repeat(8,1fr); border-radius:8px; overflow:hidden }
+.blog-board span { aspect-ratio:1; min-width:0; position:relative }
+.blog-board img { position:absolute; inset:3%; width:94%; height:94% }

@@ -155,7 +155,13 @@ function Lobby({ id, userId, gameId }) {
             if (active && !current.game_id) navigate(path, { replace: true });
           }, 5000);
         }
-      } catch {
+      } catch (err) {
+        if (active && err?.message === "Arena unavailable") {
+          current = null;
+          setRoom(null);
+          setNotice("Arena unavailable. Club events require current membership.");
+          return;
+        }
         if (active) setNotice(action ? "Could not confirm the change. Check your status before retrying."
           : "Could not refresh this arena. Retrying…");
       } finally {
@@ -204,7 +210,13 @@ function Lobby({ id, userId, gameId }) {
           <span><strong>{room.title}</strong><small>{room.seconds_per_player / 60}+0 · Casual · {room.standings.length} players</small></span>
           <b>{finished ? "Finished" : waiting ? "Starts in " + clock(start - now) : "Time left " + clock(end - now)}</b>
         </div>
-        {finished && <h2>{!winners.length ? "No scored games" :
+        {room.teams ? <section aria-label="Team scores">
+          <h2>{finished ? "Final team scores" : "Team scores"}</h2>
+          {room.teams.map((team,i)=><div className="arena-row arena-card" key={i}>
+            <strong>{team.name}{team.mine && " (your club)"}</strong><b>{team.points} {team.points===1?"pt":"pts"}</b>
+          </div>)}
+        </section> : room.club_event && <p>Members only</p>}
+        {finished && !room.teams && <h2>{!winners.length ? "No scored games" :
           (winners.length === 1 ? "Winner · " : "Joint winners · ") + winners.map(w => w.name).join(", ")}</h2>}
         {playing && finished && <p>This game can continue but no longer counts toward the arena.</p>}
         {gameId && !room.game_id && <p role="status">Returning to the standings…</p>}

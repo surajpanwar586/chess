@@ -15,6 +15,11 @@
   line-height: 1.6;
 }
 .game-chat-log b { color: #ffda81; }
+.game-chat-log { overflow-wrap:anywhere }
+.game-emote { width:28px; height:28px; vertical-align:middle }
+.emote-bar { display:grid; grid-template-columns:repeat(auto-fit,minmax(44px,1fr)); gap:5px }
+.friend-panel .game-chat .emote-bar button { padding:4px; min-height:44px }
+.game-chat .emote-bar button:disabled { opacity:.5 }
 .game-chat-phrases { display: grid; grid-template-columns: repeat(auto-fit,minmax(102px,1fr)); gap: 6px; }
 .friend-panel .game-chat button {
   background: #203957;

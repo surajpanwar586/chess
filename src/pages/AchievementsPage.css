@@ -1,0 +1,22 @@
+.page-content.achievements { width:100%; max-width:920px; margin:auto; text-align:left; box-sizing:border-box; overflow-wrap:anywhere }
+.achievements a { color:#ffda86; text-underline-offset:4px }
+.achievements dl,.achievements .badge-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px }
+.achievements dl { margin:20px 0 10px; background:#1c304c; border:1px solid #415574; border-radius:14px; padding:18px; text-align:center }
+.achievements dt,.achievements small { color:#c5d3e7; font-size:14px }
+.achievements dd { margin:4px 0 0; color:#ffda86; font-size:clamp(18px,3vw,26px); font-weight:750 }
+.achievements header { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center; margin:24px 0 10px }
+.achievements h2,.achievements h3 { margin:0; font-size:19px }
+.achievements h3 { font-size:16px }
+.achievements article { display:flex; align-items:center; gap:12px; padding:14px; border-radius:12px; border:1px solid #374d6c; background:#16253b }
+.achievements article.earned { background:#20324a; border-color:#b18a44 }
+.achievements article span { display:grid; place-items:center; width:42px; height:42px; flex:none; border-radius:50%; background:#324561; color:#a4b9d2; font-size:26px }
+.achievements .earned span { background:#ffd17a; color:#132139 }
+.achievements article div { flex:1; min-width:0 }
+.achievements progress { display:block; width:100%; height:8px; accent-color:#ffd17a; margin:5px 0 }
+.achievements button { min-height:44px; padding:8px 16px; border-radius:8px; background:#ffd17a; color:#14213a }
+@media(max-width:1000px) {
+  .achievements .badge-grid { grid-template-columns:1fr }
+  .achievements dl { padding:12px 6px; gap:5px }
+  .achievements dt { font-size:13px }
+  .achievements h1 { font-size:clamp(24px,7vw,34px) }
+}

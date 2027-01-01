@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../utils/supabase";
 import "./GameChat.css";
+import { PlayerFlair } from "./PlayerFlair";
+import { GameEmote, EmoteBar } from "./GameEmote";
 
 const phrases = ["Good luck!", "Have fun!", "Nice move!", "Well played!", "Thanks!", "Good game!"];
 
@@ -12,7 +14,21 @@ async function request(gameId, action, phrase = null) {
   return data;
 }
 
-export default function GameChat({ gameId, userId }) {
+export default function GameChat({ gameId, userId, opponentId }) {
+  const [players,setPlayers] = useState([]);
+  useEffect(()=>{
+    if (!userId || !opponentId) return;
+    const controller=new AbortController();
+    async function loadPlayers() {
+      try {
+        const {data,error}=await supabase.from("profiles").select("id,username,flair")
+          .in("id",[userId,opponentId]).abortSignal(controller.signal);
+        if (!error && !controller.signal.aborted && Array.isArray(data)) setPlayers(data);
+      } catch { /* Keep generic labels if profiles are unavailable. */ }
+    }
+    loadPlayers();
+    return ()=>controller.abort();
+  },[userId,opponentId]);
   const [state, setState] = useState(null);
   const [lines, setLines] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -112,15 +128,20 @@ export default function GameChat({ gameId, userId }) {
       onClick={() => reload.current?.()}>Retry</button></small>}
     {muted ? <small>Chat muted for this game.</small> : visible ? <>
       <div className="game-chat-log" role="log" aria-label="Recent phrases">
-        {lines.map(line => <div key={line.id}>
-          <b>{line.mine ? "You" : "Opponent"}</b> · {line.phrase}
-        </div>)}
+        {lines.map(line => {
+          const player=players.find(p=>p.id===(line.mine ? userId : opponentId));
+          return <div key={line.id}>
+            <b><bdi>{player?.username || (line.mine ? "You" : "Opponent")}</bdi>
+              <PlayerFlair value={player?.flair}/></b> · <GameEmote code={line.phrase}/>
+          </div>;
+        })}
       </div>
       {state.status === "closed" ? <small>Game chat closed.</small> :
+        <><EmoteBar disabled={busy || wait || failed} send={code=>act("send",code)}/>
         <div className="game-chat-phrases">
           {phrases.map(phrase => <button key={phrase} type="button" disabled={busy || wait || failed}
             onClick={() => act("send", phrase)}>{phrase}</button>)}
-        </div>}
+        </div></>}
       {wait && <small>Wait a few seconds before sending again.</small>}
     </> : <small>{state ? "Chat unavailable." : "Connecting…"}</small>}
   </section>;

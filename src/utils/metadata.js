@@ -22,6 +22,8 @@ export const pages = {
 };
 
 const privatePages = {
+  "/profile/achievements": ["Achievements and Streaks", "उपलब्धियाँ"],
+  "/community/blogs": ["Chess Blogs", "शतरंज ब्लॉग"],
   "/community/forums": ["Chess Forums", "शतरंज चर्चा"],
   "/community/simul": ["Simultaneous Chess", "एक साथ कई बाज़ियाँ"],
   "/play/odds": ["Odds Chess", "कम मोहरों वाली शतरंज"],

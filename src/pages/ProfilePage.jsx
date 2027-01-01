@@ -1,6 +1,7 @@
 import { Label } from "../context/Language";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../utils/supabase";
+import { PlayerFlair, FlairPicker } from "../components/PlayerFlair";
 import { getProfile, updateMyProfile } from "../utils/profile";
 import { signInWithGoogle } from "../utils/auth";
 import EmailSignIn from "../components/EmailSignIn";
@@ -425,6 +426,7 @@ async function handleSave(event) {
                 {profile.display_name ||
                   user.user_metadata?.full_name ||
                   "Chess Player"}
+                  <PlayerFlair value={profile.flair}/>
               </h2>
 
               <p>
@@ -560,6 +562,7 @@ async function handleSave(event) {
   </div>
 )}
 
+          {!editing && <FlairPicker key={`flair-${user.id}`} profile={profile} onChange={setProfile}/>}
           {!editing && <PlayerStats key={user.id} />}
 
           <div className="profile-card">

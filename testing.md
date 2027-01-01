@@ -1,6 +1,31 @@
 # Chess Website — Automated Testing
 
+### Session 105 checkpoint - 1 January 2027
+
+- scripts/check-club-events.mjs passed with disposable PostgreSQL and Chromium at 320px. It checked owner permissions, members-only access, public lobby isolation, creation through the club screen, cross-club pairing, a win and draw producing 3–1, mobile team standings and membership removal. Live Supabase readback confirmed membership checks, opposing teams, team scoring and guest restrictions. No live events were created.
+- Production build and Wrangler dry run passed with 254 assets. Lint returned 33 existing warnings and no errors.
+- Full Playwright regression incomplete. Automated review interrupted the run after 40 of 316 tests passed in the local-only configuration. The combined script rerun also stopped after the club event check during blog testing. Review flagged unexpected Visual Studio telemetry with an unknown payload. Individual Session 101–104 results are recorded below. Live SQL confirmed guests can read profile IDs and cannot update bios. The direct REST check was blocked by network restrictions.
+
+### Session 104 focused checks - 1 January 2027
+
+scripts/check-daily-tournament.mjs passed on disposable PostgreSQL and 320px Chromium with simulated accounts. Verified restricted access, join and leave, duplicate entry prevention, 12 unique group games with daily deadlines, waiting for the final result, later entrants qualifying on points, six final games after repeated scheduled checks, player links, a drawn final, registration tiebreak and re-entry. The test ran the scheduled SQL directly. Targeted lint passed. Live Supabase readback confirmed three RLS-enabled tables, RPC access and an active one-minute schedule. No live tournament was created.
+
+### Session 103 focused checks - 1 January 2027
+
+scripts/check-flair.mjs passed with disposable PostgreSQL and Chromium at 320px. Checks covered ownership, preset validation, existing phrases, cooldown, spectators, blocking, saving and clearing flair, reload, chat names, emote delivery, mobile fit and mute filtering after unmute. Supabase readback confirmed the chat and message allowlists, flair visibility and signed-in-only RPC access. Targeted lint passed with one existing ProfilePage effect warning.
+
+### Session 102 focused checks - 1 January 2027
+
+scripts/check-achievements.mjs passed against disposable PostgreSQL and Chromium. It covered wins as both colors, excluded draws and unfinished games, deduplicated daily and training puzzles, tested gaps and best streaks, checked all nine thresholds, and verified repeat calls preserve award dates. Guest privacy, foreground visits, Profile navigation, 320px layout and reload passed. Targeted lint passed. Supabase readback verified RLS and RPC permissions without awarding badges to real players.
+
+### Session 101 focused checks - 1 January 2027
+
+scripts/check-blogs.mjs passed with disposable PostgreSQL and Chromium. A 320px author previewed and revised a post with PGN and FEN diagrams, published it, then removed it after a desktop guest reloaded it and opened a diagram in Analysis. Tests covered malformed input, access limits, bans, moderator removal and publishing limits. Targeted lint passed. Production Supabase confirmed RLS and read/write grants. No sample articles were published on the live site.
+
 ### Session 100 release checks - 1 January 2027
+
+- After push, GitHub main matched 7c486ed and Cloudflare reported a successful production build. A separate live REST check with the public key returned HTTP 200 and an array for the guest profile read. A guest PATCH with mutually exclusive ID filters returned HTTP 401 and code 42501. No real profile was changed. These independent checks resolve the permission question without changing the Playwright counts below.
+- Local Wrangler served Duck Chess, Fog of War, Four-player Chess, Bughouse and Custom game. After waiting for the custom editor to finish loading, two browser contexts shared an invitation and synchronized the first move.
 
 - Full Playwright regression for Sessions 96–100 ran 316 cases in 6.5 minutes. 314 passed. Two guest REST cases in profiles.spec.js failed on the isolated server with no REST backend. Chromium denied network access to the configured endpoint. Separate SQL checks as anon read a profile ID and returned 42501 for a zero-row bio update. The HTTP responses remain unverified.
 - scripts/check-forums.mjs passed on disposable PostgreSQL and Chromium at 320px. Checks include moderator-only actions, guest permissions, bans, reports, dismissal, removal and hidden replies. Supabase readback confirmed RLS, member write access through the RPC, no guest write access and no direct member access to reports. No live posts were created.

@@ -29,3 +29,9 @@
 .community-clubs button:hover { filter: brightness(1.15); }
 .community-clubs button:disabled { cursor: default; opacity: .6; }
 .community-clubs :focus-visible { outline: 2px solid #ffd477; outline-offset: 3px; }
+.club-events select {
+  display:block; width:100%; margin-top:8px; padding:10px; min-height:44px;
+  background:#112139; color:inherit; font:inherit; border:1px solid #536989; border-radius:9px;
+}
+.club-events a { display:block; color:#ffd477; padding:12px 0; border-top:1px solid #354967; }
+.club-events small { display:block; }

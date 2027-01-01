@@ -5,6 +5,7 @@ import { useSettings } from "../context/useSettings";
 import { supabase } from "../utils/supabase";
 import { dailyLabel, dailyTurn } from "../utils/dailyChess";
 import DailyVacation from "../components/DailyVacation";
+import DailyTournament from "../components/DailyTournament";
 import "./ArenaPage.css";
 
 function MyGames({ userId }) {
@@ -72,6 +73,8 @@ function MyGames({ userId }) {
   }
 
   return <>
+    <DailyTournament />
+    <h2>Play a friend</h2>
     <p>Play an unrated game with a friend. You play White. Share the invitation within 24 hours.</p>
     <div className="arena-row">
       <label><Label>Time per move</Label><select value={days} disabled={busy} onChange={e => choose(Number(e.target.value))}>

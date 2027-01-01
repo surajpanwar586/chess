@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSettings } from "../context/useSettings";
 import { supabase } from "../utils/supabase";
 import "./Clubs.css";
+import ClubEvents from "./ClubEvents";
 
 function ClubPanel({ userId }) {
   const [club, open] = useState(null);
@@ -152,6 +153,7 @@ function ClubPanel({ userId }) {
             if (window.confirm("Leave this club? Your posts will remain.")) act("leave");
           }}><Label>Leave club</Label></button>}
         </div>
+        <ClubEvents key={club} club={club} owner={owner} room={room}/>
         <details>
           <summary>Members ({room.members.length})</summary>
           {room.members.map(m => <div className="club-row" key={m.id}>

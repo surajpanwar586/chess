@@ -1,8 +1,18 @@
 # PROJECT.md
 
-## Current checkpoint - Session 100 of 115 (86.96%)
+## Current checkpoint - Session 105 of 115 (91.30%)
 
-Next is Session 101, Blogs with chess diagrams. Run focused checks through Session 104. The next full regression and GitHub checkpoint are due after Session 105.
+Next is Session 106, Vote chess. The Session 105 production build and Wrangler dry run passed. The full regression was interrupted. See testing.md before releasing Sessions 101–105.
+
+Session 105 added Community > Clubs > Open club > Club events. Owners can start members-only tournaments or choose an opposing club. Players in both clubs represent the host. Team totals use the existing arena rules of two points per win and one per draw before time expires. Supabase has the club_events migration.
+
+Session 104 added Play > Daily Chess > Daily tournament. Eight signed-in players start two groups of four. The top two eligible players per group advance to a four-player final. Each round is a single round robin with one day per move, unrated. Ties use wins then earlier entry. Supabase has the daily_tournaments migration and checks for completed rounds every minute. The frontend remains local until Session 105.
+
+Session 103 added six original icons under Profile > Player flair. Players with a username can choose or clear an icon beside their name on Profile and in online game chat. Six emotes share the phrase cooldown and blocking rules. Mute hides emotes and prevents delivery during the muted interval. Supabase has the player_flair_game_emotes migration. The frontend remains local until Session 105.
+
+Session 102 added Profile > Achievements. The nine private badges cover 1, 10 and 50 online wins, 1, 10 and 100 distinct solved training or daily puzzles, and 1, 7 and 30 consecutive signed-in days. Daily visits use India time. Opening Achievements awards missing badges from recorded results. Only visits recorded from this feature onward count. Supabase has the achievements_and_daily_visits migration. The frontend is local until the Session 105 release.
+
+Session 101 added Community > Blogs. Signed-in players with usernames can preview and publish up to eight sections per post. Each section can include a diagram from PGN moves or FEN. Guests can read posts and open positions in Analysis. Authors and platform moderators can hide posts. The community_blogs migration is installed on Supabase. The frontend remains local until the Session 105 checkpoint.
 
 Session 100 added Community > Forums. Guests can read public discussions. Signed-in players with usernames can post topics, reply and report posts. Platform moderators review reports, dismiss them or hide a reply or an entire discussion. Removal retains a private record. The community_forums migration is installed on Supabase. The Sessions 96–100 release includes the responsive Variants page and the VariantRoom Worker.
 

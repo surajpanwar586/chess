@@ -555,7 +555,8 @@ useGameHeartbeat(
         {matchmaking.notice && <p role="status">{matchmaking.notice}</p>}
         {sending && <small role="status">Sending…</small>}
         {(game.status === "active" || game.status === "finished") && (
-          <GameChat key={game.id} gameId={game.id} userId={userId} />
+          <GameChat key={game.id+userId} gameId={game.id} userId={userId}
+            opponentId={white ? game.black_id : game.white_id} />
         )}
         {game.white_id && game.black_id && <ReportPlayer player={white ? game.black_id : game.white_id}
           name={white ? "Black" : "White"} gameId={game.id} />}
