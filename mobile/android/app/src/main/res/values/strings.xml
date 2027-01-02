@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Chess Master</string>
+    <string name="title_activity_main">Chess Master</string>
+    <string name="package_name">dev.workers.surajpanwar586.chess</string>
+    <string name="custom_url_scheme">dev.workers.surajpanwar586.chess</string>
+</resources>

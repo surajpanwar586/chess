@@ -30,18 +30,22 @@ import "./utils/supabase";
 import "./App.css";
 
 const ComputerPage = lazy(() => import("./pages/ComputerPage"));
+const ClockPage = lazy(() => import("./pages/ClockPage"));
 const OnlinePage = lazy(() => import("./pages/OnlinePage"));
 const WatchPage = lazy(() => import("./pages/WatchPage"));
 const EventPage = lazy(() => import("./pages/EventPage"));
+const EngineMatchPage = lazy(() => import("./pages/EngineMatchPage"));
 const HistoryPage = lazy(() => import("./pages/HistoryPage"));
 const ArchivePage = lazy(() => import("./pages/ArchivePage"));
 const LibraryPage = lazy(() => import("./pages/LibraryPage"));
 const InsightsPage = lazy(() => import("./pages/InsightsPage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
+const MembershipPage = lazy(() => import("./pages/MembershipPage"));
 const AchievementsPage = lazy(() => import("./pages/AchievementsPage"));
 const AnalysisPage = lazy(() => import("./pages/AnalysisPage"));
 const PuzzlePage = lazy(() => import("./pages/PuzzlePage"));
 const LearnPage = lazy(() => import("./pages/LearnPage"));
+const ClassroomPage = lazy(() => import("./pages/ClassroomPage"));
 const ChessGuide = lazy(() => import("./pages/ChessGuide"));
 const ArenaPage = lazy(() => import("./pages/ArenaPage"));
 const SwissPage = lazy(() => import("./pages/SwissPage"));
@@ -132,10 +136,12 @@ function Layout() {
             <Route path="/play/online/:gameId?" element={<OnlinePage />} />
             <Route path="/puzzles" element={<PuzzlePage />} />
             <Route path="/learn" element={<LearnPage />} />
+            <Route path="/learn/classroom" element={<ClassroomPage />} />
             <Route path="/learn/glossary" element={<ChessGuide view="glossary" />} />
             <Route path="/community/news" element={<ChessGuide view="news" />} />
             <Route path="/community/players/:username?" element={<ChessGuide view="players" />} />
             <Route path="/watch/events" element={<EventPage />} />
+            <Route path="/watch/engines" element={<EngineMatchPage />} />
             <Route path="/watch/:gameId?" element={<WatchPage />} />
             <Route path="/community" element={<PageContent title="Community" />} />
             <Route path="/community/arena/:arenaId?/:gameId?" element={<ArenaPage />} />
@@ -147,7 +153,9 @@ function Layout() {
             <Route path="/community/blogs" element={<BlogPage />} />
             <Route path="/admin" element={<AdminPage />} />
             <Route path="/beta" element={<BetaPage />} />
+            <Route path="/membership" element={<MembershipPage />} />
             <Route path="/profile" element={<>
+              <Link className="history-entry" to="/membership">Membership</Link>{" "}
               <Link className="history-entry" to="/archive"><Label>Game archive</Label></Link>{" "}
               <Link className="history-entry" to="/library">My library</Link>{" "}
               <Link className="history-entry" to="/profile/insights"><Label>Player insights</Label></Link>{" "}
@@ -183,12 +191,51 @@ function Layout() {
   );
 }
 
+function PhoneLayout() {
+  const { pathname } = useLocation();
+  const site = "https://chess.surajpanwar586.workers.dev";
+  return (
+    <main className="phone-preview">
+      <nav className="support-links" aria-label="Chess Master">
+        <Link to="/play/computer">Play</Link>
+        <Link to="/analysis">Analysis</Link>
+        <Link to="/puzzles">Puzzles</Link>
+        <Link to="/learn">Learn</Link>
+        <Link to="/play/clock">Clock</Link>
+        <LanguageButton />
+      </nav>
+      <Suspense fallback={<p role="status"><Label>Loading</Label></p>}>
+        <Routes>
+          <Route path="/" element={<ComputerPage />} />
+          <Route path="/play/computer" element={<ComputerPage />} />
+          <Route path="/analysis" element={<AnalysisPage />} />
+          <Route path="/puzzles" element={<PuzzlePage />} />
+          <Route path="/learn" element={<LearnPage />} />
+          <Route path="/learn/glossary" element={<ChessGuide view="glossary" />} />
+          <Route path="*" element={<p>Available online. <a href={site + pathname}>Open on the website</a></p>} />
+        </Routes>
+      </Suspense>
+      <footer className="support-links">
+        <a href={site}>Online play and accounts ↗</a>
+        <a href={site + "/privacy"}>Privacy</a>
+        <a href={site + "/CREDITS.md"}>Credits &amp; licences</a>
+      </footer>
+    </main>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <LanguageProvider>
         <SettingsProvider>
-          <Layout />
+          <Routes>
+            <Route path="/play/clock" element={<Suspense fallback={<p>Loading clock…</p>}>
+              <PageMetadata />
+              <ClockPage />
+            </Suspense>} />
+            <Route path="*" element={import.meta.env.VITE_NATIVE_APP ? <PhoneLayout /> : <Layout />} />
+          </Routes>
         </SettingsProvider>
       </LanguageProvider>
     </BrowserRouter>

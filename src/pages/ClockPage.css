@@ -1,0 +1,57 @@
+.table-clock {
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  background: #0c1422;
+  padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+  user-select: none;
+}
+.table-clock button, .table-clock select {
+  touch-action: manipulation;
+  border: none;
+  border-radius: 12px;
+  font-weight: 700;
+}
+.table-clock .clock-face {
+  display: grid;
+  align-content: center;
+  gap: 1vh;
+  background: #ffda83;
+  color: #142239;
+  font-size: clamp(14px, 3vh, 24px);
+  cursor: pointer;
+}
+.clock-face.Black { transform: rotate(180deg); }
+.table-clock .clock-face:disabled {
+  background: #1b304c;
+  color: #e4edfc;
+  opacity: 1;
+  cursor: default;
+}
+.table-clock .clock-face[data-flagged=true] { background: #922b3f; color: white; }
+.clock-face span { min-height: 1.2em; }
+.clock-face strong {
+  line-height: 1;
+  font-size: min(24vw, 19dvh, 180px);
+  font-variant-numeric: tabular-nums;
+}
+.clock-controls {
+  display: flex;
+  gap: clamp(4px, 1.5vw, 16px);
+  align-items: center;
+  justify-content: center;
+  padding: 8px 0;
+  font-size: clamp(14px, 4vw, 18px);
+}
+.clock-controls a { color: #ffe0a1; }
+.clock-controls button, .clock-controls select {
+  font-size: inherit;
+  padding: 0 clamp(5px, 2vw, 20px);
+  min-height: 44px;
+  color: white;
+  background: #304969;
+}
+.clock-controls button:first-of-type { color: #142239; background: #ffda83; }
+.clock-controls :disabled { opacity: .7; }

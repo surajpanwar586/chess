@@ -1,4 +1,9 @@
 node_modules/
+.wrangler/
+mobile/www/
+mobile/android/app/src/main/assets/public/
+mobile/ios/App/App/public/
+*.mobileprovision
 dist/
 .env
 .env.*

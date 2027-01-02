@@ -1,0 +1,101 @@
+import assert from "node:assert/strict";
+import {Chess} from "chess.js";
+import {testBilling} from "../server/testMembership.js";
+import {chromium,expect} from "@playwright/test";
+import {createServer} from "vite";
+
+let clock=100000;
+const billing=testBilling({now:()=>clock});
+const {token}=await billing({action:"init"});
+const act=action=>billing({token,action,accepted:true});
+await assert.rejects(billing({action:"checkout",token}));
+await assert.rejects(act("approve"));
+await act("checkout");
+assert.equal((await act("decline")).bonus,null);
+await act("checkout");
+const paid=await act("approve");
+assert.equal(paid.status,"paid");
+const board=new Chess(paid.bonus.fen);
+board.move(paid.bonus.answer);
+assert.ok(board.isCheck());
+assert.ok(board.isAttacked("a6","w"));
+assert.equal((await billing({action:"init"})).bonus,null);
+assert.equal((await act("refund")).bonus,null);
+await assert.rejects(act("refund"));
+await act("checkout");
+await act("approve");
+clock+=30*86400000;
+assert.equal((await act("init")).status,"expired");
+assert.throws(()=>testBilling({key:"rzp_live_sample",secret:"dummy"}));
+let receipt={};
+let captured=false,refunded=false;
+const mock=testBilling({key:"rzp_test_sample",secret:"dummy",fetcher:async(url,options)=>{
+  assert.ok(url.startsWith("https://api.razorpay.com/v1/"));
+  if(options.method==="POST"){
+    receipt={...JSON.parse(options.body),id:"plink_01",short_url:"https://rzp.io/i/test"};
+    return Response.json(receipt);
+  }
+  if(url.endsWith("payment_links/plink_01")) return Response.json({...receipt,status:"paid",amount_paid:9900,payments:[{payment_id:"pay_01"}]});
+  assert.ok(url.endsWith("payments/pay_01"));
+  return Response.json({id:"pay_01",amount:9900,currency:"INR",amount_refunded:refunded?9900:0,captured,
+    status:refunded?"refunded":captured?"captured":"authorized"});
+}});
+const account=await mock({action:"init"});
+const action=name=>mock({action:name,token:account.token,accepted:true});
+await action("checkout");
+await assert.rejects(action("approve"));
+receipt.amount=100;
+await assert.rejects(action("verify"));
+receipt.amount=9900;
+await assert.rejects(action("verify"));
+captured=true;
+const pass=await action("verify");
+assert.equal(pass.status,"paid");
+assert.equal((await action("verify")).until,pass.until);
+refunded=true;
+assert.equal((await action("verify")).status,"refunded");
+console.log("PASS local lifecycle, expiry, bonus, live-key refusal and simulated Razorpay receipt checks");
+
+process.env.VITE_SUPABASE_URL="http://127.0.0.1:59998";
+process.env.VITE_SUPABASE_PUBLISHABLE_KEY="local-only";
+delete process.env.RAZORPAY_TEST_KEY_ID;
+delete process.env.RAZORPAY_TEST_KEY_SECRET;
+const server=await createServer({cacheDir:"node_modules/.vite-membership",server:{host:"127.0.0.1",port:5294,strictPort:true}});
+let browser;
+try {
+  await server.listen();
+  browser=await chromium.launch({args:["--disable-background-networking"]});
+  const p=await browser.newPage({viewport:{width:320,height:820}});
+  p.setDefaultTimeout(6500);
+  await p.route("**/*",route=>route.request().url().startsWith("http://127.0.0.1:5294/")?route.continue():route.abort());
+  const click=name=>p.getByRole("button",{name,exact:true}).click();
+  await p.goto("http://127.0.0.1:5294/");
+  await p.getByText("Try ad-free").click();
+  const checkout=p.getByRole("button",{name:"Start test checkout"});
+  await expect(checkout).toBeDisabled();
+  await p.getByRole("checkbox").check();
+  await checkout.click();
+  await click("Simulate decline");
+  await expect(p.getByText(/Test payment failed/)).toBeVisible();
+  await p.getByRole("checkbox").check();
+  await checkout.click();
+  await click("Simulate success");
+  await click("Show answer");
+  await expect(p.getByText("Nc7+",{exact:true})).toBeVisible();
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.reload();
+  await expect(p.getByText(/Plus active until/)).toBeVisible();
+  await p.locator(".membership a").first().click();
+  await p.waitForResponse(r=>r.url().endsWith("/api/test-membership"),{timeout:3000}).catch(()=>{});
+  await expect(p.getByText("Try ad-free")).toHaveCount(0);
+  await p.goBack();
+  await click("Refund test payment");
+  await expect(p.getByText(/Free plan restored/)).toBeVisible();
+  await expect(p.getByText(/Plus lesson/)).toHaveCount(0);
+  await p.locator(".membership a").first().click();
+  await expect(p.getByText("Try ad-free")).toBeVisible();
+  console.log("PASS mobile checkout, unlock, reload, Home promotion and refund");
+} finally {
+  await browser?.close();
+  await server.close();
+}

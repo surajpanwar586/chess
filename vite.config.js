@@ -1,5 +1,6 @@
 import react from "@vitejs/plugin-react";
 import { localVariants } from "./server/local.js";
+import { localMembership } from "./server/testMembership.js";
 import { defineConfig } from "vite";
 import { metadata, pages } from "./src/utils/metadata.js";
 
@@ -27,7 +28,7 @@ function routeDocuments() {
 }
 
 export default defineConfig({
-  plugins: [react(), routeDocuments(), {
+  plugins: [react(), routeDocuments(), {name:"test-membership",configureServer:localMembership}, {
     name: "variant-rooms", configureServer: localVariants, configurePreviewServer: localVariants,
   }],
   build: {

@@ -25,6 +25,7 @@ function Directory() {
     <>
       <h1><Label>Watch live games</Label></h1>
       <Link className="watch-events" to="/watch/events">Events &amp; Streamers →</Link>
+      <Link className="watch-events" to="/watch/engines">Engine Matches →</Link>
       <p role="status">{connection === "Updated"
         ? t("Choose a game to follow both players. The list refreshes every 10 seconds.")
         : t(connection) + "…"}</p>

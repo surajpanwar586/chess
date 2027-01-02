@@ -1,0 +1,11 @@
+.classroom-grid { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(240px,1fr); align-items:start; gap:16px; margin-top:16px; }
+.classroom-board { margin-top:10px; aspect-ratio:1; width:100%; }
+.classroom-grid aside .arena-row { margin:12px 0; }
+.classroom-page .coach-permission { display:flex; gap:8px; align-items:center; flex:1 1 100%; }
+.classroom-page .coach-permission input { width:20px; height:20px; margin:0; flex:none; }
+.classroom-page .arena-row small { flex:1 1 200px; }
+.classroom-page .arena-card a { display:inline-block; padding:8px 0; }
+@media(max-width:720px) {
+  .classroom-grid { grid-template-columns:1fr; gap:0; }
+  .classroom-page h1 { font-size:1.3rem; }
+}

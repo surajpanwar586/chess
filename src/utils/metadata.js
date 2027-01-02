@@ -1,6 +1,8 @@
 // Public pages get HTML metadata at build time and on client navigation.
 // IDs, sign-in callbacks and query strings never become part of a title.
 export const pages = {
+  "/play/clock": ["Chess Clock", "Use two timers for over-the-board chess with optional increments.", "शतरंज घड़ी", "दो खिलाड़ियों के लिए शतरंज की घड़ी।"],
+  "/watch/engines": ["Engine Matches", "Watch two Stockfish engines play and study their moves.", "इंजन मुकाबले", "दो शतरंज इंजनों का मुकाबला देखें।"],
   "/watch/events": ["Events and Streamers", "Watch live tournament boards and approved chess broadcasts.", "इवेंट और स्ट्रीमर", "लाइव टूर्नामेंट और शतरंज प्रसारण देखें।"],
   "/community/news": ["Chess News", "Read announcements from Chess Master.", "शतरंज समाचार", "चेस मास्टर की घोषणाएँ पढ़ें।"],
   "/community/players": ["Players and Ratings", "Find a player and compare Chess Master bullet, blitz and rapid rankings.", "खिलाड़ी और रेटिंग", "चेस मास्टर की रैंकिंग देखें।"],
@@ -26,6 +28,8 @@ export const pages = {
 };
 
 const privatePages = {
+  "/membership": ["Membership", "सदस्यता"],
+  "/learn/classroom": ["Coaches and Classroom", "कोच और कक्षा"],
   "/community/players": ["Player profile", "खिलाड़ी प्रोफ़ाइल"],
   "/community/vote": ["Vote Chess", "वोट शतरंज"],
   "/profile/achievements": ["Achievements and Streaks", "उपलब्धियाँ"],

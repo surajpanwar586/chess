@@ -1,0 +1,13 @@
+.home-promotion {
+  box-sizing:border-box; width:100%; max-width:920px; margin:20px auto 0; padding:12px;
+  border:1px solid #364b69; border-radius:12px; background:#14243a; color:#c5d9ef;
+  display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:10px;
+}
+.home-promotion a { color:#ffda81; padding:6px; overflow-wrap:anywhere; }
+.membership .pass-confirm { display:flex; gap:12px; margin:14px 0; align-items:center; cursor:pointer; line-height:1.45; }
+.membership .pass-confirm input { width:20px; height:20px; flex:none; margin:0; }
+.membership button:disabled { cursor:default; opacity:.6; }
+.membership .bonus-board { width:min(100%,360px); aspect-ratio:1; margin-bottom:15px; }
+.membership .pass-actions { padding-top:10px; border-top:1px solid #364b69; }
+.membership .pass-actions button+button { color:white; background:#203957; border-color:#546882; }
+.membership [role=status] { color:#ffda81; }

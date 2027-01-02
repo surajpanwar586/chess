@@ -1,5 +1,31 @@
 # Chess Website — Automated Testing
 
+### Session 115 checkpoint - 2 January 2027
+
+- scripts/check-clock.mjs passed in Chromium with external page requests blocked. Checked Play navigation, both turns, 3+2 increments, inactive button, pause and resume, late tap, flag and reset. Layout fit 320x640, 640x320 and 1440x900.
+- Web production build and Wrangler dry run passed with 285 assets. Source lint returned 33 existing warnings and no errors. The broader lint scan also reported warnings from public assets and generated Wrangler files. Mobile build and asset comparison passed with the clock included.
+- Full regression remains incomplete. Automatic approval review previously rejected the suite over unexpected Visual Studio telemetry with an unknown payload. The rejected run was not repeated. Native device tests and the external payment sandbox remain outstanding.
+
+### Session 114 focused checks - 2 January 2027
+
+Mobile Vite build and Capacitor sync passed. The assets-only check matched every web build file against both native copies. Android assets passed a 360px Chromium touch test with external page requests blocked, eight opponents, e4, computer reply, Undo enabled, no horizontal overflow and no service worker. Automatic approval review blocked WebKit execution and the browser download due to unexpected Visual Studio telemetry. Android SDK and Xcode unavailable. Native compilation and real phone testing remain open. See MOBILE.md.
+
+### Session 113 focused checks - 2 January 2027
+
+scripts/check-membership.mjs passed, including a 320px browser test. Checked terms acceptance, decline, success, reload, bonus lesson, Home promotion, refund, expiry and separate sessions. Mocked Razorpay responses verified amount mismatch rejection, capture requirements, repeat verification and refund. Live keys were rejected. No provider sandbox credentials were available. No actual payment, third-party ad or production account change occurred. Targeted lint and whitespace checks passed.
+
+### Session 112 focused checks - 1 January 2027
+
+scripts/check-engine-match.mjs passed with two real Stockfish workers. A 320px rook ending finished with 1. Kf7 Kh7 2. Rh1#. Board position and page scroll remained stable during play. Analysis opened on the final position. A desktop standard game completed in 23 plies with White winning by checkmate after pause, flip and resume. Replaying all moves confirmed the result. Also checked stalemate, threefold repetition, insufficient material and the fifty-move rule. Targeted lint and whitespace checks passed.
+
+### Session 111 focused checks - 1 January 2027
+
+scripts/check-classroom.mjs passed using a desktop coach and a 320px student. Verified e2–e4 synchronization, coach reload, undo, ending a lesson, rejected student writes, invalid and stale moves, expiry and Meet link validation. No video call was placed. scripts/check-coaches.mjs passed in disposable PostgreSQL for approval, consent, guest reads, denied direct access and coach self-removal. Targeted lint and whitespace checks passed. Supabase readback confirmed RLS and zero live listings.
+
+### Session 110 release follow-up
+
+The user authorized pushing with the incomplete regression documented. GitHub main was verified at 97e4d71. Production served the Events and Streamers title and the queen WebM lesson.
+
 ### Session 110 checkpoint - 1 January 2027
 
 - scripts/check-events.mjs passed in disposable PostgreSQL. Verified active boards from three tournament types, exclusion of club and finished games, move updates, guest access, admin permissions, required confirmation, invalid video ID rejection and ending a listing.

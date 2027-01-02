@@ -55,6 +55,7 @@ export function LearnMenu({ view }) {
         to={id === "lessons" ? "/learn" : "/learn?view=" + id}><Label>{label}</Label></Link>;
     })}
       <Link to="/learn/glossary">Glossary</Link>
+      <Link to="/learn/classroom">Coaches &amp; Classroom</Link>
   </nav>;
 }
 

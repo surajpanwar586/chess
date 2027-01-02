@@ -2,6 +2,7 @@ import { lazy } from "react";
 import { Label } from "../context/Language";
 import { Link } from "react-router-dom";
 import "./TournamentLinks.css";
+import {HomePromotion} from "../components/HomePromotion";
 const ChessBoard = lazy(() => import("../components/ChessBoard"));
 const Friends = lazy(() => import("../components/Friends"));
 const Clubs = lazy(() => import("../components/Clubs"));
@@ -94,12 +95,14 @@ export function PageContent({ title }) {
         <span><Label>Start learning →</Label></span>
       </Link>
     </div>
+    <HomePromotion/>
   </>
 )}
 
 
       {title === "Play" && (
         <nav className="play-modes" aria-label="Game modes">
+          <Link className="friend-link" to="/play/clock">Chess Clock →</Link>
             <Link className="friend-link" to="/play/odds">Odds Chess →</Link>
           <Link className="friend-link" to="/play/online"><Label>Play a Friend →</Label></Link>
           <Link className="friend-link" to="/play/daily"><Label>Daily Chess →</Label></Link>

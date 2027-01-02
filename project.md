@@ -1,8 +1,18 @@
 # PROJECT.md
 
-## Current checkpoint - Session 110 of 115 (95.65%)
+## Current checkpoint - Session 115 of 115
 
-Next is Session 111, Coaches and classroom. Sessions 101–110 are prepared in the separate release checkout at C:/workspace/chess-release105 on top of GitHub commit 7c486ed. Session 105 full regression was interrupted by automatic review. See testing.md for the release status.
+Session 115 added Play > Chess Clock at /play/clock and Clock in the mobile preview. Choose a time control and press Start for White. Tap the active side after each move. Pause before resetting. The timer stays local to the open page. The focused tests, build and Cloudflare dry run passed. Full regression remains blocked by automatic review over unexpected telemetry.
+
+Session 114 added Android and iPhone guest preview projects. See MOBILE.md for builds, phone testing and store requirements. Native compilation, WebKit and a physical phone test remain open.
+
+Sessions 101-110 were published on GitHub at 97e4d716da236d0627f5737a045083ff7f5c617a. The release checkout at C:/workspace/chess-release105 has the same tree with different commit IDs. Base the next release on GitHub main.
+
+Session 113 added Profile > Membership. The localhost simulator unlocks a bonus knight fork lesson and hides a Home promotion. A refund restores Free. The proposed ₹99 pass is a test value only. Razorpay test links are optional and still need a provider sandbox test with credentials. Production payments and ads remain disabled. See MEMBERSHIP.md for hosting review and rollout steps.
+
+Session 112 added Watch > Engine Matches at /watch/engines. Two local Stockfish workers play a standard game or a short rook or queen ending. Each side has eight level choices. Viewers can change speed, pause, resume, flip the board and open a paused or finished match in Analysis. Matches are unrated and last only in the current page. Changes remain local.
+
+Session 111 added Learn > Coaches & Classroom. A host controls both colors, shares a read-only student link and can include an optional Google Meet link. Classroom rooms last up to 24 hours. Local rooms end when Vite restarts. Public listings require an existing player username, coach consent and admin approval. The coach_directory migration is live. The frontend and room code are local.
 
 Session 110 added Watch > Events & Streamers. The event directory displays up to 60 active public Arena, Swiss and Daily tournament boards using the existing spectator feed. Club events are excluded from the directory. News admins can list a YouTube stream after confirming permission and live status, for 1, 2, 4 or 8 hours. The player loads only on request. Admins can end listings early. Supabase has the event_broadcasts migration.
 
