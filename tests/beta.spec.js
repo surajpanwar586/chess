@@ -28,10 +28,11 @@ test("Failed checks require details and edits invalidate the preview", async ({p
   await expect(page.locator("pre")).toContainText("Blocking issue: Yes");
   await expect(page.locator("pre")).toContainText("board: fail");
   await expect(page.locator("article")).toContainText("Nothing has been sent");
-  if (process.env.VITE_SUPPORT_EMAIL) {
+  {
     const draft = new URL(await page.locator(".beta-mail").getAttribute("href"));
     expect(draft.protocol).toBe("mailto:");
-    expect(draft.pathname).toBe(process.env.VITE_SUPPORT_EMAIL);
+    expect(draft.pathname).toContain("@");
+    if (process.env.VITE_SUPPORT_EMAIL) expect(draft.pathname).toBe(process.env.VITE_SUPPORT_EMAIL);
     expect(draft.searchParams.get("body")).toBe(await page.locator("pre").textContent());
   }
   await page.locator("textarea").fill("Changed");

@@ -16,6 +16,7 @@ password.tx
 sound-library/
 # Playwright testing
 /test-results/
+/test-results-board/
 /playwright-report/
 /playwright/.cache/
 

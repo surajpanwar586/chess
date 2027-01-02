@@ -2,9 +2,11 @@
 
 ## Current checkpoint - Session 115 of 115
 
-Session 115 added Play > Chess Clock at /play/clock and Clock in the mobile preview. Choose a time control and press Start for White. Tap the active side after each move. Pause before resetting. The timer stays local to the open page. The focused tests, build and Cloudflare dry run passed. Full regression remains blocked by automatic review over unexpected telemetry.
+Session 115 added Play > Chess Clock at /play/clock and Clock in the mobile preview. Choose a time control and press Start for White. Tap the active side after each move. Pause before resetting. The timer stays local to the open page. Sessions 111–115 reached GitHub main at 6dd812910ccf3c35c3a7dc39a6973660e592ded8. The live clock URL returned the expected page title.
 
-Session 114 added Android and iPhone guest preview projects. See MOBILE.md for builds, phone testing and store requirements. Native compilation, WebKit and a physical phone test remain open.
+Audit repairs, 2 January 2027. The complete suite passed in a single run. Guest support and Beta share an approved public address. Board snapshots, small phone spacing and avatar cleanup are included. See testing.md for database replay and LAUNCH.md for remaining checks. Older entries are historical.
+
+Session 114 added Android and iPhone guest preview projects. See MOBILE.md for builds, phone testing and store requirements. Chromium and WebKit passed. Native compilation and physical phone testing remain open. Android Studio and SDK installation are on hold at the owner's request.
 
 Sessions 101-110 were published on GitHub at 97e4d716da236d0627f5737a045083ff7f5c617a. The release checkout at C:/workspace/chess-release105 has the same tree with different commit IDs. Base the next release on GitHub main.
 
@@ -1122,7 +1124,7 @@ These changes are local. Phase 13 covers Sessions 70–73. Phase 14 covers Sessi
 - **78.** The owner confirmed delivery and login on chess.surajpanwar586.workers.dev. Email sign-in and Google are available in production builds. Expired links offer a retry.
 - **79.** The /beta checklist saves results for the current tab. External feedback and physical phone installation remain unverified.
 - **80.** LAUNCH.md covers weekly checks and recovery limits. Only the support_requests migration was applied after isolated testing. Player requests require manual review and never delete accounts automatically. Keep the Session 72 function review open.
-- Review draft rules and retention wording. Configure VITE_SUPPORT_EMAIL with the approved public address in the Cloudflare build environment. The local setting stays in ignored .env.local.
+- Review draft rules and retention wording. VITE_SUPPORT_EMAIL may override the approved public fallback.
 - Use five-session release batches. This supersedes earlier phase-wise release notes. Run only feature-specific tests after each session. At the end of each batch, also run full regression, build, update documentation, push to GitHub and verify Cloudflare.
 
 The last push covered Session 80. The current batch covers Sessions 81–85. Checkpoints are 85, 90, 95, 100, 105, 110 and 115. The earlier Session 82 regression does not restart the count.

@@ -1,3 +1,4 @@
+import { supportEmail as email } from "../utils/supportEmail";
 import { useEffect, useState } from "react";
 import { useLanguage } from "../context/useLanguage";
 import "./HelpPage.css";
@@ -18,7 +19,6 @@ const outcomes = [
   ["fail", "Failed", "समस्या"], ["skip", "Skipped", "छोड़ा"],
 ];
 const key = "chess-beta-checks-v1";
-const email = import.meta.env.VITE_SUPPORT_EMAIL?.trim();
 
 function loadChecks() {
   try {

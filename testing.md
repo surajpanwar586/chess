@@ -1,5 +1,19 @@
 # Chess Website — Automated Testing
 
+### Audit repairs - 2 January 2027
+
+- The focused guest support, Beta and profile run passed 10/10. Chromium passed 316/316 in one 4.7-minute run with three workers. Playwright owns Vite on port 5297 and closed cleanly. Source lint, production build and a 286-asset Wrangler dry run passed.
+- The 68 historical migrations produced 455 inventory entries. All matched hosted column types and nullability, routine signatures, policy names and Realtime memberships. Only the platform helper rls_auto_enable() was additional on the server.
+- After the empty-installation fix, 69 migrations replayed. Five scheduling definitions were active. Database checks covered delayed start, increment, expiry, late moves, timeout draws and repeated cleanup. Auth, Storage, Realtime and scheduling were simulated in local PostgreSQL 17. No production database changes were made.
+
+### Post-checkpoint fixes - 2 January 2027
+
+- All 316 distinct Playwright cases passed across runs. The isolated run used a local placeholder backend. Two 320×568 layout checks failed and two remote profile tests could not reach Supabase. The run stalled during shutdown before the summary and was stopped. Its log contains 295 complete passes outside the 21 cases rerun below.
+- A separate Vite server on 5297 ran the two small phone cases plus all profiles, undo and variants specs. All 21 passed. Chromium used the configured HTTPS proxy for the profile checks. A separate guest REST read returned 200 and a contradictory zero-row update returned 401 with PostgreSQL code 42501. A read-only database check confirmed guest access to public profiles without permission to update bios. No player data was changed.
+- Board rendering now uses snapshots of position, repetition, move history and PGN. Avatar selection creates the preview URL and releases it on replacement or unmount. Small screens keep the first rank above bottom navigation while preserving 44px controls. Application source lint passed with zero warnings and the production build passed.
+- The live /play/clock route returned HTTP 200 and Chess Clock | Chess Master for the published checkpoint. Subsequent fixes are local. The linked Android and iOS web assets matched the refreshed mobile build. Playwright Chromium at 360px and WebKit at 390px passed game and clock checks with external requests blocked. These browser tests do not establish native device compatibility.
+- Android Studio and the SDK were not installed. A native device run and an actual Razorpay test-provider transaction remain unverified. The payment simulator is separate from the external provider.
+
 ### Session 115 checkpoint - 2 January 2027
 
 - scripts/check-clock.mjs passed in Chromium with external page requests blocked. Checked Play navigation, both turns, 3+2 increments, inactive button, pause and resume, late tap, flag and reset. Layout fit 320x640, 640x320 and 1440x900.

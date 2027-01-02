@@ -5,7 +5,8 @@ export default defineConfig({
 
   fullyParallel: false,
 
-  workers: 1,
+  workers: 2,
+  globalSetup: "./scripts/playwright-server.mjs",
 
   timeout: 60000,
 
@@ -21,7 +22,7 @@ export default defineConfig({
   ],
 
   use: {
-    baseURL: "http://127.0.0.1:5173",
+    baseURL: "http://127.0.0.1:5297",
     browserName: "chromium",
     headless: true,
     viewport: {
@@ -31,12 +32,5 @@ export default defineConfig({
     screenshot: "only-on-failure",
     video: "retain-on-failure",
     trace: "retain-on-failure",
-  },
-
-  webServer: {
-    command: "npm run dev -- --host 127.0.0.1 --port 5173 --strictPort",
-    url: "http://127.0.0.1:5173",
-    reuseExistingServer: false,
-    timeout: 60000,
   },
 });

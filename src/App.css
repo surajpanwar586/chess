@@ -2310,6 +2310,16 @@ html:lang(hi) .game-status > span { flex: 1 1 78px; }
   html:lang(hi) .play-modes .friend-link { line-height: 1.45; }
   html:lang(hi) .game-action-buttons button { line-height: 1.45; }
 }
+@media (max-width: 380px) {
+  /* Leave the entire first rank above the fixed navigation on short phones. */
+  .page-content:has(.play-modes) > h1 { margin-block: 2px; }
+  .play-modes .friend-link,
+  html:lang(hi) .play-modes .friend-link {
+    box-sizing: border-box;
+    padding-block: 0;
+    line-height: 1.25;
+  }
+}
 .home-play-card, .home-feature-card { text-decoration: none; color: inherit; }
 .coach-switch { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 8px 0; }
 .coach-switch label { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; font-weight: 700; }

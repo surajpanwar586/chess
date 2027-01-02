@@ -1,3 +1,4 @@
+import { supportEmail as email } from "../utils/supportEmail";
 import { Label } from "../context/Language";
 import { useLanguage } from "../context/useLanguage";
 import { useEffect, useState } from "react";
@@ -16,6 +17,8 @@ const hindiArticles = {
     <p>ऑनलाइन खेल में या संदेश के पास रिपोर्ट का विकल्प चुनें। मॉडरेटर चालों में लगा समय और इंजन की चालों से उनका मेल देख सकते हैं। सिर्फ़ संदेह के संकेत पर प्रतिबंध नहीं लगता। किसी फ़ैसले पर आपत्ति हो तो खेल का लिंक और अपना पक्ष <Link to="/contact">सहायता टीम को भेजें</Link>।</p>
   </>,
   "/privacy": <>
+    <h2>बाहरी सेवाएँ</h2>
+    <p>एंडगेम टेबलबेस की जाँच करने पर बोर्ड की स्थिति Lichess को भेजी जाती है। वीडियो स्ट्रीम खोलने पर आपका ब्राउज़र YouTube से जुड़ता है। कक्षा का मीटिंग लिंक Google Meet पर खुलता है।</p>
     <h2>हम कौन सी जानकारी इस्तेमाल करते हैं</h2>
     <p>ईमेल से साइन इन करने के लिए हम आपके ईमेल पते का उपयोग करते हैं। Google से साइन इन करने पर हमें आपका ईमेल, नाम और तस्वीर जैसी जानकारी मिलती है। हम आपकी प्रोफ़ाइल, पसंद, खेल, रेटिंग, पहेलियों की प्रगति और सामुदायिक गतिविधियों को आपकी खाता आईडी से जोड़ते हैं।</p>
     <h2>दूसरों को क्या दिखता है</h2>
@@ -45,6 +48,8 @@ const englishArticles = {
     <p>Use the report control in an online game or beside a message. Moderators can review game timing and engine agreement. A flag alone does not cause a ban. To challenge a decision, <Link to="/contact">contact support</Link> with the game link and your explanation.</p>
   </>,
   "/privacy": <>
+    <h2>Optional services</h2>
+    <p>Checking an endgame sends the board position to the Lichess tablebase. Opening a video stream connects your browser to YouTube. Classroom meeting links open Google Meet.</p>
     <h2>What we use</h2>
     <p>Email sign-in uses your email address. Google sign-in provides account details such as your email, name and picture. We use your account ID to connect your profile, preferences, games, ratings, puzzle progress and social activity.</p>
     <h2>What others can see</h2>
@@ -138,7 +143,6 @@ export default function HelpPage({ path, title }) {
   const articles = language === "hi" ? hindiArticles : englishArticles;
   const { authReady, userId } = useSettings();
   const deletion = path === "/delete-account";
-  const email = import.meta.env.VITE_SUPPORT_EMAIL?.trim();
   useEffect(() => { window.scrollTo(0, 0); }, []);
   return <article className="help-page">
     <small><Label>{articles[path] ? "CHESS  /  DRAFT" : "CHESS  /  SUPPORT"}</Label></small>
@@ -152,8 +156,11 @@ export default function HelpPage({ path, title }) {
       </> : <>
         <p><Label>For a bug, appeal or privacy question, describe what happened and include a game link if relevant. Never send passwords or sign-in codes.</Label></p>
         <p><Label>Return here to check for a reply. You can have one support message open at a time. For account removal, use</Label> <Link to="/delete-account"><Label>Delete My Account</Label></Link>.</p>
-        {email && <p><Label>Email</Label> <a href={"mailto:" + email}>{email}</a></p>}
+        <p><Label>Email</Label> <a href={"mailto:" + email}>{email}</a></p>
       </>}
+      {authReady && !userId && deletion && <p>{language === "hi"
+        ? <>साइन इन नहीं कर पा रहे हैं? <Link to="/contact">सहायता के लिए ईमेल करें</Link>। अपना पासवर्ड या कोड न भेजें।</>
+        : <>Can't sign in? <Link to="/contact">Email support</Link> for help with deletion. Never send your password or sign-in code.</>}</p>}
       {!authReady ? <p><Label>Checking sign-in…</Label></p> : userId
         ? <RequestForm key={userId} userId={userId} deletion={deletion} />
         : <p><Link to="/profile">{language === "hi" ? "साइन इन करें" : "Sign in"}</Link>{" "}

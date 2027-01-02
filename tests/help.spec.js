@@ -43,6 +43,14 @@ for (const width of [360, 1440]) {
       await nav.getByText(title, { exact: true }).click();
       await expect(page.locator("article h1")).toHaveText(title);
       await expect(page.locator("article form")).toHaveCount(0);
+      if (title === "Contact") {
+        const link = page.locator('article a[href^="mailto:"]');
+        await expect(link).toContainText("@");
+        await expect(link).toHaveAttribute("href", "mailto:" + await link.textContent());
+      }
+      if (title === "Delete My Account") {
+        await expect(page.getByRole("link", { name: "Email support" })).toHaveAttribute("href", "/contact");
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
     await expect(page.locator("article").getByRole("link", { name: "Sign in", exact: true }))

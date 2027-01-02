@@ -24,6 +24,7 @@ import {
   useRef,
   useEffect,
   useLayoutEffect,
+  useEffectEvent,
 } from "react";
 
 import { useSettings } from "../context/useSettings";
@@ -45,6 +46,18 @@ export default function ChessBoard(props) {
 
   const storageKey = gameStorageKey(userId, props.mode ?? "local");
   return <ScopedChessBoard key={storageKey} {...props} storageKey={storageKey} />;
+}
+
+// Render a stable position. Keep the mutable engine in event handlers only.
+// FEN alone cannot represent history, PGN headers or repetition.
+function boardSnapshot(chess) {
+  const fen = chess.fen();
+  const moves = chess.history({ verbose: true });
+  return {
+    fen, moves, board: new Chess(fen), pgn: chess.pgn(),
+    repeated: chess.isThreefoldRepetition(),
+    notation: moves.map(move => move.san),
+  };
 }
 
 function ScopedChessBoard({
@@ -96,7 +109,8 @@ function ScopedChessBoard({
     setSaveFailed(!saved);
   }
 
-  const [position, setPosition] = useState(game.current.fen());
+  const [live, setLive] = useState(() => boardSnapshot(startingGame));
+  const position = live.fen;
   const [viewIndex, setViewIndex] = useState(null);
   const analysisGame = useRef(null);
 
@@ -104,7 +118,8 @@ const [engineOn, setEngineOn] = useState(true);
 const [suggestion, setSuggestion] = useState(null);
 const [analysisMode, setAnalysisMode] = useState(false);
 
-const [analysisPosition, setAnalysisPosition] = useState(null);
+const [branchView, setBranchView] = useState(null);
+const analysisPosition = branchView?.fen ?? null;
 
 const [analysisMoves, setAnalysisMoves] = useState([]);
   const [selectedSquare, setSelectedSquare] = useState(null);
@@ -212,7 +227,7 @@ function startAnalysis() {
 
   analysisGame.current = branch;
 
-  setAnalysisPosition(branch.fen());
+  setBranchView(boardSnapshot(branch));
   setAnalysisMoves([]);
   setAnalysisMode(true);
   clearSelection();
@@ -223,7 +238,7 @@ function exitAnalysis() {
   analysisGame.current = null;
 
   setAnalysisMode(false);
-  setAnalysisPosition(null);
+  setBranchView(null);
   setAnalysisMoves([]);
   setPromotion(null);
   clearSelection();
@@ -236,9 +251,7 @@ function undoAnalysisMove() {
 
   analysisGame.current.undo();
 
-  setAnalysisPosition(
-    analysisGame.current.fen()
-  );
+  setBranchView(boardSnapshot(analysisGame.current));
 
   setAnalysisMoves((previous) =>
     previous.slice(0, -1)
@@ -273,7 +286,10 @@ function navigateHistory(index) {
     : viewIndex;
 
   if (target === current || promotion) return;
-  if (computerMode) cancelSearch.current?.();
+  if (computerMode) {
+    cancelSearch.current?.();
+    setEngineError("");
+  }
 
   clearSelection();
 
@@ -295,9 +311,7 @@ function navigateHistory(index) {
 }
 
 
-const replayHistory = game.current.history({
-  verbose: true,
-});
+const replayHistory = live.moves;
 
 const totalMoves = replayHistory.length;
 
@@ -312,6 +326,7 @@ const displayedPosition = !isReviewing
     ? replayHistory[0]?.before || position
     : replayHistory[viewIndex - 1]?.after || position;
 
+const onHistoryKey = useEffectEvent(index => navigateHistory(index));
 useEffect(() => {
   function handleKeyDown(event) {
     if (
@@ -324,12 +339,12 @@ useEffect(() => {
 
     if (event.key === "ArrowLeft") {
       event.preventDefault();
-      navigateHistory(currentViewIndex - 1);
+      onHistoryKey(currentViewIndex - 1);
     }
 
     if (event.key === "ArrowRight") {
       event.preventDefault();
-      navigateHistory(currentViewIndex + 1);
+      onHistoryKey(currentViewIndex + 1);
     }
   }
 
@@ -345,20 +360,18 @@ useEffect(() => {
 
 
 
-  const currentGame =
-  analysisMode && analysisGame.current
-    ? analysisGame.current
-    : game.current;
+const snapshot = branchView ?? live;
+const currentGame = snapshot.board;
 const isGameOver =
-  currentGame.isGameOver() ||
+  snapshot.repeated || currentGame.isGameOver() ||
   (!analysisMode && resignedColor !== null);
 
 const computerTurn =
   computerMode &&
   !analysisMode &&
   resignedColor === null &&
-  !game.current.isGameOver() &&
-  game.current.turn() !== playerColor;
+  !isGameOver &&
+  live.board.turn() !== playerColor;
   useEffect(() => {
   clearHint();
 
@@ -375,6 +388,7 @@ const computerTurn =
   isGameOver,
 ]);
 
+const playEngineMove = useEffectEvent((from, to, piece) => makeMove(from, to, piece));
 // One isolated search per computer turn. Cleanup cancels stale searches.
 useEffect(() => {
   if (!computerTurn || isReviewing || promotion) return;
@@ -396,7 +410,6 @@ useEffect(() => {
     setEngineError(message);
     cleanup();
   }
-  setEngineError("");
   try {
     cancelSearch.current = cleanup;
     const search = practiceSearch(botRating);
@@ -415,14 +428,14 @@ useEffect(() => {
         const uci = choosePracticeMove(search, variations, best);
         if (game.current.fen() !== fen) { cleanup(); return; }
         if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci) ||
-            !makeMove(uci.slice(0, 2), uci.slice(2, 4), uci[4])) {
+            !playEngineMove(uci.slice(0, 2), uci.slice(2, 4), uci[4])) {
           fail("Engine returned an invalid move. Restart to retry.");
           return;
         }
         cleanup();
       }
     });
-  } catch (error) {
+  } catch {
     fail("Unable to load Stockfish. Restart to retry.");
   }
   return cleanup;
@@ -582,7 +595,7 @@ function undoMove() {
   persistGame(chess);
   setEngineError("");
   setGameVersion((v) => v + 1);
-  setPosition(chess.fen());
+  setLive(boardSnapshot(chess));
   setViewIndex(null);
   setPromotion(null);
   setShowGameResult(false);
@@ -647,7 +660,7 @@ function restartGame() {
   if (practiceFen) game.current.load(practiceFen);
   else game.current.reset();
   persistGame(game.current);
-  setPosition(game.current.fen());
+  setLive(boardSnapshot(game.current));
   setPromotion(null);
   clearSelection();
 }
@@ -673,7 +686,7 @@ function getGameStatus() {
   if (chess.isCheckmate()) return `Checkmate — ${turn === "White" ? "Black" : "White"} wins`;
   if (chess.isStalemate()) return "Draw — Stalemate";
   if (chess.isInsufficientMaterial()) return "Draw — Insufficient material";
-  if (chess.isThreefoldRepetition()) return "Draw — Threefold repetition";
+  if (snapshot.repeated) return "Draw — Threefold repetition";
   if (chess.isDrawByFiftyMoves()) return "Draw — Fifty-move rule";
   if (chess.isDraw()) return "Draw";
   return t(`${turn} to move`) + (chess.isCheck() ? t(" — Check") : "");
@@ -696,7 +709,7 @@ function makeMove(from, to, promotionPiece) {
     });
 
     if (analysisMode) {
-      setAnalysisPosition(activeGame.fen());
+      setBranchView(boardSnapshot(activeGame));
 
       setAnalysisMoves((previous) => [
         ...previous,
@@ -705,7 +718,7 @@ function makeMove(from, to, promotionPiece) {
     } else {
   // Save the real game immediately, never the analysis branch.
   persistGame(activeGame);
-  setPosition(activeGame.fen());
+  setLive(boardSnapshot(activeGame));
 
   if (activeGame.isGameOver()) {
     setShowGameResult(true);
@@ -885,9 +898,7 @@ function onSquareClick({ square }) {
 
    // NEW CODE STARTS HERE
 
-const moveHistory = currentGame.history({
-  verbose: true,
-});
+const moveHistory = snapshot.moves;
 
 const lastMove = analysisMode
   ? moveHistory[moveHistory.length - 1]
@@ -975,7 +986,8 @@ if (
 
 {showGameResult && !analysisMode && isGameOver && (
   <GameResult
-    game={game.current}
+    game={live.board}
+    repeated={live.repeated}
     resignedColor={resignedColor}
     onNewGame={restartGame}
     onReview={() => {
@@ -1029,7 +1041,7 @@ if (
 
 
 <CapturedPieces
-  moves={currentGame.history({ verbose: true })}
+  moves={moveHistory}
   color={boardOrientation === "white" ? "b" : "w"}
   pieceTheme={pieceTheme}
 
@@ -1056,7 +1068,7 @@ if (
 <Chessboard options={options} />
 
 <CapturedPieces
-  moves={game.current.history({ verbose: true })}
+  moves={replayHistory}
   color={boardOrientation === "white" ? "w" : "b"}
   pieceTheme={pieceTheme}
 
@@ -1169,7 +1181,7 @@ if (
   <h3><Label>Game Analysis</Label></h3>
   <Link className="analysis-import" to="/analysis" state={{
     fen: analysisMode ? analysisPosition : displayedPosition,
-    pgn: currentGame.pgn(),
+    pgn: snapshot.pgn,
     ply: analysisMode ? moveHistory.length : currentViewIndex,
   }}>
     <Label>Import PGN / FEN or edit position</Label>
@@ -1215,7 +1227,7 @@ if (
 
   <MoveHistory
   startFen={practiceFen}
-  moves={game.current.history()}
+  moves={live.notation}
   currentIndex={currentViewIndex}
   onNavigate={navigateHistory}
 />

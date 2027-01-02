@@ -26,7 +26,9 @@ for (const [engine, width, outDir] of targets) {
   });
   let browser;
   try {
-    browser = await engine.launch();
+    browser = await engine.launch({
+      executablePath: engine === webkit ? process.env.WEBKIT_PATH : undefined,
+    });
     const page = await browser.newPage({
       viewport: { width, height: 800 }, isMobile: true, hasTouch: true,
     });
@@ -45,6 +47,13 @@ for (const [engine, width, outDir] of targets) {
     for (const square of ["e2", "e4"]) await page.locator('[data-square="' + square + '"]').tap();
     await expect(page.locator(".game-status")).toContainText("White to move", { timeout: 40000 });
     await expect(page.getByRole("button", { name: /Undo/ })).toBeEnabled();
+    await checkWidth();
+    await page.getByRole("link", { name: "Clock", exact: true }).tap();
+    await page.getByRole("button", { name: "Start", exact: true }).tap();
+    await page.getByRole("button", { name: "White clock" }).tap();
+    await expect(page.getByRole("button", { name: "Black clock" })).toBeEnabled();
+    await page.getByRole("button", { name: "Pause" }).tap();
+    await page.getByRole("button", { name: "Reset" }).tap();
     await checkWidth();
     expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
     expect(errors).toEqual([]);

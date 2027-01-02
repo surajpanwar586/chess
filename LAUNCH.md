@@ -23,5 +23,12 @@ This archive excludes user accounts, games, messages, avatars, credentials and h
 - The owner confirmed the live email return. Recheck both sign-in options after deployment. Set VITE_EMAIL_SIGN_IN=false and rebuild to hide email login.
 - Support request privacy passed isolated tests. The live migration and grants were checked on 31 December 2026. Verify the guest contact address after deployment.
 - Run only targeted tests for each session. At Session 85 and every fifth session thereafter, also run full regression and a production build, update documentation, push the batch to GitHub and verify Cloudflare.
-- Session 82 recorded 234/236 passes. Rerun the two profile REST checks against a reachable test project. Reconcile local and remote Git history without overwriting unpublished work.
+- The audit repair run passed 316/316 including the two guest REST checks. Compare release work against current GitHub main.
 - After deployment, repeat the browser checks. If a release breaks play or login, check database compatibility before reverting to a known working frontend build. A frontend rollback does not undo database changes.
+- Check the public address on Contact and Beta. VITE_SUPPORT_EMAIL can override it. Finalize draft policies and retention periods before general launch.
+
+## Recovery follow-up
+
+The encrypted 31 December checkpoint passed isolated decryption, checksum and row-count verification on 2 January. A full portable restore of Auth, Storage files, app records and provider configuration remains unverified.
+
+Keep jobs paused during staging imports. Do not replay the historical chain over production to equalize ledger counts. Compare scripts/schema-inventory.sql with the clean replay, then check function bodies, grants and policy expressions separately. Before resuming scheduled jobs on a restored project, review expired clocks. Production cleanup is already active.

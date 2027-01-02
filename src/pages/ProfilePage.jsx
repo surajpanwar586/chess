@@ -24,8 +24,9 @@ export default function ProfilePage() {
 const [saving, setSaving] = useState(false);
 const [saveError, setSaveError] = useState("");
 const [success, setSuccess] = useState("");
-const [avatarFile, setAvatarFile] = useState(null);
-const [avatarPreview, setAvatarPreview] = useState("");
+const [avatar, setAvatar] = useState(null);
+const avatarFile = avatar?.file;
+const avatarPreview = avatar?.url;
 const [avatarError, setAvatarError] = useState("");
 const [avatarUploading, setAvatarUploading] = useState(false);
 const [avatarSuccess, setAvatarSuccess] = useState("");
@@ -87,8 +88,7 @@ const [form, setForm] = useState({
         setSaveError("");
         setSuccess("");
         setForm({ username: "", display_name: "", country: "", bio: "" });
-        setAvatarFile(null);
-        setAvatarPreview("");
+        setAvatar(null);
         setAvatarError("");
         setAvatarSuccess("");
         setAvatarUploading(false);
@@ -106,20 +106,8 @@ const [form, setForm] = useState({
   }, []);
 
   useEffect(() => {
-  if (!avatarFile) {
-    setAvatarPreview("");
-    return;
-  }
-
-  const previewUrl = URL.createObjectURL(avatarFile);
-
-  setAvatarPreview(previewUrl);
-
-  return () => {
-    URL.revokeObjectURL(previewUrl);
-  };
-}, [avatarFile]);
-
+    if (avatarPreview) return () => URL.revokeObjectURL(avatarPreview);
+  }, [avatarPreview]);
 
   async function handleSignIn() {
     try {
@@ -142,9 +130,9 @@ const [form, setForm] = useState({
 
   try {
     validateAvatar(file);
-    setAvatarFile(file);
+    setAvatar({ file, url: URL.createObjectURL(file) });
   } catch (err) {
-    setAvatarFile(null);
+    setAvatar(null);
     setAvatarError(err.message);
   }
 }
@@ -201,7 +189,7 @@ async function handleAvatarUpload() {
     if (!isCurrent()) return;
 
     setProfile(updatedProfile);
-    setAvatarFile(null);
+    setAvatar(null);
     setAvatarSuccess("Profile photo updated successfully!");
 
     if (previousPath && previousPath !== uploadedAvatar.path) {
@@ -237,7 +225,7 @@ async function handleAvatarUpload() {
 function handleAvatarCancel() {
   if (avatarUploading) return;
 
-  setAvatarFile(null);
+  setAvatar(null);
   setAvatarError("");
   setAvatarSuccess("");
 }

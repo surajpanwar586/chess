@@ -1,5 +1,10 @@
 import { test, expect } from '@playwright/test';
 
+// Chromium needs the environment's HTTPS proxy for remote Supabase requests.
+if (process.env.HTTPS_PROXY) {
+  test.use({ proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } });
+}
+
 test.describe('Supabase Profiles', () => {
 
   test.beforeEach(async ({ page }) => {
@@ -32,7 +37,9 @@ test.describe('Supabase Profiles', () => {
       const { error } = await supabase
         .from('profiles')
         .update({ bio: 'Unauthorized test' })
-        .eq('id', '00000000-0000-0000-0000-000000000000');
+        // Exercise UPDATE permission without matching any real row.
+        .eq('id', '00000000-0000-0000-0000-000000000000')
+        .neq('id', '00000000-0000-0000-0000-000000000000');
 
       return {
         denied: error?.code === '42501'

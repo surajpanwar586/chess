@@ -1,6 +1,7 @@
 import { Label } from "../context/Language";
 export default function GameResult({
   game,
+  repeated = false,
   resignedColor = null,
   onNewGame,
   onReview,
@@ -35,7 +36,7 @@ export default function GameResult({
   } else if (game.isInsufficientMaterial()) {
     reason = "Insufficient material";
 
-  } else if (game.isThreefoldRepetition()) {
+  } else if (repeated || game.isThreefoldRepetition()) {
     reason = "Threefold repetition";
 
   } else if (game.isDrawByFiftyMoves()) {
